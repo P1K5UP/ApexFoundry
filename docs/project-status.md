@@ -211,3 +211,14 @@ A further 20-second local capture at Spa returned 2,548 valid 328-byte RTCarInfo
 Several parsed values need further validation: clutch remained fixed at 1.000; steering reached 250; lap time reached a minimum of 8 ms; and normalized track position spanned 0.0000–0.9999 despite the short driving sequence. Do not treat these as validated fields or infer a completed lap from the position range. The throttle maximum difference was 0.1200, larger than in the previous capture.
 
 The local script used for this run reported a 20-second capture. The repository probe has now been updated to default to 240 seconds (configurable up to 300 seconds) for longer circuits such as Spa. Next: replace the local copy, confirm it prints a 240-second capture, and perform a deliberate full-lap test. Continue to treat position wraps and lap-time resets as diagnostic indicators pending validation.
+
+
+### UDP full-lap progression — preliminary PASS
+
+A 240-second read-only AC2014 Practice capture at Spa received 29,936 valid 328-byte RTCarInfo packets, with no invalid-sized or other packets. Normalized track position ranged from 0.0000 to 1.0000 (first 0.0416, last 0.0009). The probe detected two likely position wraps and two likely lap-time resets; the first/last lap-time values were 89,691 ms and 74 ms. These two independent heuristic indicators agree and provide strong evidence of two start/finish transitions, but are not authoritative lap-event detection.
+
+At 2,494 paired observations against nearby shared-memory reads, there were zero raw-gear mismatches. Mean absolute differences were 0.018 km/h speed, 0.0003 throttle, 0.0001 brake, and 2.9 RPM. Reads are not atomic. Clutch remained fixed at 1.000; steering ranged from -238.545 to 250.000; and lap time reached 2 ms. Clutch, steering scale, and lap-time boundary behaviour remain unresolved.
+
+**Assessment:** preliminary PASS for full-lap position progression and lap-timer reset behaviour on the tested Spa session. UDP and shared memory remain complementary candidates; no acquisition architecture is selected.
+
+**Next:** build a UDP/shared-memory channel-coverage matrix, then plan sustained-capture reliability testing and investigate the remaining anomalous fields.
