@@ -176,10 +176,19 @@ mod windows_service {
         }
 
         let groups = unsafe { &*(storage.as_ptr().cast::<TokenGroups>()) };
+        let group_offset = size_of::<u32>().next_multiple_of(std::mem::align_of::<SidAndAttributes>());
+        let group_bytes = (groups.group_count as usize)
+            .checked_mul(size_of::<SidAndAttributes>())
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "token group count overflow"))?;
+        let required_group_bytes = group_offset
+            .checked_add(group_bytes)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "token group buffer size overflow"))?;
+        if required_group_bytes > returned as usize || required_group_bytes > required as usize {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "token group buffer was truncated"));
+        }
         let base = storage.as_ptr().cast::<u8>();
         let first_group = unsafe {
-            base.add(size_of::<u32>().next_multiple_of(std::mem::align_of::<SidAndAttributes>()))
-                .cast::<SidAndAttributes>()
+            base.add(group_offset).cast::<SidAndAttributes>()
         };
 
         let mut logon_sid = ptr::null_mut();
@@ -353,6 +362,33 @@ mod windows_service {
         Ok((response, shutdown))
     }
 
+    fn serve_connection(pipe: *mut c_void) -> bool {
+        loop {
+            let request = match read_frame(pipe) {
+                Ok(value) => value,
+                Err(error) => {
+                    eprintln!("Client rejected or disconnected: {error}");
+                    return false;
+                }
+            };
+            let (response, shutdown) = match response_for(request) {
+                Ok(value) => value,
+                Err(error) => {
+                    eprintln!("Client request rejected: {error}");
+                    return false;
+                }
+            };
+            if let Err(error) = write_frame(pipe, &response) {
+                eprintln!("Response write failed: {error}");
+                return false;
+            }
+            if shutdown {
+                println!("Shutdown request acknowledged.");
+                return true;
+            }
+        }
+    }
+
     pub fn run() -> io::Result<()> {
         println!("ApexFoundry local companion prototype");
         println!("Pipe: {PIPE_NAME}");
@@ -367,23 +403,11 @@ mod windows_service {
                 return Err(last_error());
             }
 
-            let result = read_frame(pipe.0).and_then(|request| {
-                let (response, shutdown) = response_for(request)
-                    .map_err(|error| format!("request rejected: {error}"))?;
-                write_frame(pipe.0, &response).map_err(|error| format!("response write failed: {error}"))?;
-                Ok(shutdown)
-            });
-
-            match result {
-                Ok(true) => {
-                    println!("Shutdown request acknowledged.");
-                    unsafe { DisconnectNamedPipe(pipe.0) };
-                    return Ok(());
-                }
-                Ok(false) => {}
-                Err(error) => eprintln!("Client rejected: {error}"),
-            }
+            let shutdown = serve_connection(pipe.0);
             unsafe { DisconnectNamedPipe(pipe.0) };
+            if shutdown {
+                return Ok(());
+            }
         }
     }
 }
