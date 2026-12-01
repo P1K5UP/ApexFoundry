@@ -4,7 +4,7 @@
 **Implementation:** Not started  
 **Repository:** https://github.com/P1K5UP/ApexFoundry
 
-**M1 progress snapshot (2026-12-01):** On-track telemetry investigation is complete; no further driving capture is currently planned. Vehicle/setup and offline telemetry format feasibility, system architecture, canonical data model, technology options, verification plan and proposed implementation backlog are now documented. ADR-0001 records the accepted shared-core/local-first product architecture direction. The remaining M1 work is to resolve the technology/storage/IPC choices, obtain or scope representative offline-format samples, complete the Windows 10/11 and capture-performance strategy, and prepare the final M1 review.
+**M1 progress snapshot (2026-12-01):** On-track telemetry investigation is complete; no further driving capture is planned. Vehicle/setup and offline telemetry format feasibility is now closed at the M1 scope-definition level: unpacked INI/text-LUT parsing and read-only setup inspection are the planned vehicle path; generic CSV is the first import target; packed ACD and MoTeC LD are deferred. Real sample fixtures remain implementation acceptance dependencies, not open feasibility questions. ADR-0001 records the accepted shared-core/local-first product direction. The remaining M1 work is the Rust-first disposable prototype, final storage/IPC/desktop decisions, Windows 10/11 and performance evidence, and the final M1 review.
 
 **Current M1 documents:** [Technical investigation](m1-technical-investigation.md) · [Vehicle and telemetry format feasibility](ac2014-vehicle-and-telemetry-format-feasibility.md) · [Architecture proposal](m1-architecture-proposal.md) · [Data model](m1-data-model-specification.md) · [Technology options and benchmark plan](m1-technology-options-and-benchmark-plan.md) · [Verification plan](m1-verification-and-acceptance-plan.md) · [Implementation backlog](m1-implementation-backlog.md) · [ADR-0001](decisions/ADR-0001-shared-core-local-first.md)
 
@@ -450,11 +450,11 @@ Key results:
 **On-track stop decision:** M1's planned on-track capture is complete. No second drive is requested. The 50 Hz overhead, outlier filtering, event detection and reconnect handling are software/architecture tasks, not reasons to consume another driving session. Keep uncertain channels raw-only.
 
 
-## Current M1 next action — desk-based format inventory
+## M1 vehicle and telemetry format feasibility — closed
 
-On-track validation is closed. The next active work item is [Issue #5: inventory Assetto Corsa vehicle, setup and offline telemetry formats](https://github.com/P1K5UP/ApexFoundry/issues/5).
+[Issue #5](https://github.com/P1K5UP/ApexFoundry/issues/5) is complete. The [feasibility report](ac2014-vehicle-and-telemetry-format-feasibility.md) now defines the first-release boundary: read-only parsing of accessible unpacked vehicle data (controlled INI/text-LUT subset), separate read-only setup-definition and saved-setup schemas, generic CSV as the first offline import target, and explicit deferral of packed ACD decoding and MoTeC LD import. Unknown, missing and unsupported data must remain distinct and must not silently enter calculations.
 
-This investigation will establish the first-release parser/import support boundary before committing to the detailed architecture. No simulator session or additional user capture is required. After the inventory, proceed to the shared-core/desktop/browser/local-companion architecture decision and implementation backlog.
+This closes M1 feasibility and scope definition only. Representative lawful vehicle/setup/CSV fixtures remain required before corresponding parsers/import profiles can be declared implemented or supported. No further simulator capture is needed.
 
 
 ## M1 investigation update — vehicle and offline telemetry feasibility
@@ -526,3 +526,17 @@ Added [Disposable Technology Prototype Plan](m1-disposable-prototype-plan.md). I
 ## Rust-first prototype direction approved
 
 The project owner approved the Rust-first direction for the disposable M1 prototype, prioritizing efficient live-session monitoring. The revised proposal puts simulator acquisition, data processing, vehicle/setup parsing, engineering calculations, optimization and storage access in Rust. The same UI-independent Rust core will be tested as a native desktop build and a WebAssembly browser build. TypeScript is primarily the UI/presentation layer. This is approval to test the direction, not final technology approval or authorization to begin full product implementation.
+
+
+## Vehicle and telemetry format feasibility — M1 decision recorded
+
+The M1 feasibility workstream is complete and its scope is fixed in [the format feasibility report](ac2014-vehicle-and-telemetry-format-feasibility.md).
+
+- **Vehicle data:** first-release target is read-only parsing of accessible unpacked `data/` directories, limited to recognised INI and text-LUT structures. Capability reporting is mandatory; no universal mod compatibility claim.
+- **Packed archives:** detect `data.acd`, but do not decode, extract, modify or repack it in the first release.
+- **Setups:** parse car `data/setup.ini` definitions separately from user-saved setup `.ini` snapshots; read-only, no automatic game-folder write-back.
+- **Offline telemetry:** generic CSV is the first import target, with explicit profiles, mapping preview and unit/timebase checks. No generic CSV schema is assumed.
+- **MoTeC:** defer `.ld` until a real AC-generated sample and implementation/license validation are available.
+- **Live acquisition:** shared memory and UDP remain complementary; see the AC2014 telemetry channel matrix.
+
+Issue #5 is closed as completed. Real sample fixtures are carried into M3/M5 implementation acceptance criteria; they are not being misrepresented as already tested parser compatibility. No more driving tests are required for this workstream.
