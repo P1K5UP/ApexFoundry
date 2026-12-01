@@ -345,3 +345,38 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Validate-AcUdpFields.ps1"
 For the 20-second default capture, begin with the car stationary/coasting for about 3 seconds, then apply throttle and accelerate/change gears for several seconds, then brake when safe. The console summary reports ranges across the capture; it does not retain a time series. The shared-memory comparison is sampled periodically alongside the UDP stream. These reads are close in time but not atomic, so small instantaneous differences are expected.
 
 The test is intended to establish plausible channel response and quantify agreement between overlapping channels. It does not by itself prove every field semantic, exact synchronization, or cross-version compatibility. No implementation architecture is selected by this probe.
+
+
+### UDP field validation and shared-memory comparison — preliminary PASS
+
+The developer ran `tools/probes/Validate-AcUdpFields.ps1` during a 20-second controlled AC2014 Practice capture. The handshake returned 408 bytes; the capture contained 2,329 valid 328-byte RTCarInfo packets, with zero invalid RTCarInfo-sized packets and zero other packets.
+
+| UDP field | Observed minimum | Observed maximum | Observed mean |
+|---|---:|---:|---:|
+| Speed (km/h) | 0.00 | 132.63 | 37.72 |
+| Throttle | 0.000 | 1.000 | 0.341 |
+| Brake | 0.000 | 1.000 | 0.093 |
+| Clutch | 0.000 | 1.000 | 0.561 |
+| Engine RPM | 900 | 9,267 | 4,493 |
+| Steering (unit/scale not yet verified) | -33.885 | 8.415 | -1.074 |
+| Raw gear | 1 | 4 | 2 |
+| Lap time (ms) | 35,556 | 55,572 | 45,710 |
+| Normalized track position | 0.0654 | 0.1072 | 0.0742 |
+
+Mean UDP inter-arrival interval was 8.59 ms (observed range 0.88 to 62.58 ms). The receive count and mean interval are receiver-side observations, not proof of the simulator's internal physics update rate.
+
+At 194 periodic paired observations, UDP and shared-memory comparisons were:
+
+| Channel | Mean absolute difference | Maximum absolute difference |
+|---|---:|---:|
+| Speed (km/h) | 0.014 | 0.126 |
+| Throttle | 0.0002 | 0.0119 |
+| Brake | 0.0001 | 0.0163 |
+| RPM | 5.2 | 157.8 |
+| Raw gear | 0 mismatches | 0 mismatches |
+
+**Assessment:** preliminary PASS for plausible response of the selected UDP fields under the tested driving conditions and strong agreement of the overlapping speed, throttle, brake, RPM, and raw gear channels with nearby shared-memory reads on this installation. The tested parser offsets are supported by this controlled comparison for the overlapping fields, although exact synchronization is not established.
+
+**Limits and remaining validation:** the reads are not atomic, so differences are expected. The capture covered only a short portion of the circuit (normalized track position 0.0654 to 0.1072); it does not validate a full-lap position progression, lap/sector transitions, session transitions, or track-position wrap behavior. Steering units/scale and the exact semantics of all parsed fields remain unverified. Clutch was observed to vary between 0 and 1, but its exact interpretation and usefulness need separate assessment. Packet timing showed a 0.88 to 62.58 ms interval range; this short capture does not establish long-duration jitter, loss, reordering, or latency.
+
+**Next investigation:** perform a full-lap capture to validate normalized track-position progression and lap-time behavior across the start/finish line, while continuing to compare the shared channels. Then complete a channel-coverage matrix for UDP versus shared memory (including fields available only through one interface), and assess sustained timing/reliability before choosing a data-acquisition strategy.
