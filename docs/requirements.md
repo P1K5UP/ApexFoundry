@@ -49,6 +49,11 @@ This document defines the functional and quality requirements for the product. R
 | ANA-004 | Allow the user to change the comparison reference and select specific laps rather than being limited to the automatic reference. | Initial release target |
 | ANA-005 | Provide progressively deeper analysis, from session summary to synchronized telemetry traces and channel/corner exploration, without overwhelming the default view. | Initial release target |
 | ANA-006 | Clearly identify unavailable channels, invalid laps, incomplete samples, and comparison limitations rather than implying unsupported precision. | Must |
+| ANA-007 | Use track-distance alignment as the primary basis for lap and telemetry comparison when reliable track-position data is available, while retaining time-based alignment and analysis. | Initial release target |
+| ANA-008 | Identify specific circuit locations and driving phases where measurable performance is lost or differs between laps, using available telemetry and clearly stated comparison assumptions. | Initial release target |
+| ANA-009 | Explain potential causes and improvement opportunities at identified weakness points, distinguishing measured observations, inferred explanations, and recommendations. | Initial release target |
+| ANA-010 | Quantify performance differences where the underlying data supports it, and communicate uncertainty, data quality, and confidence rather than presenting unsupported precision. | Must |
+| ANA-011 | Allow simple summaries and progressively detailed engineering views of the same analysis, including synchronized traces and relevant channel/corner context. | Initial release target |
 
 ## Setup engineering
 
