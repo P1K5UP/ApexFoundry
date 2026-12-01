@@ -795,3 +795,32 @@ The unified probe runs at a 50 Hz target and combines steering/yaw and heading/y
 **Run plan:** one 180-second capture on the existing RSS Formula RSS Supreme / Autodrom Most Practice setup, with a short stationary pit period at the start/end and normal driving with several left/right turns. A second 60-second run is conditional only if the first reveals a concrete simulator restart/reinitialization concern. If the first run is clean, no second run is required. After this, stop on-track testing; remaining M1 work is desk research, file-format feasibility, compatibility, architecture, performance/security design and documentation.
 
 This unified test supersedes the need to run the standalone dynamics, tyre-channel and combined telemetry probes again. Their prior evidence remains in the historical investigation.
+
+
+## Unified on-track validation — Run 1 results (180 seconds)
+
+The consolidated read-only probe was run on 'rss_formula_rss_supreme' at 'rt_autodrom_most'. The driver reported one crash and some gravel contact. This is retained as a real-world imperfect capture, not treated as a clean controlled dynamics lap.
+
+**Acquisition and event evidence**
+- 180.0 s capture; 6,486 shared-memory samples and 6,486 distinct increasing physics packet IDs; no non-increasing transitions.
+- Requested 20 ms (50 Hz) polling was **not sustained**: mean interval 27.75 ms, range 6.88–113.99 ms, 2,514 missed schedule slots, mean iteration processing time 11.61 ms. This run does not pass the 50 Hz probe scheduling target. The previously validated 10 Hz scheduler result remains valid. Do not infer the AC physics update rate from either probe.
+- 22,129 valid UDP RTCarInfo packets; zero other or malformed packets; no observed receive gap above 250 ms; maximum host receive interval 76.70 ms. This is evidence of a continuous stream during this capture, not proof of no packet loss.
+- Graphics observations advanced through laps 1–3 and sectors 0–2. Two normalized-position wraps and two lap-time resets were observed. These remain heuristic event indicators.
+- 6,150 asynchronous UDP/shared-memory comparisons: mean absolute speed difference 0.107 km/h, throttle 0.002, brake 0.001, RPM 17.276; 25 gear mismatches. Gear mismatches can occur around asynchronous shifts; no evidence here of a persistent mapping error.
+
+**Dynamics relationships**
+- Steering input vs local yaw rate: Pearson r = -0.661 (n=4,604). Useful but not a calibration of steering angle, steering ratio or road-wheel angle.
+- Heading rate vs local yaw rate: r = -0.984 (n=6,441), slope -0.968, intercept -0.003. Strong evidence of a consistent inverse-sign relationship for this car/capture.
+- Velocity-derived lateral acceleration vs accG X: r = 0.977 (n=6,441), slope 0.959, intercept -0.145. Strong relationship under the candidate local-frame calculation.
+- Velocity-derived longitudinal acceleration vs accG Z: r = 0.632 (n=6,441). Not sufficiently strong for calibrated use; retain raw-only pending future model validation, not another on-track request.
+
+**Tyre, wheel and vehicle-state observations**
+- 'TyresOut' reached 4 (mean 0.181), consistent with the reported gravel excursion, but the aggregate output cannot locate the event in time.
+- Wheel-slip W2 maximum was 1,085,077, an implausible extreme outlier. Treat as invalid/saturated/near-singular telemetry until a robust validity filter is designed; never use raw extrema blindly.
+- Other channels showed broad dynamic ranges, including acceleration, load, suspension travel and wheel angular speed. The reported crash may contribute to extreme transients, but the probe does not identify a collision event or isolate its samples.
+- Fuel decreased from 28.291 to 24.599. Raw gear covered 1–7. TC and ABS raw values were stable at 0.060 and 0.080. These remain observed raw values, not universal units/semantics.
+
+**Assessment and stop decision**
+The run provides strong practical evidence for heading-rate/yaw-rate and lateral-acceleration relationships, plus continuous shared-memory/UDP operation during the capture. The crash/gravel event does not invalidate the entire run. The longitudinal acceleration check and steering calibration remain limited; extreme wheel-slip samples require robust rejection. The 50 Hz probe target was missed substantially, so performance must be improved in architecture (separate acquisition/UDP draining, bounded queues, lower-overhead sampling) rather than asking the driver to repeat the run.
+
+This completes the planned on-track validation for M1. **No second on-track run is requested.** Startup/reinitialization and in-process UDP recovery can be designed and verified through focused software tests later; they are not grounds for another driving session at this stage.
