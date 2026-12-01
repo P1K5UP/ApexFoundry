@@ -140,9 +140,9 @@ try {
     foreach ($channel in @("Pressure", "CoreTemperature", "Wear")) {
         Write-Host ""
         switch ($channel) {
-            "Pressure" { Write-Host "[WHEEL PRESSURE — raw values; unit not assumed]" }
-            "CoreTemperature" { Write-Host "[TYRE CORE TEMPERATURE — raw values; unit not assumed]" }
-            "Wear" { Write-Host "[TYRE WEAR — raw values; scale/direction not assumed]" }
+            "Pressure" { Write-Host "[WHEEL PRESSURE - raw values; unit not assumed]" }
+            "CoreTemperature" { Write-Host "[TYRE CORE TEMPERATURE - raw values; unit not assumed]" }
+            "Wear" { Write-Host "[TYRE WEAR - raw values; scale/direction not assumed]" }
         }
         for ($wheel = 0; $wheel -lt 4; $wheel++) {
             Show-Channel $labels[$wheel] $stats[$channel][$wheel]
