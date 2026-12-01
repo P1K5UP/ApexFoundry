@@ -1,5 +1,5 @@
 use std::hint::black_box;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use apexfoundry_core_prototype::{summarize, quality, Sample, Unit};
 
@@ -62,7 +62,6 @@ fn main() {
     println!("ApexFoundry disposable Rust core throughput benchmark");
     println!("profile=release; workload=deterministic; invalid-sample-rate~1.03%");
     println!("This measures summarize() throughput, not end-to-end telemetry latency.");
-    let _minimum_duration = Duration::from_secs(0);
     for count in [1_000usize, 10_000, 100_000] {
         run_case(count);
     }
