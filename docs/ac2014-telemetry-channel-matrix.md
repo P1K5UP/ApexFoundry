@@ -18,12 +18,12 @@ A documented field is not automatically a supported ApexFoundry feature. Product
 | Channel / information group | UDP remote telemetry | Windows shared memory | Current assessment |
 |---|---|---|---|
 | Connection and packet progression | Handshake response and continuous 328-byte RTCarInfo stream received; 29,936 valid packets in the 240-second capture | Physics and graphics packet IDs read; both advanced in all 150 observations of the 15-second sampler | **Both validated for basic availability/progression.** UDP loss, reordering and reconnect behaviour remain unmeasured. |
-| Vehicle speed | km/h parsed; cross-checked against shared memory | speedKmh read and repeatedly sampled | **Both validated and cross-checked.** Latest mean absolute difference 0.018 km/h. |
-| Throttle / accelerator | Parsed 0–1; cross-checked | gas read and repeatedly sampled | **Both validated and cross-checked.** Latest mean absolute difference 0.0003; occasional maximum difference 0.1200. |
-| Brake input | Parsed 0–1; cross-checked | brake read and repeatedly sampled | **Both validated and cross-checked.** Latest mean absolute difference 0.0001. |
+| Vehicle speed | km/h parsed; cross-checked against shared memory | speedKmh read and repeatedly sampled | **Both validated and cross-checked.** Latest combined capture (600 pairs): mean absolute difference 0.114 km/h. |
+| Throttle / accelerator | Parsed 0–1; cross-checked | gas read and repeatedly sampled | **Both validated and cross-checked.** Latest combined capture (600 pairs): mean absolute difference 0.002; maximum 0.280. |
+| Brake input | Parsed 0–1; cross-checked | brake read and repeatedly sampled | **Both validated and cross-checked.** Latest combined capture (600 pairs): mean absolute difference 0.001; maximum 0.031. |
 | Clutch input | Parsed, but remained fixed at 1.000 in the latest capture | Present in some shared-memory physics references; not read by our current probe | UDP **observed; interpretation open**. Shared-memory coverage documented only. |
-| Gear | Raw gear parsed; cross-checked | Encoded gear read and repeatedly sampled | **Both validated and cross-checked.** Zero raw-gear mismatches in 2,494 paired observations. Mapping: 0 reverse, 1 neutral, 2 first. |
-| Engine RPM | Parsed and cross-checked | rpms read and repeatedly sampled | **Both validated and cross-checked.** Latest mean absolute difference 2.9 RPM. |
+| Gear | Raw gear parsed; cross-checked | Encoded gear read and repeatedly sampled | **Both validated and cross-checked.** Latest combined capture: 3 mismatches in 600 pairs. Mapping: 0 reverse, 1 neutral, 2 first; asynchronous sampling can produce transition mismatches. |
+| Engine RPM | Parsed and cross-checked | rpms read and repeatedly sampled | **Both validated and cross-checked.** Latest combined capture (600 pairs): mean absolute difference 25.837 RPM; max 800.945 RPM. |
 | Steering | UDP steer field parsed; values ranged from -203.715 to 130.860 in the latest combined capture | steerAngle returned varying values in the shared-memory probe; offset 24 | Both **observed; field relationship, units/scale and sign open**. The different observed ranges mean the fields must not be treated as interchangeable. Focused sign/dynamics validation is now prepared. |
 | Fuel quantity | Not listed in the historical RTCarInfo field layout | fuel read and changed plausibly during snapshots and repeated sampling | Shared memory **validated for basic read and dynamic response**. UDP fuel availability is not established by the documented RTCarInfo layout. |
 | ABS / traction-control state | ABS enabled/action and TC enabled/action flags documented | abs and tc fields documented in physics structure; exact semantics require care | **Documented only** on both. Do not equate similarly named fields without checking semantics. |
@@ -261,7 +261,7 @@ The entries above preserve the chronological history of the investigation. This 
 - The three local shared-memory mappings are accessible read-only.
 - Physics and graphics packet IDs progress during sampling.
 - The UDP handshake and continuous 328-byte RTCarInfo stream work on the tested installation.
-- Speed, throttle, brake, gear and RPM are available through both interfaces and have been cross-compared. The latest corrected 60-second comparison produced 462 pairs: mean absolute differences were 0.319 km/h speed, 0.004 throttle, 0.002 brake and 55.462 RPM. Five gear mismatches occurred.
+- Speed, throttle, brake, gear and RPM are available through both interfaces and have been cross-compared. The latest corrected 60-second comparison produced 600 pairs: mean absolute differences were 0.114 km/h speed, 0.002 throttle, 0.001 brake and 25.837 RPM. Three gear mismatches occurred.
 - Shared-memory RPM is read as Int32 at offset 20; interpreting those bytes as float is incorrect. Maximum observed RPM difference in the latest capture was 872.432 RPM, so instantaneous equality is not claimed.
 - Pressure and core-temperature fields are dynamic per wheel. Their units/scales are not established.
 
@@ -269,7 +269,7 @@ The entries above preserve the chronological history of the investigation. This 
 
 | Area | Open question | Required outcome before product use |
 |---|---|---|
-| Sampling performance | Does the corrected fixed-rate probe meet its 10 Hz target without missed slots or excessive work? | Correct probe scheduling/measurement; quantify cadence, jitter, backlog, skipped intervals and overhead |
+| Sampling performance | Does the corrected fixed-rate probe meet its 10 Hz target without missed slots or excessive work? | **Validated on one 60-second run:** mean 100.01 ms, zero missed slots, processing mean/max 19.47/78.74 ms. Not a universal hardware guarantee. |
 | UDP reliability | Loss, reordering, restart, timeout and reconnect behaviour | Counters and repeatable lifecycle tests; defined recovery behaviour |
 | Session lifecycle | Meaning of status/session/lap/sector values and transitions | State-transition evidence across pits, driving, pause, session changes and shutdown |
 | Steering | UDP/shared-memory scales, sign and units | Controlled mapping and canonical unit definition or explicit raw-only status |
