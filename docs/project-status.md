@@ -467,3 +467,16 @@ Current recommendations:
 - Do not collect driver-name fields by default; they are not needed for the initial engineering workflow.
 
 No implementation or further on-track testing is requested. Remaining M1 work is desk research, architecture/data-model/verification decisions, legal and license boundary definition, and the implementation backlog. Any file-format support remains provisional until representative files are inspected and tested.
+
+
+## M1 architecture and data-model drafts
+
+Added:
+- [Draft system architecture proposal](m1-architecture-proposal.md)
+- [Canonical data model specification](m1-data-model-specification.md)
+
+The proposed design separates simulator adapters, capture coordination/raw recording, normalization and quality checks, a shared engineering core, local project storage, desktop UI and browser UI. Shared memory and UDP remain independent, complementary acquisition sources. Capture is isolated from analysis/UI work; the browser can review imported projects without the local companion, while live access requires a local service.
+
+The data model specifies immutable raw observations, provenance, explicit units and timestamps, capability/quality states, session/lap/sector relationships, setup definitions versus setup snapshots, and separate measured/inferred/recommended outputs.
+
+**Not yet selected:** implementation language, desktop framework, process layout, IPC, database/file format, exact production sampling cadence, or final first-release channel whitelist. These require a comparative technical decision and user review. No implementation has started.
