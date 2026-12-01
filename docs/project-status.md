@@ -318,3 +318,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcTyreChannelBehavi
 ```
 
 The probe makes no assumptions about units, wear scale/direction, or wheel ordering. Wear may change too slowly to resolve in this capture. Share the console summary only.
+
+
+### Tyre-channel behaviour test — completed
+
+The 120-second read-only probe completed successfully: 1,092 samples, 1,092 distinct increasing physics packet IDs, zero non-increasing transitions and zero non-finite values.
+
+Observed:
+- Pressure: all four raw channels increased, with first-to-last changes of +3.051, +6.045, +3.201 and +4.236 respectively. Units remain unverified.
+- Core temperature: all four channels increased substantially; first-to-last changes were +38.132, +75.559, +40.013 and +52.952. Units and thermal semantics remain unverified.
+- Wear: all four channels decreased from near 100; first-to-last changes were -0.281, -1.257, -0.568 and -0.688. This suggests a remaining-condition convention but does not yet prove scale or direction.
+
+**Result:** PASS for read access and dynamic response on the tested AC2014 build/capture. Units, calibration, wheel ordering, wear scale, and cross-car/build compatibility remain open. No setup recommendations may be based on these values yet.
+
+Next: controlled fresh-tyre baseline and longer stint to validate wear direction/scale, with car, compound, track and initial tyre state recorded.
