@@ -411,11 +411,11 @@ M1 is not complete. The remaining closure work is consolidated in the M1 closure
 No additional capture is requested in this status note. First improve the diagnostic tools and define a compact multi-purpose test matrix so each subsequent session answers several specific questions without redundant driving.
 
 
-### Combined probe fixed-rate scheduler — awaiting validation
+### Combined probe fixed-rate scheduler — validated
 
 The combined probe was corrected so the configured sample interval is a monotonic-clock, fixed start-to-start deadline rather than a sleep added after processing. It now reports actual sample intervals, iteration processing time, missed schedule slots and maximum UDP drain batch. Commit: `39b201734f4128b0cf46fb93dd1e727453f38c07`.
 
-One 60-second run is required to validate the scheduler. This is a probe correctness check, not another RPM validation. Do not equate the requested 10 Hz polling rate with the simulator's internal physics update rate.
+Validation completed: 600 samples in 60 seconds, 100.01 ms mean interval and zero missed scheduler slots. This is a probe polling rate, not the simulator's internal physics update rate. No repeat cadence or RPM capture is required.
 
 
 ### Combined probe scheduler — validated
