@@ -43,7 +43,24 @@ ApexFoundry will be designed as one platform with an interface-independent engin
 
 This is the chosen product direction, not a finalized technical architecture. The exact interface split, protocols, packaging, bridge technology, storage design, and delivery sequence must be evaluated during architecture work. The project is not committing to two independent implementations.
 
-## First usable release target\n\nThe first usable release will combine two deliberately limited but useful capabilities:\n\n1. **Offline engineering workflow:** import supported vehicle/setup information and telemetry, inspect available data, compare laps and sectors, and review driving traces.\n2. **Basic live race-engineer workflow:** connect locally to an active original Assetto Corsa session through a verified interface, display a basic set of available vehicle/session measurements, and record data for later analysis.\n\nThe desktop application is the primary home for live monitoring. The browser interface will provide appropriate offline review and analysis workflows. Both interfaces must use the shared engineering core rather than duplicate engineering logic.\n\nThe first release is not intended to include advanced automatic setup optimization, fully calibrated driver-acclimatization scoring, predictive engineering recommendations, or sophisticated live alerts. These remain later capabilities.\n\nThis scope is a product target, not a claim that the required simulator channels or interfaces have already been validated. M1 must establish technical feasibility, measurable acceptance criteria, and a realistic sequence before implementation commitments are made.\n\n## Product constraints
+## First usable release target
+
+The first usable release will combine two deliberately limited but useful capabilities:
+
+1. **Offline engineering workflow:** import supported vehicle/setup information and telemetry, inspect available data, compare laps and sectors, and review driving traces.
+2. **Basic live race-engineer workflow:** connect locally to an active original Assetto Corsa session through a verified interface, display a basic set of available vehicle/session measurements, and record data for later analysis.
+
+The desktop application is the primary home for live monitoring. The browser interface will provide appropriate offline review and analysis workflows. Both interfaces must use the shared engineering core rather than duplicate engineering logic.
+
+The first release is not intended to include advanced automatic setup optimization, fully calibrated driver-acclimatization scoring, predictive engineering recommendations, or sophisticated live alerts. These remain later capabilities.
+
+This scope is a product target, not a claim that the required simulator channels or interfaces have already been validated. M1 must establish technical feasibility, measurable acceptance criteria, and a realistic sequence before implementation commitments are made.
+
+## Operating-system support
+
+Windows 10 is the initial development and test environment. The desktop application and local Assetto Corsa companion are intended to support both Windows 10 and Windows 11. The project will verify compatibility on both systems; support is not considered established until the relevant test matrix passes. Minimum supported Windows builds and any OS-specific limitations will be defined during M1.
+
+## Product constraints
 
 - Free to access for purposes permitted by the PolyForm Noncommercial License 1.0.0; commercial purposes require separate permission.
 - Source-available, not formally OSI open-source, because commercial use is restricted.
