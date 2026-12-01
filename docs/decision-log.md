@@ -79,3 +79,10 @@ The recorder should capture all useful telemetry channels exposed through suppor
 The project is intended to be free to access and use for purposes permitted by PolyForm Noncommercial License 1.0.0. The license permits noncommercial use, modification, and redistribution subject to its terms, but does not permit commercial purposes without separate permission from the relevant rights holder. ApexFoundry is therefore source-available, not formally OSI open-source. The license covers only project-owned material expressly offered under it; third-party components and assets retain their own terms. Contribution governance and ownership records remain to be established.
 
 Changes to these positions must be recorded with their rationale and impact on requirements and architecture.
+
+
+## ADR-0001 — Shared engineering core and local-first architecture
+
+Accepted at the product/architecture-direction level on 2026-12-01. ApexFoundry will have one interface-independent engineering core, a first-class desktop application, a browser interface for appropriate offline workflows, and a local companion for simulator access and durable capture. User data remains local by default. Programming language, desktop shell, IPC, storage format and sampling cadence remain open for separate M1 decisions.
+
+Record: [ADR-0001](decisions/ADR-0001-shared-core-local-first.md)
