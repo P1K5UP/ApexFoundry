@@ -1,3 +1,5 @@
+pub mod companion_protocol;
+
 //! Disposable M1 prototype: a small, UI-independent Rust domain core.
 //!
 //! This crate intentionally has no third-party dependencies. It preserves raw
