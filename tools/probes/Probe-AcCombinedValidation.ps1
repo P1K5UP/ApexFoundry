@@ -1,0 +1,241 @@
+#requires -Version 5.1
+<#
+.SYNOPSIS
+  Combined read-only AC2014 telemetry validation capture for ApexFoundry M1.
+
+.DESCRIPTION
+  Samples original Assetto Corsa shared memory and UDP RTCarInfo together.
+  Reports session/lap/pit-related state observations, UDP clutch/steering,
+  UDP/shared-memory comparisons, packet timing, and per-wheel tyre channels.
+  Does not write telemetry files or modify simulator memory.
+
+.NOTES
+  Run once per fresh tyre compound. Use the same car, circuit and setup.
+  Requires original Assetto Corsa (2014) with its UDP remote telemetry enabled.
+  Windows PowerShell 5.1. No Content Manager or CSP dependency.
+  Field offsets follow the documented original-AC SPageFilePhysics and
+  SPageFileGraphic layouts and the previously validated RTCarInfo packet.
+  Observations are diagnostic, not proof of every field's semantics.
+#>
+[CmdletBinding()]
+param(
+    [ValidateRange(60, 600)]
+    [int]$CaptureSeconds = 300,
+    [ValidateRange(20, 500)]
+    [int]$SampleIntervalMilliseconds = 100,
+    [string]$ServerAddress = "127.0.0.1",
+    [ValidateRange(1, 65535)]
+    [int]$ServerPort = 9996
+)
+
+$ErrorActionPreference = "Stop"
+if (-not ("ApexFoundry.AcCombinedProbe" -as [type])) {
+    Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+namespace ApexFoundry {
+    public static class AcCombinedProbe {
+        [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+        public static extern IntPtr OpenFileMapping(uint access, bool inherit, string name);
+        [DllImport("kernel32.dll", SetLastError=true)]
+        public static extern IntPtr MapViewOfFile(IntPtr mapping, uint access, uint high, uint low, UIntPtr bytes);
+        [DllImport("kernel32.dll", SetLastError=true)]
+        public static extern bool UnmapViewOfFile(IntPtr address);
+        [DllImport("kernel32.dll", SetLastError=true)]
+        public static extern bool CloseHandle(IntPtr handle);
+        public static byte[] CopyBytes(IntPtr address, int count) {
+            byte[] data = new byte[count]; Marshal.Copy(address, data, 0, count); return data;
+        }
+    }
+}
+"@
+}
+
+function New-Stats {
+    return @{ First=[double]::NaN; Last=[double]::NaN; Min=[double]::PositiveInfinity; Max=[double]::NegativeInfinity; Sum=0.0; Count=0; Distinct=@{} }
+}
+function Add-Value([hashtable]$s,[double]$v) {
+    if ([double]::IsNaN($v) -or [double]::IsInfinity($v)) { return }
+    if ($s.Count -eq 0) { $s.First=$v }
+    $s.Last=$v; if($v -lt $s.Min){$s.Min=$v}; if($v -gt $s.Max){$s.Max=$v}
+    $s.Sum += $v; $s.Count++
+    $k=$v.ToString("F2",[Globalization.CultureInfo]::InvariantCulture); $s.Distinct[$k]=$true
+}
+function Show-Stats([string]$n,[hashtable]$s,[string]$fmt="N3") {
+    if($s.Count -eq 0){Write-Host ("{0}: no samples" -f $n);return}
+    Write-Host ("{0}: first {1}; last {2}; min {3}; max {4}; mean {5}; distinct(0.01) {6}" -f $n,$s.First.ToString($fmt),$s.Last.ToString($fmt),$s.Min.ToString($fmt),$s.Max.ToString($fmt),($s.Sum/$s.Count).ToString($fmt),$s.Distinct.Count)
+}
+function Read-Float([byte[]]$b,[int]$o) { return [double][BitConverter]::ToSingle($b,$o) }
+function Read-Int([byte[]]$b,[int]$o) { return [int][BitConverter]::ToInt32($b,$o) }
+function New-Handshake([int]$op) {
+    $b=New-Object byte[] 12
+    [Array]::Copy([BitConverter]::GetBytes([int]1),0,$b,0,4)
+    [Array]::Copy([BitConverter]::GetBytes([int]1),0,$b,4,4)
+    [Array]::Copy([BitConverter]::GetBytes([int]$op),0,$b,8,4)
+    return ,$b
+}
+
+$physMap=[IntPtr]::Zero; $physView=[IntPtr]::Zero
+$graphMap=[IntPtr]::Zero; $graphView=[IntPtr]::Zero
+$udp=$null; $subscribed=$false
+try {
+    Write-Host "ApexFoundry AC2014 combined read-only validation"
+    Write-Host ("Capture: {0}s; shared-memory sample target: {1}ms" -f $CaptureSeconds,$SampleIntervalMilliseconds)
+    Write-Host ("UDP endpoint: {0}:{1}" -f $ServerAddress,$ServerPort)
+    Write-Host "No files are created. No simulator memory is modified."
+    Write-Host ""
+
+    $physMap=[ApexFoundry.AcCombinedProbe]::OpenFileMapping(0x0004,$false,"Local\acpmf_physics")
+    if($physMap -eq [IntPtr]::Zero){throw "Cannot open read-only Local\acpmf_physics."}
+    $physView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($physMap,0x0004,0,0,[UIntPtr]::new([uint64]168))
+    if($physView -eq [IntPtr]::Zero){throw "Cannot map physics shared memory read-only."}
+
+    $graphMap=[ApexFoundry.AcCombinedProbe]::OpenFileMapping(0x0004,$false,"Local\acpmf_graphics")
+    if($graphMap -eq [IntPtr]::Zero){throw "Cannot open read-only Local\acpmf_graphics."}
+    $graphView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($graphMap,0x0004,0,0,[UIntPtr]::new([uint64]168))
+    if($graphView -eq [IntPtr]::Zero){throw "Cannot map graphics shared memory read-only."}
+
+    $udp=New-Object System.Net.Sockets.UdpClient
+    $udp.Client.ReceiveTimeout=25
+    $udp.Connect($ServerAddress,$ServerPort)
+    $handshake=New-Handshake 0
+    $deadline=[DateTime]::UtcNow.AddSeconds(8); $gotHandshake=$false
+    while([DateTime]::UtcNow -lt $deadline -and -not $gotHandshake) {
+        [void]$udp.Send($handshake,$handshake.Length)
+        try {
+            $remote=New-Object System.Net.IPEndPoint ([System.Net.IPAddress]::Any,0)
+            $response=$udp.Receive([ref]$remote)
+            if($response.Length -gt 0){$gotHandshake=$true}
+        } catch [System.Net.Sockets.SocketException] {
+            if($_.Exception.SocketErrorCode -ne [System.Net.Sockets.SocketError]::TimedOut){throw}
+            Start-Sleep -Milliseconds 250
+        }
+    }
+    if(-not $gotHandshake){throw "No UDP handshake response within 8 seconds. Check AC remote telemetry availability."}
+    Write-Host ("UDP handshake received ({0} bytes)." -f $response.Length)
+    $subscribe=New-Handshake 1; [void]$udp.Send($subscribe,$subscribe.Length); $subscribed=$true
+
+    $names=@("Pressure W1","Pressure W2","Pressure W3","Pressure W4","Wear W1","Wear W2","Wear W3","Wear W4","CoreTemp W1","CoreTemp W2","CoreTemp W3","CoreTemp W4")
+    $stats=@{}; foreach($n in $names){$stats[$n]=New-Stats}
+    $udpStats=@{}; foreach($n in @("UDP speed kmh","UDP throttle","UDP brake","UDP clutch","UDP steering raw","UDP RPM","UDP gear raw","UDP lap time ms","UDP normalized position")){$udpStats[$n]=New-Stats}
+    $diffStats=@{}; foreach($n in @("Speed difference kmh","Throttle difference","Brake difference","RPM difference")){$diffStats[$n]=New-Stats}
+
+    $sampleCount=0; $physicsIds=@{}; $nonIncreasing=0; $previousPhysicsId=$null
+    $udpCount=0; $otherPackets=0; $invalidPackets=0; $intervals=New-Stats; $previousUdpTick=$null
+    $compareCount=0; $gearMismatches=0
+    $lapWraps=0; $lapResets=0; $previousPosition=$null; $previousLapTime=$null
+    $stateTransitions=@{}; $previousState=$null; $pitLimiterActive=0
+    $capture=[Diagnostics.Stopwatch]::StartNew()
+    Write-Host "Capture is live. Start from the pits, drive normally, complete laps, and return to the pits if practical."
+    Write-Host "Avoid deliberate tyre abuse. The capture ends automatically."
+    Write-Host ""
+
+    while($capture.Elapsed.TotalSeconds -lt $CaptureSeconds) {
+        $p=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,168)
+        $g=[ApexFoundry.AcCombinedProbe]::CopyBytes($graphView,168)
+        $pid=Read-Int $p 0; $sampleCount++; $physicsIds[[string]$pid]=$true
+        if($null -ne $previousPhysicsId -and ([long]$pid - [long]$previousPhysicsId) -le 0){$nonIncreasing++}
+        $previousPhysicsId=$pid
+
+        $pitLimiter=Read-Int $p 248
+        if($pitLimiter -ne 0){$pitLimiterActive++}
+        $status=Read-Int $g 4; $session=Read-Int $g 8
+        $completed=Read-Int $g 132; $sector=Read-Int $g 164
+        $state=("{0}/{1}/L{2}/S{3}" -f $status,$session,$completed,$sector)
+        if($null -ne $previousState -and $state -ne $previousState) {
+            if(-not $stateTransitions.ContainsKey($state)){$stateTransitions[$state]=0}
+            $stateTransitions[$state]++
+        }
+        $previousState=$state
+
+        $wheelOffsets=@{Pressure=88;Wear=120;CoreTemp=152}
+        foreach($kind in $wheelOffsets.Keys){
+            for($i=0;$i -lt 4;$i++){
+                $v=Read-Float $p ($wheelOffsets[$kind]+(4*$i))
+                $label=switch($kind){"Pressure"{"Pressure W$($i+1)"};"Wear"{"Wear W$($i+1)"};default{"CoreTemp W$($i+1)"}}
+                Add-Value $stats[$label] $v
+            }
+        }
+
+        $received=$true
+        while($received) {
+            try {
+                $remote=New-Object System.Net.IPEndPoint ([System.Net.IPAddress]::Any,0)
+                $packet=$udp.Receive([ref]$remote)
+                if($packet.Length -ne 328 -or [char]$packet[0] -ne 'a'){$otherPackets++;continue}
+                if([BitConverter]::ToInt32($packet,4) -ne 328){$invalidPackets++;continue}
+                $received=$true
+                $tick=[Diagnostics.Stopwatch]::GetTimestamp()
+                if($null -ne $previousUdpTick){Add-Value $intervals ((($tick-$previousUdpTick)*1000.0)/[Diagnostics.Stopwatch]::Frequency)}
+                $previousUdpTick=$tick; $udpCount++
+                $us=Read-Float $packet 8; $ut=Read-Float $packet 56; $ub=Read-Float $packet 60
+                $uc=Read-Float $packet 64; $ur=Read-Float $packet 68; $ust=Read-Float $packet 72
+                $ug=[double][BitConverter]::ToInt32($packet,76)
+                $ult=[double][BitConverter]::ToUInt32($packet,40); $upos=Read-Float $packet 308
+                Add-Value $udpStats["UDP speed kmh"] $us; Add-Value $udpStats["UDP throttle"] $ut
+                Add-Value $udpStats["UDP brake"] $ub; Add-Value $udpStats["UDP clutch"] $uc
+                Add-Value $udpStats["UDP steering raw"] $ust; Add-Value $udpStats["UDP RPM"] $ur
+                Add-Value $udpStats["UDP gear raw"] $ug; Add-Value $udpStats["UDP lap time ms"] $ult
+                Add-Value $udpStats["UDP normalized position"] $upos
+                if($null -ne $previousPosition -and $previousPosition -gt 0.8 -and $upos -lt 0.2){$lapWraps++}
+                $previousPosition=$upos
+                if($null -ne $previousLapTime -and $previousLapTime -gt 5000 -and $ult -lt ($previousLapTime-1000)){$lapResets++}
+                $previousLapTime=$ult
+
+                $ms=Read-Float $p 28; $mt=Read-Float $p 4; $mb=Read-Float $p 8
+                $mr=[double][BitConverter]::ToInt32($p,20); $mg=[double][BitConverter]::ToInt32($p,16)
+                Add-Value $diffStats["Speed difference kmh"] ([Math]::Abs($us-$ms))
+                Add-Value $diffStats["Throttle difference"] ([Math]::Abs($ut-$mt))
+                Add-Value $diffStats["Brake difference"] ([Math]::Abs($ub-$mb))
+                Add-Value $diffStats["RPM difference"] ([Math]::Abs($ur-$mr))
+                if($ug -ne $mg){$gearMismatches++}; $compareCount++
+            } catch [System.Net.Sockets.SocketException] {
+                if($_.Exception.SocketErrorCode -eq [System.Net.Sockets.SocketError]::TimedOut){$received=$false}
+                else{throw}
+            }
+        }
+        Start-Sleep -Milliseconds $SampleIntervalMilliseconds
+    }
+    $capture.Stop()
+
+    Write-Host ""
+    Write-Host "================ CAPTURE SUMMARY ================" -ForegroundColor Cyan
+    Write-Host ("Elapsed: {0:N1}s; shared-memory samples: {1}; distinct physics packet IDs: {2}; non-increasing transitions: {3}" -f $capture.Elapsed.TotalSeconds,$sampleCount,$physicsIds.Count,$nonIncreasing)
+    Write-Host ("UDP RTCarInfo packets: {0}; other packets: {1}; malformed RTCarInfo packets: {2}" -f $udpCount,$otherPackets,$invalidPackets)
+    Write-Host ("Pit-limiter-active shared-memory samples: {0} (indicator only; not a definitive pit-state detector)" -f $pitLimiterActive)
+    Write-Host ("Observed normalized-position wraps: {0}; observed lap-time resets: {1} (heuristic counts)" -f $lapWraps,$lapResets)
+    Write-Host ""
+    Write-Host "[GRAPHICS STATE TRANSITIONS: status/session/lap/sector raw values]"
+    if($stateTransitions.Count -eq 0){Write-Host "No state transitions observed."}
+    else{foreach($k in ($stateTransitions.Keys | Sort-Object)){Write-Host ("{0} -> observed {1} time(s)" -f $k,$stateTransitions[$k])}}
+    Write-Host ""
+    Write-Host "[UDP CHANNELS]"
+    foreach($n in @("UDP speed kmh","UDP throttle","UDP brake","UDP clutch","UDP steering raw","UDP RPM","UDP gear raw","UDP lap time ms","UDP normalized position")){Show-Stats $n $udpStats[$n]}
+    Write-Host ""
+    Write-Host "[UDP INTER-ARRIVAL]"
+    Show-Stats "UDP interval ms" $intervals "N2"
+    Write-Host ""
+    Write-Host "[UDP VS SHARED-MEMORY ABSOLUTE DIFFERENCES]"
+    Write-Host ("Paired packet observations: {0}; gear mismatches: {1}" -f $compareCount,$gearMismatches)
+    foreach($n in @("Speed difference kmh","Throttle difference","Brake difference","RPM difference")){Show-Stats $n $diffStats[$n]}
+    Write-Host ""
+    Write-Host "[TYRE CHANNELS - raw units/scales not assumed]"
+    foreach($n in @("Pressure W1","Pressure W2","Pressure W3","Pressure W4","CoreTemp W1","CoreTemp W2","CoreTemp W3","CoreTemp W4","Wear W1","Wear W2","Wear W3","Wear W4")){Show-Stats $n $stats[$n]}
+    Write-Host ""
+    Write-Host "Wheel indices are reported neutrally as W1-W4. Field units/scales and some state semantics remain subject to validation."
+    Write-Host "UDP/shared-memory pairs are close in time but not atomic. Wrap/reset and pit-limiter counts are indicators, not authoritative event classifications."
+    Write-Host "No telemetry payloads were saved; no simulator memory was modified."
+}
+catch {
+    Write-Error $_
+    Write-Host "Diagnostic stopped. No simulator memory was modified."
+    exit 1
+}
+finally {
+    if($subscribed -and $null -ne $udp){try{$dismiss=New-Handshake 3;[void]$udp.Send($dismiss,$dismiss.Length)}catch{}}
+    if($null -ne $udp){$udp.Close();$udp.Dispose()}
+    if($physView -ne [IntPtr]::Zero){[void][ApexFoundry.AcCombinedProbe]::UnmapViewOfFile($physView)}
+    if($physMap -ne [IntPtr]::Zero){[void][ApexFoundry.AcCombinedProbe]::CloseHandle($physMap)}
+    if($graphView -ne [IntPtr]::Zero){[void][ApexFoundry.AcCombinedProbe]::UnmapViewOfFile($graphView)}
+    if($graphMap -ne [IntPtr]::Zero){[void][ApexFoundry.AcCombinedProbe]::CloseHandle($graphMap)}
+}
