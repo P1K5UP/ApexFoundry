@@ -16,6 +16,9 @@ The intended platform includes vehicle data interpretation, telemetry and circui
 
 **Selected:** a combined first release with a focused offline engineering workflow and basic live Assetto Corsa session monitoring/recording. The desktop application is the primary live interface; the browser interface supports suitable offline analysis. Both share the same engineering core. Advanced setup optimization, driver-acclimatization scoring, predictive recommendations, and sophisticated live alerts are deferred. This target remains subject to M1 feasibility checks and measurable acceptance criteria.
 
+## Offline analysis direction
+The selected workflow is layered: start with a session overview of laps, sectors, and available conditions; use the session's best valid lap as the default comparison reference; allow users to select any laps for direct comparison; and provide deeper synchronized telemetry and channel/corner exploration on demand. The default reference is a convenience, not a restriction. Missing channels, invalid laps, and comparison limitations must be made clear. Detailed interaction design and measurable acceptance criteria remain open.
+
 ## Telemetry recording preference
 The selected default is automatic telemetry recording when driving is detected in an active Assetto Corsa session. A future user setting must offer all three modes: automatic recording, manual start, and prompt-before-recording. The exact driving-detection logic and safeguards remain for M1 investigation.
 
