@@ -875,3 +875,8 @@ Added [verification and acceptance plan](m1-verification-and-acceptance-plan.md)
 The verification plan links current evidence and open tests to requirements, including parser fixtures, live adapter lifecycle, session recovery, CSV/LD samples, capture performance, storage integrity, Windows 10/11, local API security, privacy and license checks. Windows 11 evidence and representative logger files remain open. No further on-track capture is currently required.
 
 The backlog sequences proposed M2–M6 work packages with requirement links, dependencies and acceptance outcomes. Its AF-* identifiers are planning IDs only; create individual GitHub issues after the M1 exit review, rather than opening all future tasks prematurely.
+
+
+## Architecture direction decision record
+
+Created [ADR-0001 — Shared Engineering Core and Local-First Architecture](decisions/ADR-0001-shared-core-local-first.md). This records the accepted product/architecture direction without prematurely selecting implementation technology. The separate technology ADR remains open pending comparative evidence and project-owner approval.
