@@ -290,3 +290,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcWheelRadiusConsis
 ```
 
 This tests a unit/consistency hypothesis, not a direct tyre-radius measurement. Slip, loaded radius, wheel-index ordering and non-atomic reads remain limitations. Share the console summary only.
+
+
+
+### Wheel angular-speed / effective-radius check — preliminary PASS
+
+The developer completed the 30-second read-only probe. The capture included two turns on an oval and a light wall contact, so it was not a pure straight-line test.
+
+- 478 samples per wheel above the 5.0 m/s threshold; no low-speed or non-finite samples.
+- Implied median radii under the rad/s hypothesis: wheel 1 0.3355 m; wheel 2 0.3346 m; wheel 3 0.3472 m; wheel 4 0.3472 m.
+- Observed ranges: wheel 1 0.3219–0.3367 m; wheel 2 0.3317–0.3356 m; wheel 3 0.3443–0.3508 m; wheel 4 0.3453–0.3507 m.
+
+**Assessment:** preliminary support for wheel angular speed being radians per second on this capture. The estimates are stable and plausible as effective rolling radii, with two pairs of similar values. Wheel-index order is not yet known, so no axle/side assignment is made. Cornering, slip, loaded radius, the wall contact and non-atomic reads can affect the estimates; these are not calibrated tyre dimensions.
+
+**Next:** validate tyre pressure, temperature and wear semantics, then investigate remaining UDP clutch/steering/lap-time anomalies and session/lap lifecycle. Acquisition architecture remains undecided.
