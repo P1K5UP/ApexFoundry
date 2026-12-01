@@ -237,3 +237,12 @@ The formal architecture decision record should resolve:
 8. first-release feature boundary and unsupported-data behaviour.
 
 The next step is a measured technology and storage comparison, followed by a proposed ADR for user approval. This proposal itself does not authorize implementation.
+
+
+## Technology and first-release boundary reassessment
+
+The current leading implementation recommendation is documented in [M1 Technology Decision Assessment](m1-technology-decision-assessment.md): Tauri 2 + a separate Rust local companion + shared TypeScript engineering core + SQLite-first storage + named-pipe IPC. This supersedes the earlier C#-first preference pending prototype evidence and project-owner approval.
+
+For the first release, live simulator capture is a desktop workflow. The static browser application focuses on offline import/review of user-selected ApexFoundry exports. This avoids requiring a hosted browser page to connect to a local service, with its additional origin/private-network security and compatibility burden. A later milestone may reconsider browser live access.
+
+Windows 11 is the primary supported OS target. Windows 10 22H2 compatibility is a best-effort compatibility objective with an explicit OS end-of-support warning, not a promise that the operating system remains secure.
