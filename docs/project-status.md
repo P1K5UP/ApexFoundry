@@ -1,10 +1,10 @@
 # Project Status
 
 **Current stage:** M1 — Technical architecture and investigation  
-**Implementation:** Not started  
+**Implementation:** Disposable M1 technology prototypes only; product implementation has not started  
 **Repository:** https://github.com/P1K5UP/ApexFoundry
 
-**M1 progress snapshot (2026-12-01):** On-track telemetry investigation is complete; no further driving capture is planned. Vehicle/setup and offline telemetry format feasibility is now closed at the M1 scope-definition level: unpacked INI/text-LUT parsing and read-only setup inspection are the planned vehicle path; generic CSV is the first import target; packed ACD and MoTeC LD are deferred. Real sample fixtures remain implementation acceptance dependencies, not open feasibility questions. ADR-0001 records the accepted shared-core/local-first product direction. The remaining M1 work is the Rust-first disposable prototype, final storage/IPC/desktop decisions, Windows 10/11 and performance evidence, and the final M1 review.
+**M1 progress snapshot (2026-12-01):** On-track telemetry investigation is complete; no further driving capture is planned. Vehicle/setup and offline telemetry format feasibility is now closed at the M1 scope-definition level: unpacked INI/text-LUT parsing and read-only setup inspection are the planned vehicle path; generic CSV is the first import target; packed ACD and MoTeC LD are deferred. Real sample fixtures remain implementation acceptance dependencies, not open feasibility questions. ADR-0001 records the accepted shared-core/local-first product direction. The Rust-first disposable prototype has passed native/WASM core build and benchmark parity, and a 30-second native AC acquisition spike. The Tauri desktop shell has now launched and remained open on the developer's Windows 10 environment, with basic frontend interaction verified. This is a partial P0 shell pass only: clean restart/close, missing-WebView2 handling, packaging and Windows 11 remain untested. The next prototype gate is P1: a separate Rust local companion process, supervised by the desktop host and exposed through a narrowly scoped, versioned Windows named-pipe protocol with explicit current-logon-SID access controls. Storage/recovery, capture resilience, browser parity, Windows 10/11 evidence and final M1 review remain open.
 
 **Current M1 documents:** [Technical investigation](m1-technical-investigation.md) · [Vehicle and telemetry format feasibility](ac2014-vehicle-and-telemetry-format-feasibility.md) · [Architecture proposal](m1-architecture-proposal.md) · [Data model](m1-data-model-specification.md) · [Technology options and benchmark plan](m1-technology-options-and-benchmark-plan.md) · [Verification plan](m1-verification-and-acceptance-plan.md) · [Implementation backlog](m1-implementation-backlog.md) · [ADR-0001](decisions/ADR-0001-shared-core-local-first.md)
 
@@ -12,7 +12,7 @@
 
 ApexFoundry is a free-to-access, source-available racing-simulator engineering platform for permitted noncommercial use, initially targeting original Assetto Corsa (2014 / AC2014), not Assetto Corsa Competizione. Its mission is to make professional-grade racing engineering tools accessible without a purchase cost while restricting commercial use of project-owned software.
 
-The chosen product direction is one shared, interface-independent engineering core, accessed through a dedicated desktop application and a browser interface. The desktop application is intended to provide the live race-engineer experience. The browser interface will support suitable analysis and project workflows. The exact technical architecture, division of features, and delivery sequence remain open for M1.
+The chosen product direction is one shared, interface-independent engineering core, accessed through a dedicated desktop application and a browser interface. The desktop application is the live race-engineer workstation for Assetto Corsa sessions: it must prioritize reliable capture, session/vehicle state, recording health, live driver/vehicle information and engineer review while a session is in progress. It is not intended to be a generic multipurpose dashboard or a collection of decorative navigation cards. The browser interface will support suitable offline analysis and project workflows. The exact technical architecture, division of features, and delivery sequence remain open for M1.
 
 The intended platform includes vehicle data interpretation, telemetry and circuit analysis, setup engineering, and eventually a local live race-engineer companion. Driver acclimatization and test repeatability are included in future product scope, based on evidence and structured driver feedback.
 
@@ -101,7 +101,7 @@ This confirms mapping availability on the reported developer test installation o
 
 ## Next work
 
-M0 product definition and exit criteria have been approved. M0 review issue #1 is closed. M1 is now the active stage, tracked in [M1 issue #4](https://github.com/P1K5UP/ApexFoundry/issues/4) and governed by the [M1 technical investigation plan](m1-technical-investigation.md). Investigate original Assetto Corsa interfaces and data availability, vehicle configuration access, telemetry timing and sampling, local bridge options, shared-core packaging, Windows 10/11 compatibility, and performance/reliability measurement. Establish executable acceptance tests and numeric thresholds from measured simulator behaviour and representative hardware rather than guessing them in advance. No application implementation or simulator integration has started.
+M0 product definition and exit criteria have been approved. M0 review issue #1 is closed. M1 is active, tracked in [M1 issue #4](https://github.com/P1K5UP/ApexFoundry/issues/4). The disposable Tauri shell is a technical feasibility prototype, not product UI implementation. Next: implement and verify the P1 Rust companion-process lifecycle and secure named-pipe IPC before proceeding to storage/recovery and end-to-end capture resilience. No further on-track driving is planned.
 
 
 ### Original AC shared-memory field snapshot — PRELIMINARY PASS
