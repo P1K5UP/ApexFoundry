@@ -96,8 +96,8 @@ try {
     $graphView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($graphMap,0x0004,0,0,[UIntPtr]::new([uint64]168))
     if($graphView -eq [IntPtr]::Zero){throw "Cannot map graphics shared memory read-only."}
 
-    $staticMap=[ApexFoundry.AcCombinedProbe]::OpenFileMapping(0x0004,$false,"Local\\acpmf_static")
-    if($staticMap -eq [IntPtr]::Zero){throw "Cannot open read-only Local\\acpmf_static."}
+    $staticMap=[ApexFoundry.AcCombinedProbe]::OpenFileMapping(0x0004,$false,"Local\acpmf_static")
+    if($staticMap -eq [IntPtr]::Zero){throw "Cannot open read-only Local\acpmf_static."}
     $staticView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($staticMap,0x0004,0,0,[UIntPtr]::new([uint64]200))
     if($staticView -eq [IntPtr]::Zero){throw "Cannot map static shared memory read-only."}
     $staticData=[ApexFoundry.AcCombinedProbe]::CopyBytes($staticView,200)
