@@ -1,7 +1,7 @@
 # M1 — Disposable Technology Prototype Plan
 
 **Status:** Planned verification spike; not product implementation.  
-**Purpose:** Prove or reject the proposed Tauri 2 + Rust companion + TypeScript core + named-pipe + SQLite direction before M1 approval.  
+**Purpose:** Prove or reject the proposed Tauri 2 + Rust companion/core + named-pipe + SQLite direction before M1 approval.  
 **Driving requirement:** No additional on-track simulator capture is required.
 
 ## 1. Prototype principles
@@ -36,10 +36,11 @@
 - Open original AC shared-memory mappings read-only with explicit mapping-size and offset checks.
 - Implement UDP handshake/subscription and receive in an independent loop.
 - Keep shared-memory polling and UDP draining independently scheduled.
-- Use separate bounded queues; record queue depth, overflow and timestamps.
+- Use separate bounded queues; record queue depth, overflow and monotonic receive/read timestamps.
 - If the simulator is unavailable, the service remains healthy and reports disconnected state.
 - Reinitialise safely when mappings disappear or UDP times out.
 - Do not add any unvalidated channel calculations.
+- First Rust spike added at `prototypes/rust-core/src/bin/ac-acquisition-spike.rs`; owner execution/verification is pending.
 
 ### P3 — Capture and storage proof
 - Record source observations with monotonic timestamps, UTC anchor, packet ID, source identity and raw payload fields.
@@ -50,16 +51,16 @@
 - Reopen the project and verify all committed samples, session state and integrity metadata.
 
 ### P4 — Shared-core parity
-- Create a small UI-independent TypeScript module with deterministic fixture calculations.
-- Run the same fixtures in the Tauri WebView and a normal browser.
-- Compare outputs and tolerances.
-- Keep simulator acquisition, filesystem and IPC outside this module.
-- Demonstrate a large synthetic analysis workload does not block the UI thread.
+- Implement authoritative domain and calculation logic in the UI-independent Rust core.
+- Build the same Rust core for native Windows and WebAssembly.
+- Compare deterministic fixtures and numerical outputs across targets.
+- Keep simulator acquisition, filesystem and IPC outside the browser-facing core.
+- Run browser-heavy analysis in a Web Worker; demonstrate that it does not block the UI thread.
 
 ### P5 — Browser export/import proof
 - Export a small session/project bundle from the desktop prototype.
 - Import the user-selected bundle in the static browser application.
-- Confirm that offline analysis uses the same TypeScript core and produces equivalent results.
+- Confirm that offline analysis uses the same Rust/WebAssembly core and produces equivalent results.
 - Confirm that the browser application has no live simulator connection in the first-release scope.
 
 ## 3. Mandatory security tests
@@ -144,3 +145,15 @@ Measure native Rust, Rust/WASM and TypeScript baseline using identical determini
 The prototype must verify exact or explicitly tolerance-bounded parity between native and WebAssembly outputs. If the browser target cannot meet acceptable performance or compatibility, keep the desktop fully Rust-based and narrow/defer browser workflows rather than creating divergent TypeScript engineering calculations.
 
 The acquisition and recording path must remain in native Rust and run independently of UI rendering. Use bounded queues with explicit overflow/backpressure metrics; no unbounded buffering and no silent sample loss.
+
+
+## 9. Recorded Rust core gate result (2026-12-01)
+
+The owner verified on Windows 10 Home 22H2 (build 19045), AMD Ryzen 7 8745HX, Rust 1.100.1 and Node.js 26.13.0:
+- Native unit tests: 8 passed, 0 failed.
+- Native release build: passed.
+- wasm32-unknown-unknown release build: passed.
+- Native and WebAssembly deterministic benchmark checksums matched exactly for 1,000, 10,000 and 100,000 samples.
+- Median benchmark times were recorded in GitHub issue #4. These are microbenchmark results only and do not establish end-to-end performance.
+
+The core build/parity gate is passed for the current prototype. The next active gate is owner verification of the Windows-only native acquisition spike, which independently reads shared memory and receives UDP packets through a bounded queue. No additional driving is required; run with AC2014 open in a stationary active session.
