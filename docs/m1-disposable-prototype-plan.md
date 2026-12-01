@@ -24,13 +24,15 @@
 - Confirm clean start, graceful close and restart.
 - Do not load remote scripts or remote UI resources.
 
-### P1 — Local companion process
-- Build a separate Rust executable.
-- Launch it from the desktop shell and supervise process lifetime.
-- Expose only health, version, start/stop capture and session status operations over a named pipe.
-- Use a versioned, length-prefixed message protocol with strict maximum message sizes.
-- Apply an explicit pipe security descriptor restricted to the current logon SID; do not rely on Windows default pipe ACLs.
-- Verify unauthorized clients are rejected.
+### P1 — Local companion process and secure IPC
+- Protocol specification: [Local Companion and IPC Protocol](m1-companion-ipc-protocol.md).
+- Build a separate Rust executable and launch it from the desktop shell without shell mediation.
+- Supervise startup, readiness, orderly shutdown, forced termination and bounded restart behaviour.
+- Expose typed health/version, session status and shutdown operations first; capture start/stop requests must return an explicit not-implemented result until a real recorder exists.
+- Use versioned, length-prefixed binary messages with strict size limits, request IDs, partial-I/O handling and bounded timeouts.
+- Apply an explicit pipe security descriptor restricted to the current logon SID; reject remote clients and do not rely on Windows default pipe ACLs.
+- Verify malformed clients cannot crash or pin the service, and verify unauthorized clients are rejected.
+- Keep native process and pipe operations outside the WebView; frontend receives only narrow typed Tauri commands.
 
 ### P2 — Simulator adapter proof
 - Open original AC shared-memory mappings read-only with explicit mapping-size and offset checks.
