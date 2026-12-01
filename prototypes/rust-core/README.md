@@ -155,7 +155,7 @@ The shared Rust prototype now includes `src/companion_protocol.rs`, a transport-
 - Strict rejection of undersized, oversized, truncated, trailing, unknown-type, unsupported-version and zero-request-ID frames.
 - No JSON parser or third-party dependency is introduced.
 
-The first Windows-only transport spike is now in `src/bin/companion-service.rs`. It obtains the current logon SID from the process token, builds an explicit protected DACL for that SID, creates the named pipe with `PIPE_REJECT_REMOTE_CLIENTS` and a first-instance flag, and handles bounded frames. `src/bin/companion-smoke-client.rs` exercises health, idle session status, truthful NotImplemented capture responses and orderly shutdown. This remains a prototype: negative ACL tests, another-logon-session denial, malformed/slow-client recovery, process supervision and Tauri integration are not yet verified.
+The first Windows-only transport spike is now in `src/bin/companion-service.rs`. It obtains the current logon SID from the process token, builds an explicit protected DACL for that SID, creates the named pipe with `PIPE_REJECT_REMOTE_CLIENTS` and a first-instance flag, and handles bounded frames. `src/bin/companion-smoke-client.rs` exercises health, idle session status, truthful NotImplemented capture responses and orderly shutdown. `src/bin/companion-malformed-client.rs` sends an invalid zero-length frame prefix to exercise connection rejection. This remains a prototype: negative ACL tests, another-logon-session denial, slow-client resilience, process supervision and Tauri integration are not yet verified.
 
 Run the expanded Rust test suite from `prototypes/rust-core`:
 
@@ -190,3 +190,19 @@ cargo run --release --locked --bin companion-smoke-client
 The smoke client checks the health response and protocol version, confirms the service reports simulator disconnected and capture inactive, verifies start/stop capture are explicitly NotImplemented, and sends a shutdown request. The service should acknowledge shutdown and exit.
 
 The pipe DACL is constructed from the current process token's logon SID and is protected; the pipe rejects remote clients. These are implementation claims to be inspected and tested, not yet a completed security verdict. Do not treat the smoke test as proof that another local user/logon session is denied. Negative access tests, malformed/slow-client resilience, and host process supervision remain required before P1 can pass.
+
+### Malformed-frame recovery check
+
+With the companion service running in Terminal 1, use Terminal 2 to send a deliberately invalid frame:
+
+```powershell
+cargo run --release --locked --bin companion-malformed-client
+```
+
+The service should log that the client was rejected (invalid payload length) and continue listening rather than exit. Then, in Terminal 2, run the valid smoke client:
+
+```powershell
+cargo run --release --locked --bin companion-smoke-client
+```
+
+The valid client should still complete the full health/session/capture/shutdown exchange. This checks basic malformed-frame connection isolation and service-loop recovery. It is not a slow-client/denial-of-service test or an ACL security test.
