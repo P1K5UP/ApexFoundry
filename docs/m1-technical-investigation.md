@@ -744,3 +744,14 @@ This register supersedes earlier provisional “next test” notes where later c
 - No production parser or engineering calculation may consume an unvalidated channel as if it were calibrated. Preserve raw values, source, timestamp basis and quality flags in the canonical model.
 
 M1 is not ready for approval until all required first-release data paths have either passed these checks or been explicitly scoped out with a documented fallback, and the architecture decision record, data model, verification plan, legal/licensing review and implementation backlog are complete.
+
+
+### Combined probe scheduler correction — awaiting one validation run
+
+The combined probe previously used `Start-Sleep -Milliseconds $SampleIntervalMilliseconds` after completing all sampling, UDP draining, parsing and statistics work. Therefore the configured interval was an additional delay, not a fixed start-to-start sampling period. This made the observed ~7.7 Hz cadence unsurprising and meant the 100 ms setting was not implemented as a 10 Hz target.
+
+The probe has now been changed to a monotonic-clock, fixed-rate scheduler. It schedules each sample against an absolute Stopwatch deadline, sleeps only for the remaining time, and skips missed deadlines rather than issuing catch-up bursts. It now reports actual start-to-start sample intervals, per-iteration processing duration, missed schedule slots and the maximum UDP packet batch drained per cycle. UDP packet accounting remains per packet; shared-memory sampling is independently scheduled.
+
+Commit: `39b201734f4128b0cf46fb93dd1e727453f38c07`.
+
+**Validation pending:** one 60-second run on the already-used RSS Formula RSS Supreme / Autodrom Most setup. Review actual sample interval mean/range, iteration processing time, missed schedule slots and UDP drain batch. Do not interpret 10 Hz as simulator physics update rate; it is the probe's requested polling cadence. No further RPM capture is needed.
