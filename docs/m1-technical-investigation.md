@@ -508,3 +508,19 @@ The developer ran the read-only `Probe-AcVelocityConsistency.ps1` for 30 seconds
 **Limits:** the reads are snapshots, not an atomic simulator transaction. This does not establish coordinate-axis orientation, sign conventions, individual component semantics, or compatibility across cars and game builds. It validates the magnitude/unit relationship on the tested installation only.
 
 **Next:** investigate wheel angular speed against vehicle speed and effective tyre radius. Treat the result as an empirical consistency check, accounting for tyre slip, wheel spin/lock, loaded radius, and the fact that shared-memory samples are not atomic. Do not infer a universal tyre radius from a single transient sample.
+
+
+
+### Next diagnostic — wheel angular speed and effective radius
+
+Added [`tools/probes/Probe-AcWheelRadiusConsistency.ps1`](../tools/probes/Probe-AcWheelRadiusConsistency.ps1). This read-only 30-second probe compares the confirmed velocity-vector magnitude with each of the four `wheelAngularSpeed` values. Under the radians-per-second hypothesis, it calculates an implied effective rolling radius as vehicle speed (m/s) divided by absolute wheel angular speed (rad/s), and reports per-wheel sample counts, medians, and ranges.
+
+Run during AC2014 Practice:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcWheelRadiusConsistency.ps1"
+```
+
+For most useful results, drive steadily on a straight at moderate speed for most of the capture. Avoid wheelspin, braking and sharp cornering where safe. No setup or assist changes are needed. Share the console summary only.
+
+This is a hypothesis test, not a direct measurement of tyre radius. Slip, wheelspin/lock, cornering, loaded radius, wheel-index ordering, and non-atomic snapshots can affect the result. The probe does not assign wheel indices to physical corners.
