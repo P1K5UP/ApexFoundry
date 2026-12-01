@@ -48,7 +48,7 @@ This is the chosen product direction, not a finalized technical architecture. Th
 The first usable release will combine two deliberately limited but useful capabilities:
 
 1. **Offline engineering workflow:** import supported vehicle/setup information and telemetry, inspect available data, compare laps and sectors, and review driving traces.
-2. **Basic live race-engineer workflow:** connect locally to an active original Assetto Corsa session through a verified interface, display a basic set of available vehicle/session measurements, and record data for later analysis.
+2. **Basic live race-engineer workflow:** connect locally to an active original Assetto Corsa session through a verified interface, display a basic set of available vehicle/session measurements, and record detected driving sessions/stints as completely as the supported interfaces permit for later analysis. Recording must preserve session boundaries and identify interruptions or partial captures where detectable.
 
 The desktop application is the primary home for live monitoring. The browser interface will provide appropriate offline review and analysis workflows. Both interfaces must use the shared engineering core rather than duplicate engineering logic.
 
