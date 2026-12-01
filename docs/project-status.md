@@ -16,7 +16,13 @@ The intended platform includes vehicle data interpretation, telemetry and circui
 
 **Selected:** a combined first release with a focused offline engineering workflow and basic live Assetto Corsa session monitoring/recording. The desktop application is the primary live interface; the browser interface supports suitable offline analysis. Both share the same engineering core. Advanced setup optimization, driver-acclimatization scoring, predictive recommendations, and sophisticated live alerts are deferred. This target remains subject to M1 feasibility checks and measurable acceptance criteria.
 
-## Telemetry recording preference\nThe selected default is automatic telemetry recording when driving is detected in an active Assetto Corsa session. A future user setting must offer all three modes: automatic recording, manual start, and prompt-before-recording. The exact driving-detection logic and safeguards remain for M1 investigation.\n\n## Operating-system target
+## Telemetry recording preference
+The selected default is automatic telemetry recording when driving is detected in an active Assetto Corsa session. A future user setting must offer all three modes: automatic recording, manual start, and prompt-before-recording. The exact driving-detection logic and safeguards remain for M1 investigation.
+
+## Telemetry capture direction
+The recorder is intended to capture all useful channels exposed by supported and permitted interfaces, not only those displayed in the initial live dashboard. Capture will be capability-aware: available channels may differ by vehicle, session, simulator build, and optional extension. Original samples must remain distinguishable from derived or transformed data. CSP-specific data may be considered as an optional capability, not a required dependency. The detailed channel inventory and sampling strategy remain subject to M1 investigation.
+
+## Operating-system target
 
 Windows 10 is the initial development and test environment. Windows 10 and Windows 11 are both intended desktop support targets. Compatibility still needs to be established through testing; minimum supported builds and any OS-specific limitations remain open for M1.
 
