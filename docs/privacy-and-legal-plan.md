@@ -45,11 +45,17 @@ ApexFoundry is independent and must not imply endorsement or affiliation with Ku
 
 Game files, vehicle data, tracks, mods, and configuration formats may be subject to game terms, copyright, and mod author licenses. Before reading, extracting, storing, displaying, or sharing third-party content, the project must review applicable permissions and restrictions. The application must not redistribute proprietary game or mod files.
 
-Every third-party library, font, icon, image, and other asset must have its license and attribution requirements recorded. The project software license remains undecided until these issues have been reviewed.
+Every third-party library, font, icon, image, and other asset must have its license and attribution requirements recorded. Project-owned software is licensed under PolyForm Noncommercial License 1.0.0. This source-available license permits noncommercial use, modification, and redistribution subject to its terms; commercial purposes require separate permission from the relevant rights holder. It is not an OSI-approved open-source license. The license does not override third-party terms or automatically cover third-party components, assets, game data, or independently owned contributions. Preserve all applicable notices and record each dependency's license.
 
 Draft independence notice, subject to legal review:
 
 > ApexFoundry is an independent project. It is not affiliated with, endorsed by, sponsored by, or officially connected to Kunos Simulazioni, 505 Games, or the developers of Assetto Corsa. All third-party trademarks and intellectual property remain the property of their respective owners.
+
+## Project software license and contributions
+
+The root [LICENSE](../LICENSE) file contains the official PolyForm Noncommercial License 1.0.0 text and the project's required copyright notice. The notice currently identifies `P1K5UP` as the initial project rights-holder identity. This public identifier does not itself establish a separate legal entity or resolve ownership questions for future contributions.
+
+Before accepting outside contributions, establish written contribution terms that clarify authorship, permission to distribute contributions under the project license, and how third-party code or assets are handled. Keep records of original authorship and permissions. Do not assume that the root license applies to material whose rights are held by someone else.
 
 ## Legal review before release
 
