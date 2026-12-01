@@ -425,3 +425,10 @@ The corrected monotonic fixed-rate scheduler passed a 60-second validation on RS
 Cross-source mean absolute differences in this capture: speed 0.114 km/h, throttle 0.002, brake 0.001 and RPM 25.837; 3 gear mismatches / 600 pairs. Host receive-processing to shared-snapshot interval averaged 1.030 ms; this is not a simulator timestamp or definitive packet-age measure.
 
 **Result:** PASS for the 10 Hz polling scheduler on the tested machine/session. No further capture is needed solely for scheduler validation. This is the probe's polling rate, not AC's internal physics update rate or a universal performance guarantee.
+
+
+### Next action — steering and vehicle-dynamics validation
+
+The combined probe's 10 Hz scheduler is validated: 600 samples in 60 seconds, 100.01 ms mean interval, zero missed schedule slots. Do not repeat that test.
+
+The next diagnostic is [`Probe-AcDynamicsConvention.ps1`](https://github.com/P1K5UP/ApexFoundry/blob/main/tools/probes/Probe-AcDynamicsConvention.ps1), with its protocol in [`docs/ac2014-steering-dynamics-validation.md`](https://github.com/P1K5UP/ApexFoundry/blob/main/docs/ac2014-steering-dynamics-validation.md). It tests steering/yaw sign, heading-rate consistency and lateral/longitudinal acceleration conventions in one 60-second capture. Use the already-tested RSS Formula RSS Supreme / Autodrom Most setup; no setup or compound changes are required.
