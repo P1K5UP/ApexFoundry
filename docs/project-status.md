@@ -177,3 +177,12 @@ The developer ran the read-only UDP probe against the active AC2014 installation
 **Limitations:** the probe did not decode payload fields, so field offsets, alignment, units, scales and semantics remain unvalidated. The observed receiver rate is not proof of the simulator's internal physics update frequency, and this single capture does not establish packet loss, ordering, end-to-end latency or long-duration reliability. No telemetry payload was saved or committed.
 
 **Next:** validate selected RTCarInfo fields against controlled driving actions, then compare channel overlap and gaps between UDP and shared memory. Do not select one interface until the comparison is complete.
+
+
+### UDP field validation probe prepared — awaiting developer test
+
+A read-only [Validate-AcUdpFields.ps1](../tools/probes/Validate-AcUdpFields.ps1) diagnostic has been added. It parses selected RTCarInfo values after validating the 328-byte packet size and compares speed, throttle, brake, RPM, and raw gear with nearby reads from original AC shared memory. It also reports ranges for clutch, steering, lap time, normalized track position, and UDP packet intervals. No telemetry payloads or CSVs are saved.
+
+The parser offsets are grounded in the original protocol description and independent implementations but remain to be verified against controlled actions on the developer's installation. The next test is a 20-second controlled Practice capture: stationary/coasting briefly, throttle and acceleration with gear changes, then braking when safe. Small differences between UDP and shared-memory readings are expected because the two interfaces are not sampled atomically.
+
+No architecture choice has been made; both interfaces remain candidates.
