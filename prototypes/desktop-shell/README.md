@@ -12,7 +12,7 @@ A minimal Tauri 2 desktop shell for the ApexFoundry engineering workspace.
 
 ## Development
 
-Prerequisites: Rust MSVC toolchain, Node.js/npm, Microsoft C++ Build Tools, Windows SDK, and WebView2 Runtime.
+Prerequisites: Rust MSVC toolchain, Node.js/npm, Microsoft C++ Build Tools, Windows SDK, and WebView2 Runtime. The Rust build script generates a small Windows ICO mark locally when needed; the generated binary is ignored by Git.
 
 ```powershell
 npm install
