@@ -1,10 +1,12 @@
 # ApexFoundry — Product Definition
 
-## Purpose
+## Purpose and mission
 
-ApexFoundry is a racing-simulator engineering application for analysing the relationship between vehicle setup, vehicle behaviour, circuit characteristics, and driver performance.
+ApexFoundry is a free and open-source racing-simulator engineering platform intended to make professional-grade racing engineering tools accessible to everyone, without a purchase cost.
 
-The first supported simulator is the original Assetto Corsa. The application is intended to support both Kunos vehicles and third-party cars where their data can be read and used appropriately.
+The initial simulator target is the original Assetto Corsa. The platform is intended to analyse the relationship between vehicle setup, vehicle behaviour, circuit characteristics, and driver performance.
+
+ApexFoundry is independent. It is not affiliated with or endorsed by the developers or publishers of Assetto Corsa.
 
 ## Product areas
 
@@ -25,17 +27,30 @@ A future driver model will assess how familiar a driver appears to be with a cir
 
 Circuit familiarity and test repeatability are related but distinct. A familiarity measure should describe evidence of learning and coverage of the circuit; repeatability should describe the consistency of comparable runs. Neither should be reduced to lap time alone. Traffic, fuel, tyre state, weather, track evolution, setup changes, and other confounding factors must be accounted for where data is available.
 
-### Live race-engineer companion
-A local companion application is intended to connect to an active Assetto Corsa session. It will collect useful live session and telemetry data available through supported and permitted interfaces. Its planned role is similar to a race engineer's workstation: show vehicle and session state, driver inputs, tyre and fuel information where available, sectors, lap comparisons, trends, and relevant alerts or recommendations.
+### Live race-engineer application
+A dedicated desktop application is intended to be a first-class part of ApexFoundry. Its live race-engineer view will be designed for use during active sessions, showing relevant vehicle, driver, stint, and session information. Potential displays include driver inputs, tyre and fuel information where available, sectors, lap comparisons, trends, and carefully designed alerts or recommendations.
 
-The companion must identify unavailable channels and distinguish direct observations from inferred values and engineering recommendations. Live monitoring must be tested for timing accuracy, reliability, performance overhead, and driver distraction.
+The application must identify unavailable channels and distinguish direct observations from inferred values and engineering recommendations. Live monitoring must be tested for timing accuracy, reliability, performance overhead, and driver distraction.
+
+## Platform direction
+
+ApexFoundry will be designed as one platform with an interface-independent engineering core and multiple ways to access it:
+
+- **Desktop application:** the dedicated engineering workstation, including the intended live race-engineer experience.
+- **Browser interface:** suitable workflows such as telemetry review, setup analysis, comparisons, reports, and project management.
+- **Shared engineering core:** vehicle models, telemetry processing, engineering calculations, optimization logic, and common data structures should not be duplicated across interfaces.
+- **Local data acquisition and storage:** a companion/data layer will communicate with Assetto Corsa through supported and permitted interfaces and keep user data local by default.
+
+This is the chosen product direction, not a finalized technical architecture. The exact interface split, protocols, packaging, bridge technology, storage design, and delivery sequence must be evaluated during architecture work. The project is not committing to two independent implementations.
 
 ## Product constraints
 
+- Free of charge and open-source, under a license selected after appropriate review.
+- Recurring costs kept as close to zero as practical.
 - Local-first processing and storage; no remote upload by default.
-- Free to use, with recurring costs kept as close to zero as practical.
 - No account requirement planned for the initial version.
 - No optional tracking, advertising, or analytics planned for the initial version.
+- No mandatory paid service for core functionality.
 - Capability-based support for cars, data files, and telemetry channels.
 - No modification of original game physics files.
 - Respect game terms, mod permissions, software licenses, and third-party intellectual property.
@@ -45,9 +60,9 @@ The companion must identify unavailable channels and distinguish direct observat
 
 ApexFoundry uses graphite, white, and orange. Dark mode uses graphite backgrounds with light text; light mode uses white backgrounds with graphite text. Orange is reserved for accents and important states. The interface follows the operating-system theme by default and offers an in-app override. Both themes require deliberate contrast and accessibility design.
 
-## Intended technical shape
+## Open-source licensing
 
-The product is expected to have a browser-based engineering interface and a local companion process for simulator integration. The exact frontend structure, bridge language, communication protocol, storage model, and dependencies remain subject to architecture work and benchmarking.
+The project intends to publish its own source code under an open-source license. The specific license is not yet selected. Selection must account for project ownership, contributor terms, dependency licenses, third-party assets, simulator-related intellectual property, and distribution obligations. Until a license is explicitly added, no license should be inferred.
 
 ## Non-goals
 
