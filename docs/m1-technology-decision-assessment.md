@@ -186,3 +186,53 @@ Use captured test summaries and synthetic/replayed data. No further on-track dri
 **Not yet accepted:** implementation stack, Windows support policy and storage/IPC contracts.
 
 The project owner should review this recommendation. Once accepted, record it as ADR-0002 and update the M1 backlog. If the prototype fails an acceptance gate, revise the specific component rather than reopening the entire product architecture.
+
+
+## 12. Security and dependency findings from follow-up research
+
+### Tauri frontend boundary
+
+Tauri's capabilities/permissions model can reduce frontend access to native commands and local interfaces. It is not a substitute for secure Rust command implementations: the Tauri documentation explicitly notes that insecure Rust code, overly broad scopes and incorrect command checks remain outside what the capability model can protect. Therefore:
+- default-deny all native capabilities and grant only the commands needed by the primary desktop window;
+- do not expose shell, arbitrary filesystem, process-launch or unrestricted network plugins to the frontend;
+- define a restrictive Content Security Policy and local asset policy;
+- validate every command argument and enforce authorization in Rust itself;
+- treat imported project files and all simulator data as untrusted input.
+
+Source: https://v2.tauri.app/security/capabilities/ and https://v2.tauri.app/security/
+
+### Named-pipe ACL requirement
+
+Windows named pipes support explicit security descriptors. Microsoft documents that the default named-pipe DACL may grant read access to Everyone and anonymous users. The prototype must therefore **not rely on the default DACL**. It must create the pipe with an explicit security descriptor restricted to the current user's logon SID (and only the minimum required rights), then test access from a different user and a different logon session.
+
+Sources:
+- https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights
+- https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createnamedpipea
+
+This is a mandatory security acceptance test, not an optional hardening improvement.
+
+### Rust Windows API and UDP feasibility
+
+Microsoft's Rust for Windows project provides Rust bindings for Windows APIs; its repository currently identifies MIT OR Apache-2.0 licensing. Rust's standard library includes UDP sockets and nonblocking operation. This supports technical feasibility of the proposed native service without requiring a third-party networking runtime, although the exact crate versions and their full transitive dependency trees must still be audited before use.
+
+Sources:
+- https://learn.microsoft.com/en-us/windows/dev-environment/rust/rust-for-windows
+- https://github.com/microsoft/windows-rs
+- https://doc.rust-lang.org/std/net/struct.UdpSocket.html
+
+### Storage license
+
+SQLite's core code is dedicated to the public domain. Any Rust/JS binding, optional extension, bundled library or migration tool is a separate dependency and must receive its own license and maintenance review.
+
+Source: https://www.sqlite.org/copyright.html
+
+## 13. Prototype security acceptance additions
+
+Add these tests to the M1 prototype gate:
+- verify the named pipe is inaccessible to Everyone/anonymous and to a different local user;
+- verify the pipe is inaccessible from a different Windows logon session unless explicitly authorized;
+- verify malformed, oversized and truncated IPC messages are rejected without crashing the companion;
+- verify no Tauri frontend capability grants arbitrary filesystem, shell, process or network access;
+- verify restrictive CSP blocks unexpected remote scripts, frames, objects and connections;
+- verify a compromised/untrusted imported project cannot invoke native commands or escape its selected import/export scope;
+- inventory exact Rust crates, frontend packages, licenses, versions and known advisories before approving the prototype dependency set.
