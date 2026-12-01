@@ -203,3 +203,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Sample-AcSharedMemory.ps1
 For the most useful first test, use a Practice session and perform a controlled sequence during the 15-second capture: remain stationary briefly, apply throttle, accelerate and change gears, then apply the brake when safe. Note approximately when each action occurs. If practical, repeat a capture while driving steadily. Share the console summary and attach the resulting CSV in the project chat for analysis; do not commit telemetry CSVs or proprietary game/mod files to the public repository.
 
 The CSV is generated in the current folder with a timestamped filename. Treat it as private session data. The sampler is an M1 diagnostic, not product code. Its actual runtime behaviour still needs validation on Windows PowerShell 5.1 and the recorded AC installation.
+
+
+### Repeated shared-memory sampling — preliminary PASS
+
+The developer ran `Sample-AcSharedMemory.ps1` successfully against the active AC2014 session. The 15-second capture completed and wrote a local CSV (not committed to the repository).
+
+| Measurement | Observed result |
+|---|---:|
+| Samples | 150 |
+| Elapsed capture time | 14,908.1 ms |
+| Average sampler interval | 100.1 ms |
+| Distinct physics packet IDs | 150 |
+| Distinct graphics packet IDs | 150 |
+
+Both physics and graphics packet IDs were distinct in all 150 sampled rows. This indicates that each mapping's packet ID changed between every pair of observations at the probe's approximately 10 Hz cadence during this capture. The sampler itself ran close to its 100 ms target.
+
+This is a positive preliminary result for repeated read-only sampling and observed packet progression on this installation. It does **not** establish the simulator's actual internal update frequency, prove that every simulator update was captured, measure packet loss between observations, validate synchronization between physics and graphics pages, or prove all field offsets and meanings. The CSV has not yet been inspected, so controlled throttle/brake response and detailed value behaviour remain unverified.
+
+The CSV remains private session-derived telemetry and must not be committed to the public repository. Next, inspect the CSV locally to check timestamp progression, packet-ID deltas, duplicate/stale observations, and channel response. Then run a controlled capture with clearly timed throttle, brake, gear, and session-state changes if the first CSV does not already contain enough evidence.
