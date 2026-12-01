@@ -50,6 +50,14 @@ The developer reports having Content Manager and Custom Shaders Patch (CSP) inst
 
 The Steam installation reports **App ID 244210** and **Build ID 14923034** for Assetto Corsa. The App ID identifies the Steam product; the Build ID records the installed Steam build and will be used as the current reproducible test-environment reference. This is a Steam build identifier, not a human-readable game version. It has been reported by the developer and has not been independently verified.
 
+## M1 test results
+
+### Original AC shared-memory mapping availability — PASS
+
+The developer ran the read-only PowerShell probe while Assetto Corsa was active. Windows successfully opened all three expected named mappings: `Local\\acpmf_physics`, `Local\\acpmf_graphics`, and `Local\\acpmf_static`.
+
+This confirms mapping availability on the reported developer test installation only. It does not yet verify memory structure layouts, offsets, field interpretation, update rates, timestamp integrity, or telemetry quality. The next investigation step is read-only structure and data validation against documented original-AC definitions and known simulator states.
+
 ## Repository contents
 
 - README and product definition.
