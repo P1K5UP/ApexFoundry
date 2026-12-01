@@ -33,7 +33,7 @@
 - Apply an explicit pipe security descriptor restricted to the current logon SID; reject remote clients and do not rely on Windows default pipe ACLs.
 - Verify malformed clients cannot crash or pin the service, and verify unauthorized clients are rejected.
 - Keep native process and pipe operations outside the WebView; frontend receives only narrow typed Tauri commands.
-- The transport-independent frame codec is implemented in `prototypes/rust-core/src/companion_protocol.rs`; the owner verified all 19 Rust tests passing on Windows 10 on 2026-12-01. This closes the codec unit-test gate only; Windows transport, ACL enforcement, process supervision and lifecycle tests remain open.
+- The transport-independent frame codec is implemented in `prototypes/rust-core/src/companion_protocol.rs`; the owner verified all 19 Rust tests passing on Windows 10 on 2026-12-01. The first Windows transport spike is now implemented in `src/bin/companion-service.rs`, with a smoke client in `src/bin/companion-smoke-client.rs`. Owner build/run verification, negative ACL tests, malformed-client recovery, and process supervision remain open.
 
 ### P2 — Simulator adapter proof
 - Open original AC shared-memory mappings read-only with explicit mapping-size and offset checks.
