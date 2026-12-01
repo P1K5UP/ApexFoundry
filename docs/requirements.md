@@ -70,6 +70,16 @@ This document defines the functional and quality requirements for the product. R
 | CMP-006 | Distinguish live measurements, inferred values, and recommendations. | Must |
 | CMP-007 | Continue to function privately and locally by default. | Must |
 
+## Platform and interface architecture
+
+| ID | Requirement | Priority |
+|---|---|---|
+| PLT-001 | Keep core engineering logic independent of any particular user interface. | Must |
+| PLT-002 | Plan for a dedicated desktop application, including a live race-engineer experience. | Must |
+| PLT-003 | Plan for a browser interface for appropriate analysis and project workflows. | Should |
+| PLT-004 | Avoid duplicated business logic between desktop and browser interfaces. | Must |
+| PLT-005 | Define clear, testable boundaries between interfaces, the engineering core, and local data acquisition. | Must |
+
 ## Privacy, security, and legal
 
 | ID | Requirement | Priority |
@@ -92,5 +102,7 @@ This document defines the functional and quality requirements for the product. R
 | OPS-001 | Keep the product free to use and minimize recurring costs. | Must |
 | OPS-002 | Minimize dependencies and review their maintenance, security, and licenses. | Should |
 | OPS-003 | Handle corrupt, incomplete, and unsupported input safely. | Must |
+| OPS-004 | Develop and distribute ApexFoundry as an open-source project under an explicitly selected and documented license. | Must |
+| OPS-005 | Avoid mandatory paid services or infrastructure for core product functionality. | Must |
 
-Requirements marked Future describe intended product capabilities, not implemented functionality.
+Requirements marked Future describe intended product capabilities, not implemented functionality. Platform requirements describe the approved product direction; detailed technical design and delivery sequencing remain subject to architecture review.
