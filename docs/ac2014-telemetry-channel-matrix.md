@@ -137,3 +137,11 @@ No samples fell below the 5.0 m/s speed threshold and no non-finite values were 
 **Limitations:** cornering changes individual wheel path speeds relative to chassis speed; slip, wheelspin/lock, loaded radius, tyre state, the reported wall contact, and non-atomic snapshots can affect the result. This does not establish universal values or cross-car/build compatibility.
 
 **Next:** controlled validation of tyre pressure, temperature and wear semantics; then investigate UDP clutch/steering/lap-time anomalies and session/lap lifecycle. The acquisition architecture remains unselected.
+
+
+
+## Tyre-channel behaviour probe — pending
+
+Added `tools/probes/Probe-AcTyreChannelBehaviour.ps1` to investigate the per-wheel shared-memory pressure, core-temperature and wear channels. The 120-second read-only probe reports first/last/min/max/mean/net change and distinct-value counts for each channel and wheel, plus packet-ID progression. It writes no files.
+
+The test is intended to establish observed behaviour and response during a short pit-to-driving-to-pit sequence. It does not assume units, wear scale/direction or physical wheel ordering. Short captures may not resolve wear progression. Results are pending; no tyre-channel semantic classification is upgraded until the developer's output is reviewed.
