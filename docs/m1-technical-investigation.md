@@ -296,3 +296,26 @@ The default test uses a 10-second capture and an 8-second handshake timeout. It 
 - UDP delivery may exhibit loss, duplication, reordering or burstiness; measure rather than assume.
 - The protocol's documented per-physics-step update claim must be tested empirically on this installation.
 - UDP and shared memory may be complementary rather than mutually exclusive. In particular, verify channel overlap and gaps before choosing a single source.
+
+
+### Original AC UDP handshake and continuous stream — PRELIMINARY PASS
+
+The developer ran the read-only `Probe-AcUdpTelemetry.ps1` against the active AC2014 installation (reported Steam Build ID 14923034; AC version 1.16.4). The local UDP handshake to `127.0.0.1:9996` received a 408-byte response. After subscribing to continuous updates, the 10-second capture received 1,203 packets.
+
+| Measurement | Observed result |
+|---|---:|
+| Handshake response | 408 bytes |
+| Capture duration | 10.0 s |
+| Total received packets | 1,203 |
+| Packets classified as RTCarInfo by first-byte identifier 'a' | 1,203 |
+| Other packets | 0 |
+| Packet size distribution | 328 bytes x 1,203 |
+| Mean inter-arrival interval | 8.32 ms |
+| Observed interval range | 0.19 to 28.26 ms |
+| Observed receive rate across first-to-last packet span | 120.2 packets/s |
+
+**Assessment:** preliminary PASS for handshake responsiveness and sustained receipt of consistently sized 328-byte packets matching the documented RTCarInfo identifier on this installation. The result demonstrates that the original AC UDP remote-telemetry endpoint is operational locally without a configuration or firewall change during this test.
+
+**Interpretation limits:** this probe classifies packets by their first byte and size; it does not parse the 328-byte payload or validate individual field offsets, alignment, units, scales, or semantics. The 120.2 packets/s figure is the observed receiver rate for this capture, not proof of the simulator's internal physics update frequency. The interval range shows timing variation at the receiver; this capture alone does not quantify packet loss, duplication, reordering, end-to-end latency, or long-duration reliability. The 408-byte handshake response size is recorded as observed and has not been decoded.
+
+**Next investigation:** build a separate read-only RTCarInfo field-validation probe. First establish the binary layout and offsets from reliable protocol implementations/references, then compare selected UDP values (for example speed, throttle, brake, RPM, steering, gear, and position) against controlled simulator actions. Compare overlapping channels with shared memory and identify useful channels available from only one interface. Keep both acquisition paths as candidates until field coverage, timing, reliability, operational complexity, and performance have been compared.
