@@ -33,7 +33,7 @@
 - Apply an explicit pipe security descriptor restricted to the current logon SID; reject remote clients and do not rely on Windows default pipe ACLs.
 - Verify malformed clients cannot crash or pin the service, and verify unauthorized clients are rejected.
 - Keep native process and pipe operations outside the WebView; frontend receives only narrow typed Tauri commands.
-- The transport-independent frame codec is implemented in `prototypes/rust-core/src/companion_protocol.rs`; its unit tests must pass before adding the Windows transport and process supervisor.
+- The transport-independent frame codec is implemented in `prototypes/rust-core/src/companion_protocol.rs`; the owner verified all 19 Rust tests passing on Windows 10 on 2026-12-01. This closes the codec unit-test gate only; Windows transport, ACL enforcement, process supervision and lifecycle tests remain open.
 
 ### P2 — Simulator adapter proof
 - Open original AC shared-memory mappings read-only with explicit mapping-size and offset checks.
@@ -43,7 +43,7 @@
 - If the simulator is unavailable, the service remains healthy and reports disconnected state.
 - Reinitialise safely when mappings disappear or UDP times out.
 - Do not add any unvalidated channel calculations.
-- First Rust spike added at `prototypes/rust-core/src/bin/ac-acquisition-spike.rs`; owner execution/verification is pending.
+- First Rust spike added at `prototypes/rust-core/src/bin/ac-acquisition-spike.rs`; the owner completed a 30-second Windows 10 run with 3,001 shared-memory samples at 100 Hz, 3,455 valid UDP packets and zero bounded-queue overflows. See the recorded P2 result below.
 
 ### P3 — Capture and storage proof
 - Record source observations with monotonic timestamps, UTC anchor, packet ID, source identity and raw payload fields.
@@ -159,7 +159,7 @@ The owner verified on Windows 10 Home 22H2 (build 19045), AMD Ryzen 7 8745HX, Ru
 - Native and WebAssembly deterministic benchmark checksums matched exactly for 1,000, 10,000 and 100,000 samples.
 - Median benchmark times were recorded in GitHub issue #4. These are microbenchmark results only and do not establish end-to-end performance.
 
-The core build/parity gate is passed for the current prototype. The next active gate is owner verification of the Windows-only native acquisition spike, which independently reads shared memory and receives UDP packets through a bounded queue. No additional driving is required; run with AC2014 open in a stationary active session.
+The core build/parity gate is passed for the current prototype. The native acquisition spike and transport-independent IPC codec have both passed their current prototype gates. The next active gate is Windows named-pipe transport with explicit current-logon-SID ACL construction, remote-client rejection, bounded I/O and negative access tests. No additional simulator driving is required.
 
 
 ### P0 — Tauri desktop shell: partial pass (2026-12-01)
