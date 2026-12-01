@@ -379,3 +379,10 @@ Cross-source comparison: mean absolute differences were 0.362 km/h for speed, 0.
 All four pressure and core-temperature channels changed dynamically. Wear began at 99.500 and ended slightly higher on all four channels (99.684-99.820), so the prior decreasing-wear interpretation is not universal. Keep wear semantics OPEN pending cross-car/compound investigation.
 
 **Next:** revise the diagnostic to report raw shared-memory RPM as both Int32 and float interpretations alongside UDP RPM, and characterize sample time skew. No further user capture until the revised probe is ready.
+
+
+### RPM comparison diagnosis
+
+The 60-second instrumented capture on RSS Formula RSS Supreme / Autodrom Most collected 450 distinct increasing shared-memory physics packet IDs and 7,398 valid UDP packets. Shared-memory RPM as Int32 (offset 20) averaged 7,085.618 RPM; UDP RPM averaged 7,044.348 RPM; mean absolute difference was 51.528 RPM (maximum 1,100.343). Reinterpreting the same shared-memory bytes as float yielded 0.000 throughout and a mean difference of 7,087.485 RPM. This supports Int32 as the correct shared-memory representation and indicates the earlier large mismatch was due to comparison/pairing logic.
+
+The previous timing statistic was not a true network arrival measurement: it timestamped packet processing after dequeue, while the shared-memory snapshot had already been taken. The combined probe has been revised to drain UDP first and refresh shared memory before comparing. One short confirmation capture is needed to validate the corrected pairing path; no additional extended driving session is requested.
