@@ -47,7 +47,7 @@ This document defines the functional and quality requirements for the product. R
 | SET-005 | Distinguish model predictions from measured simulator outcomes. | Must |
 | SET-006 | Never guarantee a lap-time improvement. | Must |
 
-## Driver acclimatization and test repeatability
+## Initial usable release scope\n\nThe first usable release is planned to include a focused offline engineering workflow and basic live Assetto Corsa session monitoring. The following existing requirements form the initial scope baseline; detailed acceptance tests and channel-level availability will be defined during M0/M1 review.\n\n- Vehicle data: VEH-001, VEH-002, VEH-004, VEH-005.\n- Offline telemetry: TEL-001, TEL-003, TEL-004, TEL-005, TEL-007.\n- Basic live acquisition and recording: TEL-002, TEL-006, TEL-008.\n- Lap and sector review: CIR-004, with CIR-003 where the imported or live channels support it.\n- Setup and vehicle context: SET-001 and comparison of baseline versus changed configurations where the available data supports it.\n- Shared application foundation: PLT-001 through PLT-005.\n- Basic live companion: CMP-001, CMP-002, and a limited form of CMP-003.\n\nThe initial live display is limited to verified available session and vehicle measurements. It must not imply that unavailable data is present. Recording must preserve timestamps, units, provenance, and local-first storage.\n\nAdvanced optimization, automated setup recommendations, calibrated driver-acclimatization scores, predictive engineering, and sophisticated live alerts are explicitly outside the first usable release.\n\n## Driver acclimatization and test repeatability
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -62,9 +62,9 @@ This document defines the functional and quality requirements for the product. R
 
 | ID | Requirement | Priority |
 |---|---|---|
-| CMP-001 | Connect locally to a running Assetto Corsa session through a supported interface. | Future |
-| CMP-002 | Collect useful available session and telemetry data without modifying the game. | Future |
-| CMP-003 | Present a live engineering view of vehicle, driver, stint, and session information. | Future |
+| CMP-001 | Connect locally to a running Assetto Corsa session through a supported interface. | Initial release target |
+| CMP-002 | Collect useful available session and telemetry data without modifying the game. | Initial release target |
+| CMP-003 | Present a basic live view of verified available vehicle and session information. | Initial release target |
 | CMP-004 | Compare current laps and sectors with selected references. | Future |
 | CMP-005 | Identify trends and present relevant information without distracting the driver. | Future |
 | CMP-006 | Distinguish live measurements, inferred values, and recommendations. | Must |
