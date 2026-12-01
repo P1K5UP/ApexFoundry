@@ -182,3 +182,10 @@ The owner executed the corrected Windows Rust acquisition binary for 30 seconds 
 The owner built both Windows release binaries with `cargo build --release --locked --bins` and ran the companion service and smoke client in separate terminals. The service created `\\\\.\\pipe\\ApexFoundry.Companion.v1`, reported protocol v1 and accepted the client's connection. The client received `Health: READY` with companion version `0.1.0`, confirmed simulator disconnected/capture inactive, received explicit `NotImplemented` responses for capture start and stop, and received an acknowledged shutdown response. The service reported that shutdown was acknowledged and exited.
 
 **Gate result: PASS for the same-logon-session happy path on this Windows 10 machine.** This validates the current release binaries' basic pipe creation, connection, framed request/response sequence and orderly shutdown. It does not prove that the DACL denies a different logon session or local user, that remote connections are rejected in practice, or that malformed/slow clients cannot cause denial of service. Those remain explicit security and resilience tests; do not treat the current console messages as a security audit or production approval.
+
+
+### P1 — malformed-client isolation and recovery: pass (2026-12-01)
+
+The owner ran the release companion service, then executed `companion-malformed-client`, which sent a frame prefix declaring a zero-byte payload. The service logged `Client rejected or disconnected: invalid frame payload length: 0`. The owner then ran `companion-smoke-client`; it successfully received READY health (protocol 1, companion 0.1.0), disconnected/inactive session status, NotImplemented start/stop capture responses, and acknowledged shutdown. The service logged the shutdown acknowledgement and exited.
+
+**Gate result: PASS for this malformed-frame recovery scenario.** The service rejected the malformed connection and subsequently served a valid client in the same process. This does not test fragmented slow-client behaviour, connection-flood resistance, or access-control denial. P1 remains open.
