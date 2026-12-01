@@ -904,3 +904,10 @@ This register supersedes earlier chronological "next test" suggestions where the
 - Packed archive decoding and MoTeC LD import are not baseline dependencies until legal/licensing and real-file validation are complete.
 - Windows 11 compatibility has not yet been demonstrated on a Windows 11 test machine.
 - M1 remains open until the technology/storage/IPC decisions, first-release data-format scope, verification acceptance plan, traceable backlog and project-owner architecture approval are complete.
+
+
+## Technology decision reassessment — 2026-12-01
+
+Added [M1 Technology Decision Assessment](m1-technology-decision-assessment.md). The initial C#-first preference is no longer the leading recommendation because the current Microsoft .NET 10 support matrix limits Windows 10 to LTSC/Enterprise editions. The proposed stack is Tauri 2, a separate Rust companion, shared TypeScript engineering core, SQLite-first local storage and Windows named-pipe IPC. The first-release browser app is static/offline and imports user-selected exports; live capture remains in the desktop app to avoid a browser-to-localhost security boundary.
+
+This remains a recommendation pending a disposable prototype and project-owner approval. Windows 11 should be the primary supported platform. Windows 10 22H2 compatibility may be retained with a clear end-of-support caveat; no application can restore OS security updates. The detailed evidence and prototype gates are in the assessment document.
