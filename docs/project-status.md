@@ -6,7 +6,7 @@
 
 ## Product definition
 
-ApexFoundry is a free-to-access, source-available racing-simulator engineering platform for permitted noncommercial use, initially targeting original Assetto Corsa. Its mission is to make professional-grade racing engineering tools accessible without a purchase cost while restricting commercial use of project-owned software.
+ApexFoundry is a free-to-access, source-available racing-simulator engineering platform for permitted noncommercial use, initially targeting original Assetto Corsa (2014 / AC2014), not Assetto Corsa Competizione. Its mission is to make professional-grade racing engineering tools accessible without a purchase cost while restricting commercial use of project-owned software.
 
 The chosen product direction is one shared, interface-independent engineering core, accessed through a dedicated desktop application and a browser interface. The desktop application is intended to provide the live race-engineer experience. The browser interface will support suitable analysis and project workflows. The exact technical architecture, division of features, and delivery sequence remain open for M1.
 
@@ -32,7 +32,7 @@ Windows 10 is the initial development and test environment. Windows 10 and Windo
 ## Current decisions
 
 - Project name: ApexFoundry.
-- Initial simulator: original Assetto Corsa.
+- Initial simulator: original Assetto Corsa (2014 / AC2014); Assetto Corsa Competizione is out of initial scope.
 - Product model: free to access for permitted noncommercial purposes; source-available, not formally OSI open-source.
 - Software license: PolyForm Noncommercial License 1.0.0, with required notice `Copyright 2026 P1K5UP`.
 - Architecture direction: shared engineering core with desktop and browser interfaces.
