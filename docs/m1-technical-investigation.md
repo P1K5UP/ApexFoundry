@@ -387,3 +387,24 @@ At 194 periodic paired observations, UDP and shared-memory comparisons were:
 Updated `tools/probes/Validate-AcUdpFields.ps1` (default capture 120 seconds) to report first/last normalized track-position values, count likely normalized-position wraps (previous value above 0.8 followed by a value below 0.2), count likely lap-timer resets (a decrease greater than 1 second after the prior timer exceeded 5 seconds), and report first/last lap-time values. It remains read-only, writes no telemetry payloads, and continues the periodic shared-memory comparison. The wrap/reset counters are diagnostic heuristics to be checked against the actual session and driving sequence, not authoritative lap-event detection.
 
 Run while active in AC2014 Practice, begin close to the start/finish line, and complete at least one full lap during the 120-second capture. This should exercise normalized track-position progression and lap-time reset behaviour. If a safe full lap cannot be completed within the capture, rerun with a suitable duration (maximum 120 seconds per run) or report that fact with the output.
+
+
+### Follow-up UDP capture — short run and anomalous fields
+
+The developer ran the local copy of `Validate-AcUdpFields.ps1`, which reported a 20-second capture. This did not provide the intended full-lap test: the developer was at Spa and had not progressed beyond the first hairpin at Turn 1 when the capture ended.
+
+Observed summary:
+- 2,548 valid 328-byte RTCarInfo packets; zero invalid-sized or other packets.
+- Speed: 7.06–242.42 km/h (mean 129.91).
+- Throttle: 0–1 (mean 0.717); brake: 0–1 (mean 0.082).
+- Clutch: fixed at 1.000 throughout this capture.
+- RPM: 474–9,504; raw gear: 1–6.
+- Steering: -10.530 to 250.000; units/scale and the 250 maximum require investigation.
+- Lap time: 8–159,651 ms; the 8 ms minimum is anomalous and requires investigation.
+- Normalized track position: 0.0000–0.9999. This range is not accepted as proof of a completed lap: the short driving sequence did not cross a verified start/finish line, and the position behaviour needs further validation.
+- UDP inter-arrival interval: mean 7.85 ms; range 0.62–32.35 ms.
+- 212 paired shared-memory observations: zero raw-gear mismatches; mean absolute differences were 0.027 km/h speed, 0.0009 throttle, 0.0001 brake, and 3.0 RPM. Maximum differences were 0.427 km/h, 0.1200, 0.0096, and 88.3 RPM respectively.
+
+**Assessment:** packet framing and the overlapping speed, brake, RPM, and gear channels remain encouraging. The larger maximum throttle difference and the clutch, steering, lap-time, and normalized-position anomalies mean those fields must not yet be treated as validated. The capture is not a full-lap validation and does not establish lap-event detection.
+
+**Probe correction:** the repository version of `Validate-AcUdpFields.ps1` has now been extended to a 240-second default capture, with a configurable maximum of 300 seconds, to accommodate longer circuits such as Spa. The earlier 120-second default was not present in the local copy used for this run. Before the next test, overwrite the local file from the current repository version and verify the displayed capture duration before driving.
