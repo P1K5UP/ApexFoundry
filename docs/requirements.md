@@ -81,7 +81,7 @@ The first usable release is planned to include a focused offline engineering wor
 
 - Vehicle data: VEH-001, VEH-002, VEH-004, VEH-005.
 - Offline telemetry: TEL-001, TEL-003, TEL-004, TEL-005, TEL-007.
-- Basic live acquisition and recording: TEL-002, TEL-006, TEL-008.
+- Basic live acquisition and recording: TEL-002, TEL-006, TEL-008, TEL-009, TEL-010, TEL-011, TEL-012.
 - Lap and sector review: CIR-004, with CIR-003 where the imported or live channels support it.
 - Setup and vehicle context: SET-001 and comparison of baseline versus changed configurations where the available data supports it.
 - Shared application foundation: PLT-001 through PLT-005.
