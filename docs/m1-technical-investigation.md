@@ -656,3 +656,21 @@ The developer completed a 60-second read-only capture on the Indianapolis oval. 
 **Assessment:** supportive directional evidence for the documented left/right grouping (indices 1/3 left, 2/4 right) on this capture. It does not independently prove physical corner assignment, and the mixed driving conditions prevent treating the mean loads as a calibrated corner-load comparison. The FL/FR/RL/RR array mapping remains high-confidence reference-derived; exact-car physical validation is not fully closed.
 
 **Next:** no need to repeat the same test immediately. Continue with a clean, uninterrupted, steady left-turn capture only if later work requires stronger physical confirmation. Keep raw channels and uncertainty/provenance; do not use this aggregate capture to derive setup recommendations.
+
+
+### Combined acquisition cross-check — second car and track
+
+A 120-second read-only combined capture was completed with RSS Formula RSS Supreme at Autodrom Most (rss_formula_rss_supreme, rt_autodrom_most), providing a cross-car/cross-track check after the VRC Formula NA 2018 / Indianapolis captures.
+
+- 910 shared-memory samples; 910 distinct physics packet IDs; zero non-increasing transitions.
+- 15,107 valid UDP RTCarInfo packets; zero malformed or other packets.
+- Graphics transitions observed across sector and lap states, including a transition to lap 1; normalized-position wrap and lap-time reset heuristics each counted once.
+- UDP speed, throttle, brake, clutch, steering, RPM and gear channels varied during the session. UDP inter-arrival mean was 7.94 ms.
+- 910 paired observations: mean absolute speed difference 0.362 km/h (maximum 2.443); throttle difference 0.005 mean; brake difference 0.002 mean; 13 gear mismatches.
+- RPM comparison remains invalid/unresolved: mean absolute difference 7,007.501 RPM, with a minimum of 689.834 and maximum of 9,470.708. The mismatch is reproduced on a second car and track, so it is not isolated to the earlier VRC/Indianapolis combination. The current comparison reads shared-memory RPM as an Int32 at offset 20 and UDP RPM as a float at offset 68; the field interpretation, buffer/sample alignment and comparison implementation must be independently diagnosed before this channel is accepted.
+- All four pressure and core-temperature channels changed substantially. Their units remain unverified.
+- Wear values began at 99.500 on all wheels and ended at 99.735, 99.684, 99.820 and 99.791 respectively (small net increases). This contradicts treating a decreasing value as a universal cross-car wear convention. The earlier fresh-tyre capture supports a decreasing remaining-condition interpretation for that particular car/session, but cross-car/compound semantics are now explicitly OPEN. Do not treat the field as a calibrated wear percentage or use it for tyre-life estimates.
+
+**Assessment:** PASS for repeatable shared-memory sampling and UDP acquisition on this second car/track; strong dynamic response for pressure and core-temperature channels; preliminary cross-source agreement for speed, throttle and brake; RPM comparison and cross-car wear semantics remain unresolved. The 13 gear mismatches and non-atomic sampling require care; no assumption is made that every mismatch is a parser defect.
+
+**Next diagnostic:** extend the combined probe to report the shared-memory RPM raw Int32 value and its float reinterpretation alongside UDP RPM for each paired observation, including summary statistics. Also record paired sample timing or explicitly characterize the time skew. Do not ask for another driving capture until this diagnostic revision is ready.
