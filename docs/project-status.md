@@ -129,3 +129,12 @@ The packet IDs advanced across snapshots, and fuel, RPM, raw gear, speed, and se
 **Assessment:** preliminary pass for successful read-only access and plausible field interpretation on this specific installation (reported Steam Build ID 14923034; AC version 1.16.4). This does not yet prove every offset, the complete structures, exact sample rates, timestamps, channel quality, or behaviour across other builds/cars. The game timer values are simulator session times, not wall-clock timestamps, and must not be used to calculate acquisition rates.
 
 **Next validation:** run a short repeated sampler with wall-clock timestamps and packet IDs to measure observed update behaviour and data freshness; cross-check fields against controlled simulator actions (including throttle and brake application, gear changes, and session transitions). Continue to treat shared memory as a candidate acquisition path, not an approved final architecture.
+
+
+### Original AC shared-memory repeated sampling — PRELIMINARY PASS
+
+The developer ran the read-only `Sample-AcSharedMemory.ps1` probe successfully during an active AC2014 session. It captured 150 samples over 14,908.1 ms, with an observed average sampler interval of 100.1 ms. All 150 physics packet IDs and all 150 graphics packet IDs were distinct.
+
+Both packet IDs therefore changed between every pair of observations at the probe's approximately 10 Hz cadence during this capture. This supports the feasibility of repeated read-only sampling on the tested installation. It does not establish AC's internal update frequency, prove that every simulator update was captured, measure packet loss between observations, establish physics/graphics synchronization, or validate every field offset and meaning. The CSV has not yet been inspected, so detailed throttle/brake response remains unverified.
+
+The generated CSV is private session-derived telemetry and was not committed to the public repository. Next step: inspect the CSV locally for timestamp progression, packet-ID deltas, duplicate/stale observations, and channel behaviour, then perform any targeted controlled-state test still needed.
