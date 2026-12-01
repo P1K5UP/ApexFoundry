@@ -6,7 +6,7 @@
 
 ## Product definition
 
-ApexFoundry is intended to be a free and open-source racing-simulator engineering platform, initially targeting original Assetto Corsa. Its mission is to make professional-grade racing engineering tools accessible without a purchase cost.
+ApexFoundry is a free-to-access, source-available racing-simulator engineering platform for permitted noncommercial use, initially targeting original Assetto Corsa. Its mission is to make professional-grade racing engineering tools accessible without a purchase cost while restricting commercial use of project-owned software.
 
 The chosen product direction is one shared, interface-independent engineering core, accessed through a dedicated desktop application and a browser interface. The desktop application is intended to provide the live race-engineer experience. The browser interface will support suitable analysis and project workflows. The exact technical architecture, division of features, and delivery sequence remain open for M1.
 
@@ -25,7 +25,8 @@ The intended platform includes vehicle data interpretation, telemetry and circui
 
 - Project name: ApexFoundry.
 - Initial simulator: original Assetto Corsa.
-- Product model: free of charge and open-source; license selection remains open.
+- Product model: free to access for permitted noncommercial purposes; source-available, not formally OSI open-source.
+- Software license: PolyForm Noncommercial License 1.0.0, with required notice `Copyright 2026 P1K5UP`.
 - Architecture direction: shared engineering core with desktop and browser interfaces.
 - Desktop application: first-class product interface, intended to include live race engineering.
 - Browser interface: intended for suitable analysis, setup, reporting, and project workflows.
@@ -44,8 +45,9 @@ The intended platform includes vehicle data interpretation, telemetry and circui
 - How should telemetry be synchronized and stored locally?
 - How should driver familiarity and test repeatability be quantified and calibrated?
 - What information belongs on the live race-engineer display, and what would be distracting?
-- Which open-source license and contribution rules are appropriate after IP and dependency review?
+- What contribution agreement or process should be used to document external contributions and rights?
+- Which third-party components or assets require separate license and attribution treatment?
 
 ## Next work
 
-Continue M0 product definition and requirements review. The product direction is established, but the technical architecture and license are not yet approved. No application code or simulator integration has been started.
+Continue M0 product definition and requirements review. The product direction and project-owned software license are recorded. Technical architecture and contribution governance remain open. No application code or simulator integration has been started.
