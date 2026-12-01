@@ -689,3 +689,20 @@ A 60-second capture using the instrumented combined probe produced 450 distinct 
 **Assessment:** The prior large combined-probe RPM discrepancy was caused by the comparison/pairing implementation, not evidence that the shared-memory RPM field should be read as a float. The current capture supports the documented Int32 read at offset 20 and shows close mean agreement with UDP RPM, with occasional larger instantaneous differences. However, the capture paired a UDP packet processed after the initial shared-memory snapshot; the reported 12.168–125.818 ms value measured host receive-processing time after that snapshot, not true network arrival time. It cannot be used as a valid sample-age or synchronization measurement.
 
 The combined probe has therefore been revised again (commit adc0dbe) to drain queued UDP packets first, then refresh shared memory for comparison. Its new timing statistic is explicitly labelled as the interval from UDP receive processing to the subsequent shared-memory snapshot; this is a host-side ordering measure, not a network arrival timestamp. A short confirmation capture is still required to validate the revised pairing path. No long session or new car/track is needed.
+
+
+### Corrected RPM pairing confirmation — RSS Formula RSS Supreme / Autodrom Most
+
+A further 60-second read-only capture was completed with the revised UDP-first/shared-memory-refresh comparison sequence. It returned 462 shared-memory samples, all with distinct increasing physics packet IDs, and 7,436 valid UDP RTCarInfo packets; no malformed packets were observed.
+
+- Shared-memory RPM as Int32: mean 7,272.078 RPM (range 2,800–9,530).
+- UDP RPM: mean 7,254.026 RPM (range 2,800–9,588.554).
+- Mean absolute RPM difference: 55.462 RPM; maximum 872.432 RPM.
+- Reinterpreting the same shared-memory bytes as float again produced 0.000 throughout, confirming that this is not the correct representation.
+- Mean absolute differences for speed, throttle and brake were 0.319 km/h, 0.004 and 0.002 respectively.
+- Gear mismatches: 5 of 462 pairs. These and occasional instantaneous RPM/speed outliers are consistent with asynchronous sampling and transitions; the streams are not atomic.
+- UDP packet inter-arrival averaged 8.05 ms. The combined probe produced 462 shared-memory samples in 60 seconds (about 7.7 samples/s), below its nominal 100 ms target; observed scheduling/processing cadence must be considered when designing acquisition.
+- The reported host-side UDP/shared-memory timing statistic ranged from 10.602 to 66.602 ms (mean 18.273 ms). It is a local processing/order measure, not a simulator timestamp or a definitive packet-age measurement.
+- All four pressure, core-temperature and wear channels varied during the capture. Raw units and wear semantics remain unresolved; the wear values again increased slightly from 99.500, reinforcing that no universal direction/scale should be assumed.
+
+**Assessment:** PASS for the shared-memory RPM Int32 interpretation and preliminary cross-source RPM agreement on this car/build/session. The previous multi-thousand-RPM discrepancy is no longer reproduced with the corrected comparison path. Treat 55 RPM mean absolute difference as the observed result for this capture, not a universal accuracy guarantee. Transient maximum differences, 5 gear mismatches and non-atomic sampling remain documented limitations. The RPM representation question can be closed for the tested AC2014 build; broader car/build compatibility remains part of capability validation. Do not request another capture solely to repeat this comparison.
