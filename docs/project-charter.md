@@ -2,7 +2,7 @@
 
 ## Purpose and mission
 
-ApexFoundry is a free and open-source racing-simulator engineering platform intended to make professional-grade racing engineering tools accessible to everyone, without a purchase cost.
+ApexFoundry is a free-to-access, source-available racing-simulator engineering platform intended to make professional-grade racing engineering tools accessible for permitted noncommercial use.
 
 The initial simulator target is the original Assetto Corsa. The platform is intended to analyse the relationship between vehicle setup, vehicle behaviour, circuit characteristics, and driver performance.
 
@@ -45,7 +45,8 @@ This is the chosen product direction, not a finalized technical architecture. Th
 
 ## Product constraints
 
-- Free of charge and open-source, under a license selected after appropriate review.
+- Free to access for purposes permitted by the PolyForm Noncommercial License 1.0.0; commercial purposes require separate permission.
+- Source-available, not formally OSI open-source, because commercial use is restricted.
 - Recurring costs kept as close to zero as practical.
 - Local-first processing and storage; no remote upload by default.
 - No account requirement planned for the initial version.
@@ -60,9 +61,11 @@ This is the chosen product direction, not a finalized technical architecture. Th
 
 ApexFoundry uses graphite, white, and orange. Dark mode uses graphite backgrounds with light text; light mode uses white backgrounds with graphite text. Orange is reserved for accents and important states. The interface follows the operating-system theme by default and offers an in-app override. Both themes require deliberate contrast and accessibility design.
 
-## Open-source licensing
+## Software licensing
 
-The project intends to publish its own source code under an open-source license. The specific license is not yet selected. Selection must account for project ownership, contributor terms, dependency licenses, third-party assets, simulator-related intellectual property, and distribution obligations. Until a license is explicitly added, no license should be inferred.
+Project-owned software is licensed under the PolyForm Noncommercial License 1.0.0, with the required notice `Copyright 2026 P1K5UP`; the complete terms are in the repository's [LICENSE](../LICENSE) file. The license permits noncommercial use, modification, and redistribution subject to its terms. Commercial purposes require separate permission from the relevant rights holder. Because commercial use is restricted, ApexFoundry is source-available rather than formally OSI open-source.
+
+This license does not automatically cover third-party dependencies, game or mod data, assets, or contributions with separate ownership or license terms. Their terms and attribution requirements must be reviewed and preserved. Contribution governance and rights records must be established before accepting external contributions.
 
 ## Non-goals
 
