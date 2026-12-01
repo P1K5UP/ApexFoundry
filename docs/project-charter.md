@@ -4,7 +4,7 @@
 
 ApexFoundry is a free-to-access, source-available racing-simulator engineering platform intended to make professional-grade racing engineering tools accessible for permitted noncommercial use.
 
-The initial simulator target is the original Assetto Corsa. The platform is intended to analyse the relationship between vehicle setup, vehicle behaviour, circuit characteristics, and driver performance.
+The initial simulator target is the original Assetto Corsa (2014), commonly called AC2014. Assetto Corsa Competizione is not included in the initial scope. The platform is intended to analyse the relationship between vehicle setup, vehicle behaviour, circuit characteristics, and driver performance.
 
 ApexFoundry is independent. It is not affiliated with or endorsed by the developers or publishers of Assetto Corsa.
 
