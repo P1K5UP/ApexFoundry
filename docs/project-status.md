@@ -24,6 +24,8 @@ Windows 10 is the initial development and test environment. Windows 10 and Windo
 
 The developer reports having Content Manager (referred to as ACCM) and Custom Shaders Patch (CSP) installed alongside the original Assetto Corsa. The reported CSP version is 0.3.1; the Content Manager version and other configuration details have not yet been recorded. They are available as part of the initial test environment, but ApexFoundry must not assume Content Manager or CSP is installed or make either a mandatory dependency without a separately justified and approved decision. Baseline behaviour should be tested against the original simulator interfaces wherever possible, with optional-extension behaviour identified separately.
 
+The Steam installation reports **App ID 244210** and **Build ID 14923034** for Assetto Corsa. The App ID identifies the Steam product; the Build ID records the installed Steam build and will be used as the current reproducible test-environment reference. This is a Steam build identifier, not a human-readable game version. It has been reported by the developer and has not been independently verified.
+
 ## Repository contents
 
 - README and product definition.
@@ -62,4 +64,4 @@ The developer reports having Content Manager (referred to as ACCM) and Custom Sh
 
 ## Next work
 
-Continue M0 product definition and requirements review using the selected combined first-release scope. Next, define measurable acceptance criteria and confirm the initial operating-system/game-version environment. Then begin M1 with evidence-based investigation of original Assetto Corsa data interfaces, vehicle data access, and bridge technology. No application code or simulator integration has been started.
+Continue M0 product definition and requirements review using the selected combined first-release scope. The initial simulator test reference is now recorded as Steam App ID 244210 / Build ID 14923034. Next, define measurable acceptance criteria and complete the remaining environment details where useful (including Content Manager version). Then begin M1 with evidence-based investigation of original Assetto Corsa data interfaces, vehicle data access, and bridge technology. No application code or simulator integration has been started.
