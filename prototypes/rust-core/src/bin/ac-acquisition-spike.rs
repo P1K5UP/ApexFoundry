@@ -1,8 +1,13 @@
+#[cfg(not(windows))]
+fn main() {
+    eprintln!("The AC acquisition spike is Windows-only.");
+}
+
+#[cfg(windows)]
+mod windows_impl {
 //! Disposable, read-only Assetto Corsa 2014 acquisition spike.
 //! Windows only. Reads a small physics snapshot and counts UDP RTCarInfo packets.
 //! No simulator memory is written and no telemetry payload is persisted.
-
-#![cfg(windows)]
 
 use std::ffi::c_void;
 use std::io;
@@ -193,7 +198,7 @@ fn run_udp(tx: SyncSender<Event>, stop: Arc<AtomicBool>, start: Instant, overflo
     let _ = socket.send_to(&dismiss, UDP_SERVER);
 }
 
-fn main() {
+pub fn run() {
     let seconds = std::env::args().nth(1).and_then(|v| v.parse::<u64>().ok()).filter(|v| (5..=300).contains(v)).unwrap_or(30);
     println!("ApexFoundry read-only AC2014 Rust acquisition spike");
     println!("Capture: {seconds}s | shared-memory target: 100 Hz | UDP: localhost:9996");
@@ -294,4 +299,11 @@ fn main() {
     println!("Bounded event queue capacity: {QUEUE_CAPACITY}; enqueue overflows: {}", overflows.load(Ordering::Relaxed));
     println!("Elapsed: {elapsed:.2}s");
     println!("Note: timestamps are local monotonic receive/read times, not simulator timestamps. No zero-loss or atomic-snapshot guarantee is claimed.");
+}
+
+}
+
+#[cfg(windows)]
+fn main() {
+    windows_impl::run();
 }
