@@ -1,40 +1,41 @@
-# ApexFoundry Working Agreement
+# Development and Verification Controls
 
-## Source of truth
-The GitHub repository is the permanent source of truth for approved scope, requirements, decisions, tasks, tests, and progress. Chat is for collaboration and exploration; approved outcomes must be recorded in the repository.
+## Product baseline
 
-## Milestone discipline
-- Work one milestone at a time.
-- Review status and open issues at the start of each session.
-- Do not start implementation before M0 approval and M1 architecture approval.
-- Do not silently add features, change scope, or bypass dependencies.
-- Ask before material product/technical decisions not delegated to the assistant.
+The approved product requirements, architecture records, and decision register define the controlled project baseline. Product behaviour and technical implementation must remain traceable to that baseline.
+
+## Change control
+
+Changes to product scope, data handling, supported simulator interfaces, architecture, dependencies, or release requirements must be assessed for technical, privacy, security, legal, licensing, accessibility, and cost impact. Material changes require documented approval and updates to affected records.
 
 ## Requirement traceability
-Use stable IDs such as TEL-001 and LEG-001. Each implementation task references relevant requirements and defines acceptance criteria. Tests and documentation identify what they verify.
 
-## Definition of Done
-- [ ] Acceptance criteria met.
-- [ ] Relevant tests added and passing.
-- [ ] Error and edge cases considered.
-- [ ] Data integrity and performance considered where relevant.
-- [ ] Privacy and security impact reviewed.
-- [ ] Third-party license and IP impact reviewed.
-- [ ] Documentation updated.
-- [ ] Changes committed to GitHub and linked to task.
-- [ ] Project status and next action updated.
+Each requirement has a stable identifier. Architecture components, implementation work, verification procedures, and known limitations must reference applicable requirement identifiers.
 
-## Testing and evidence
-Prefer repeatable tests with representative simulator data. Record inputs, conditions, expected and observed results, and limitations. Never present an estimate as a measurement or an unvalidated prediction as a proven setup improvement.
+## Verification
 
-## Dependency and cost discipline
-Prefer platform capabilities and small, maintained dependencies. Before adding one, document purpose, alternatives, size/performance impact, maintenance, security, and license. Avoid paid services unless explicitly approved.
+Verification must use repeatable test cases and representative data. Test records should include inputs, simulator and vehicle context, setup, environmental conditions where available, expected results, observed results, and known limitations.
 
-## Privacy and repository hygiene
-This repository is public. Never commit credentials, private telemetry, personal information, proprietary game files, or third-party mod content without clear permission and review. Use synthetic or appropriately licensed sample data.
+Telemetry-derived values must retain units, timestamps, sampling characteristics, and provenance where available. Subjective driver feedback must remain distinguishable from measured channels.
 
-## Session checkpoint
-At each session end, update status with changes, checks and results, unfinished work and blockers, decisions pending, and the exact next task.
+Engineering models must be compared with source data and simulator behaviour. A plausible result is not sufficient evidence of correctness. Setup recommendations must be validated in the simulator before being described as verified.
 
-## Communication
-Explain trade-offs plainly. Present recommendations and uncertainties. Ask before irreversible actions, public releases, material scope changes, or choices with legal, privacy, or cost consequences.
+## Completion criteria
+
+A product capability is complete when:
+- defined acceptance criteria are met;
+- relevant automated and manual tests pass;
+- invalid, missing, and edge-case data are handled;
+- data integrity and performance are assessed;
+- privacy and security implications are reviewed;
+- third-party rights and dependency licenses are checked;
+- technical and user documentation is updated;
+- known limitations are recorded.
+
+## Repository and data controls
+
+The public repository contains source code and project documentation only where distribution is permitted. Credentials, private telemetry, personal data, proprietary game files, and mod content must be excluded. Test fixtures must be synthetic or appropriately licensed.
+
+## Release control
+
+A public release requires completed verification, documented limitations, dependency and license review, security assessment, privacy assessment, and applicable legal review. Release approval must be recorded.
