@@ -641,3 +641,18 @@ Treat this as a high-confidence documented layout mapping, not yet a physical va
 **Cross-check procedure:** run `tools/probes/Probe-AcPhysicsChannels.ps1 -CaptureSeconds 60` during steady laps on the Indianapolis oval. Keep a consistent direction and pace, avoid traffic and abrupt inputs, and share the console output. Review wheel-load and suspension-travel patterns alongside lateral acceleration and steering. No setup changes are required. The probe is read-only and writes no files.
 
 Do not infer physical corner labels from tyre temperature or wear alone. Until this cross-check is reviewed, keep the index-to-corner mapping documented as reference-derived and provisional for this exact installation.
+
+
+### Indianapolis oval wheel-array cross-check — supportive, capture qualified
+
+The developer completed a 60-second read-only capture on the Indianapolis oval. They reported a small wall tap and occasional lifting, so this is not a clean steady-state validation run.
+
+- 894 samples; 894 distinct physics packet IDs; zero non-increasing transitions.
+- Mean wheel loads (raw units): FL 2,541; FR 4,184; RL 4,697; RR 5,763.
+- Combined right-side mean load was approximately 37% higher than the left-side mean, consistent with the right-side tyres being the outside pair during left-hand oval turns.
+- Mean suspension travel was also slightly higher on the right: FR 0.052 vs FL 0.049; RR 0.063 vs RL 0.059.
+- The capture included zero wheel-load minima, high rear wheel-slip maxima (about 9.1), and an AccGX maximum of 17.145. Lifting, transient wheel unloading and the reported wall tap can influence aggregate ranges and means.
+
+**Assessment:** supportive directional evidence for the documented left/right grouping (indices 1/3 left, 2/4 right) on this capture. It does not independently prove physical corner assignment, and the mixed driving conditions prevent treating the mean loads as a calibrated corner-load comparison. The FL/FR/RL/RR array mapping remains high-confidence reference-derived; exact-car physical validation is not fully closed.
+
+**Next:** no need to repeat the same test immediately. Continue with a clean, uninterrupted, steady left-turn capture only if later work requires stronger physical confirmation. Keep raw channels and uncertainty/provenance; do not use this aggregate capture to derive setup recommendations.
