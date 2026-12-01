@@ -1,48 +1,43 @@
 # Project Status
 
-**Current milestone:** M0 — Product Definition  
-**Project phase:** Requirements and product definition  
+**Current stage:** M0 — Product definition  
 **Implementation:** Not started  
-**Last updated:** 2026-12-01
-
-## Repository
-
-- Repository: [P1K5UP/ApexFoundry](https://github.com/P1K5UP/ApexFoundry)
-- Visibility: Public
-- Default branch: main
+**Repository:** https://github.com/P1K5UP/ApexFoundry
 
 ## Product definition
 
-The initial product target is original Assetto Corsa. Planned capabilities include vehicle capability detection, live and recorded telemetry analysis, full-stint capture through a local companion, structured driver feedback, setup engineering, circuit analysis, and evidence-based confidence indicators.
+The initial product target is original Assetto Corsa. The intended application combines vehicle data interpretation, telemetry and circuit analysis, setup engineering, and eventually a local live race-engineer companion.
 
-The confidence concept will assess the reliability and repeatability of tests and feedback. It is not intended to rate driver skill or pace.
+Driver acclimatization and test repeatability are now included in the future product scope. They will be based on repeatable evidence and structured driver feedback, with circuit familiarity kept distinct from test consistency.
 
-## Documentation
+## Repository contents
 
-- [x] Product README
-- [x] Project charter
-- [x] Requirements register
-- [x] Product roadmap
-- [x] Decision log
-- [x] Privacy, security, legal and IP plan
-- [x] Development controls
+- README and product definition.
+- Requirements register.
+- Development roadmap.
+- Decision log.
+- Privacy, security, legal, and IP plan.
+- Development standards.
 
-All documents remain subject to project-owner review and approval.
+## Current decisions
 
-## Open technical decisions
+- Project name: ApexFoundry.
+- Initial simulator: original Assetto Corsa.
+- Visual direction: graphite/white with orange accent; system theme default and user override.
+- Privacy direction: local-first, private by default.
+- Product direction includes offline analysis and a future live companion.
 
-- Assetto Corsa telemetry interfaces and supported channels.
-- Companion application architecture and implementation language.
-- Vehicle data parsing scope and permitted access methods.
-- Circuit coordinate and track geometry sources.
-- Local data model and storage strategy.
-- Confidence methodology and test comparability criteria.
-- Software license and third-party dependency policy.
+## Open technical questions
 
-## Current restrictions
+- Which Assetto Corsa interfaces expose the required live session and telemetry data?
+- Which vehicle files can be read reliably and permissibly, including packed data?
+- Which representative cars and mods should be used for compatibility testing?
+- Which bridge technology offers the best reliability and low overhead?
+- How should telemetry be synchronized and stored locally?
+- How should driver familiarity and test repeatability be quantified and calibrated?
+- What information belongs on the live race-engineer display, and what would be distracting?
+- Which software license is appropriate after IP and dependency review?
 
-No application code, simulator integration, data extraction, or optimization implementation has been started or approved. No programming language, framework, telemetry interface, or software license has been selected.
+## Next work
 
-## Next product activity
-
-Review and approve the product definition and requirements. Then define the system architecture, including the companion-to-application data flow and the data model for sessions, stints, laps, telemetry, setups, and driver feedback.
+Review the revised product documentation and requirements. Confirm the intended scope before architecture work begins. No application code or simulator integration has been started.
