@@ -755,3 +755,14 @@ The probe has now been changed to a monotonic-clock, fixed-rate scheduler. It sc
 Commit: `39b201734f4128b0cf46fb93dd1e727453f38c07`.
 
 **Validation pending:** one 60-second run on the already-used RSS Formula RSS Supreme / Autodrom Most setup. Review actual sample interval mean/range, iteration processing time, missed schedule slots and UDP drain batch. Do not interpret 10 Hz as simulator physics update rate; it is the probe's requested polling cadence. No further RPM capture is needed.
+
+
+### Fixed-rate scheduler validation — PASS
+
+A 60-second run of the corrected combined probe on RSS Formula RSS Supreme / Autodrom Most completed with exactly 600 shared-memory samples and 600 distinct increasing physics packet IDs. The requested start-to-start interval was 100 ms; observed interval was 90.63–111.36 ms, mean 100.01 ms. No scheduler deadline slots were missed. Probe iteration processing time was 9.83–78.74 ms, mean 19.47 ms. The UDP drain batch peaked at 19 packets. The capture parsed 7,645 valid RTCarInfo packets, with zero malformed or other packets. UDP inter-arrival averaged 7.83 ms.
+
+The shared-memory/UDP pairing remained close in time: host receive-processing to subsequent shared snapshot averaged 1.030 ms (0.542–3.854 ms). This is a local processing interval, not a simulator timestamp or proof of packet age. Cross-source mean absolute differences were 0.114 km/h speed, 0.002 throttle, 0.001 brake and 25.837 RPM; three gear mismatches occurred over 600 pairs. These values are capture-specific, not universal accuracy bounds.
+
+**Assessment:** PASS for the probe's 10 Hz fixed-rate polling scheduler on this test machine and session. The earlier ~7.7 Hz result was caused by the old post-processing sleep implementation, not evidence that shared memory could only be sampled at that rate. The corrected probe achieved the requested mean cadence without missed deadline slots in this run. Iteration duration remained below the 100 ms period (maximum 78.74 ms), though a single run does not establish worst-case behaviour on every PC or under all loads. UDP arrives much more frequently (~7.83 ms mean), so the 10 Hz shared-memory poll is an intentional sampling choice, not the simulator's internal update rate. Retain the processing-time, jitter, missed-slot and drain-batch counters in future diagnostic versions.
+
+No additional capture is required solely to validate the scheduler. Next work should consolidate remaining semantic/lifecycle questions into a controlled multi-purpose validation plan and complete the non-capture architecture/format investigations.
