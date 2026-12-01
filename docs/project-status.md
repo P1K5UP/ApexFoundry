@@ -20,6 +20,10 @@ The intended platform includes vehicle data interpretation, telemetry and circui
 
 Windows 10 is the initial development and test environment. Windows 10 and Windows 11 are both intended desktop support targets. Compatibility still needs to be established through testing; minimum supported builds and any OS-specific limitations remain open for M1.
 
+## Available simulator test environment
+
+The developer reports having Content Manager (referred to as ACCM) and Custom Shaders Patch (CSP) installed alongside the original Assetto Corsa. Their exact versions and configuration have not yet been recorded. They are available as part of the initial test environment, but ApexFoundry must not assume Content Manager or CSP is installed or make either a mandatory dependency without a separately justified and approved decision. Baseline behaviour should be tested against the original simulator interfaces wherever possible, with optional-extension behaviour identified separately.
+
 ## Repository contents
 
 - README and product definition.
