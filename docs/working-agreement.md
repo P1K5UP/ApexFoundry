@@ -38,9 +38,11 @@ The companion must minimize simulator interference and local network exposure. D
 
 Imported files and live messages are untrusted input. Validate sizes, structures, ranges, and encodings. Never execute imported content. Keep user data local by default, protect local interfaces, and never commit private data or credentials to the public repository. Review privacy impact before introducing new data flows.
 
-## Dependencies and licensing
+## Dependencies, licensing, and contributions
 
-Before adding a dependency or asset, record its purpose, alternatives, maintenance status, security posture, license, attribution requirements, and impact on application size and performance. Prefer maintained, lightweight dependencies and avoid paid services unless explicitly approved.
+Project-owned software is distributed under PolyForm Noncommercial License 1.0.0. Do not describe the project as OSI open-source or imply that commercial use is permitted. The license does not automatically cover third-party dependencies, assets, simulator data, or independently owned contributions.
+
+Before adding a dependency or asset, record its purpose, alternatives, maintenance status, security posture, license, attribution requirements, and impact on application size and performance. Preserve required notices and ensure distribution is compatible with every applicable license. Before accepting outside contributions, establish and document contribution terms and permission to distribute the contribution under the project's licensing model. Prefer maintained, lightweight dependencies and avoid paid services unless explicitly approved.
 
 ## Verification
 
