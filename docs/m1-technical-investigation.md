@@ -222,3 +222,34 @@ Both physics and graphics packet IDs were distinct in all 150 sampled rows. This
 This is a positive preliminary result for repeated read-only sampling and observed packet progression on this installation. It does **not** establish the simulator's actual internal update frequency, prove that every simulator update was captured, measure packet loss between observations, validate synchronization between physics and graphics pages, or prove all field offsets and meanings. The CSV has not yet been inspected, so controlled throttle/brake response and detailed value behaviour remain unverified.
 
 The CSV remains private session-derived telemetry and must not be committed to the public repository. Next, inspect the CSV locally to check timestamp progression, packet-ID deltas, duplicate/stale observations, and channel response. Then run a controlled capture with clearly timed throttle, brake, gear, and session-state changes if the first CSV does not already contain enough evidence.
+
+
+### Repeated shared-memory CSV inspection — preliminary PASS
+
+The developer supplied the CSV produced by the 15-second sampler. The file was inspected locally and was not committed to the repository.
+
+Observed:
+- 150 rows; elapsed time from first to last sample: 14,883.8 ms; mean observed interval: 99.9 ms. The sampler console reported 14,908.1 ms total and 100.1 ms average interval.
+- All 150 physics packet IDs and all 150 graphics packet IDs were unique. Both counters increased at every observed transition; neither had a non-increasing transition.
+- Physics packet-ID increments averaged 33.3 per observation interval (range 24–42); graphics increments averaged 25.4 (range 16–32). These are counter deltas observed at roughly 100 ms sampling, not measured simulator update frequencies.
+- Throttle range: 0–0.54295 (nonzero in 93 samples). Brake range: 0–0.4409748 (nonzero in 41 samples).
+- Speed range: approximately 0–80.19 km/h. RPM range: 900–9,191. Raw gear values observed: 1, 2, and 3. Fuel decreased from 30.00000 to 29.92887.
+- StatusRaw, SessionRaw, CompletedLaps, and CurrentSectorIndex remained constant at 2, 0, 0, and 0 throughout this capture.
+
+### What this result establishes
+
+- The sampler ran at approximately its requested 100 ms cadence for this capture.
+- Both packet counters advanced between every pair of observations.
+- Throttle and brake fields varied during the recorded driving activity, and speed, RPM, gear, and fuel also varied plausibly.
+- This improves confidence that the selected dynamic fields are being read and respond to simulator activity on the tested AC installation.
+
+### What remains unproven
+
+- The counter increments do not establish AC's internal update frequency; multiple simulator updates may occur between observations.
+- No conclusion can yet be made about updates missed between samples, packet loss at the source, or exact freshness latency.
+- Physics and graphics reads are sequential and have not been proven synchronized.
+- This capture did not exercise session transitions, lap completion, or sector changes; those fields remained constant.
+- The complete structures, every offset, and field scales/semantics have not been independently validated.
+- Only one reported AC installation/build and one capture are represented.
+
+The CSV is private session-derived telemetry and must remain outside the public repository. No further attachment is needed for the next planned investigation unless a later diagnostic produces an ambiguity that cannot be resolved from its console summary.
