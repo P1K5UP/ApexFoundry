@@ -1,5 +1,3 @@
-pub mod companion_protocol;
-
 //! Disposable M1 prototype: a small, UI-independent Rust domain core.
 //!
 //! This crate intentionally has no third-party dependencies. It preserves raw
@@ -9,6 +7,8 @@ pub mod companion_protocol;
 //! No unsafe blocks or operations are used. The C ABI export is deliberately
 //! narrow and exists only to verify that both compilation targets expose the
 //! same prototype contract.
+
+pub mod companion_protocol;
 
 /// Prototype contract version. This is not yet a product schema version.
 pub const CORE_CONTRACT_VERSION: u32 = 1;
@@ -160,15 +160,11 @@ pub fn summarize(samples: &[Sample]) -> Result<ChannelSummary, CoreError> {
     })
 }
 
-
 /// Executes the deterministic prototype workload through the real aggregation
 /// path. This narrow C ABI is for native/WASM parity and throughput experiments
 /// only; it is not a product API. Returns NaN for zero-sized workloads.
 #[no_mangle]
-pub extern "C" fn apexfoundry_core_run_benchmark(
-    sample_count: u32,
-    iterations: u32,
-) -> f64 {
+pub extern "C" fn apexfoundry_core_run_benchmark(sample_count: u32, iterations: u32) -> f64 {
     if sample_count == 0 || iterations == 0 {
         return f64::NAN;
     }
