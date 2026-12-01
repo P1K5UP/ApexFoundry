@@ -222,3 +222,12 @@ At 2,494 paired observations against nearby shared-memory reads, there were zero
 **Assessment:** preliminary PASS for full-lap position progression and lap-timer reset behaviour on the tested Spa session. UDP and shared memory remain complementary candidates; no acquisition architecture is selected.
 
 **Next:** build a UDP/shared-memory channel-coverage matrix, then plan sustained-capture reliability testing and investigate the remaining anomalous fields.
+
+
+### AC2014 telemetry channel matrix — created
+
+Added [docs/ac2014-telemetry-channel-matrix.md](ac2014-telemetry-channel-matrix.md), separating validated, observed-but-unresolved, documented-only, and not-established channels across UDP remote telemetry and Windows shared memory.
+
+Current evidence supports both interfaces as viable and potentially complementary: UDP provides a validated continuous stream and cross-checked speed, throttle, brake, RPM and gear; shared memory additionally provides a validated fuel read and documented graphics/static metadata. Most wheel, tyre, suspension, damage, orientation, session-lifecycle and car-capability channels remain untested. Clutch, steering scale and lap-time boundary behaviour remain unresolved.
+
+**No acquisition architecture is selected.** Next: targeted read-only validation of high-value shared-memory channels, UDP field-semantics checks, session/lap lifecycle testing, and sustained-capture reliability measurement.
