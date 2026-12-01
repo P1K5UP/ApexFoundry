@@ -167,7 +167,7 @@ try {
     $sampleCount=0; $physicsIds=@{}; $nonIncreasing=0; $previousPhysicsId=$null; $previousDynamics=$null
     $sampleIntervals=New-Stats; $iterationDurations=New-Stats; $lastSampleTick=$null
     $missedScheduleSlots=0; $maxUdpDrainBatch=0
-    $udpCount=0; $otherPackets=0; $invalidPackets=0; $intervals=New-Stats; $previousUdpTick=$null
+    $udpCount=0; $otherPackets=0; $invalidPackets=0; $intervals=New-Stats; $previousUdpTick=$null; $udpGapCount=0; $maxUdpGapMs=0.0
     $compareCount=0; $gearMismatches=0
     $lapWraps=0; $lapResets=0; $previousPosition=$null; $previousLapTime=$null
     $stateTransitions=@{}; $previousState=$null; $pitLimiterActive=0
@@ -201,7 +201,7 @@ try {
         }
         $previousState=$state
 
-        $wheelOffsets=@{Pressure=88;Wear=120;CoreTemp=152;Slip=56;Load=72;AngularSpeed=104;Camber=168;SuspensionTravel=184}
+        $wheelOffsets=@{Pressure=88;Wear=120;CoreTemp=152}
         foreach($kind in $wheelOffsets.Keys){
             for($i=0;$i -lt 4;$i++){
                 $v=Read-Float $p ($wheelOffsets[$kind]+(4*$i))
@@ -271,7 +271,7 @@ try {
             if((Read-Int $packet 4) -ne 328){$invalidPackets++;continue}
             $tick=[Diagnostics.Stopwatch]::GetTimestamp()
             if($null -ne $previousUdpTick){Add-Value $intervals ((($tick-$previousUdpTick)*1000.0)/[Diagnostics.Stopwatch]::Frequency)}
-            $previousUdpTick=$tick; $udpCount++; $udpDrainBatch++
+            if($null -ne $previousUdpTick){$gapMs=(($tick-$previousUdpTick)*1000.0)/[Diagnostics.Stopwatch]::Frequency; if($gapMs -gt $maxUdpGapMs){$maxUdpGapMs=$gapMs}; if($gapMs -gt 250.0){$udpGapCount++}}; $previousUdpTick=$tick; $udpCount++; $udpDrainBatch++
             $us=Read-Float $packet 8; $ut=Read-Float $packet 56; $ub=Read-Float $packet 60
             $uc=Read-Float $packet 64; $ur=Read-Float $packet 68; $ust=Read-Float $packet 72
             $ug=[double](Read-Int $packet 76)
@@ -332,7 +332,7 @@ try {
     Write-Host ("Requested sample interval: {0}ms; missed schedule slots: {1}; maximum UDP packets drained in one cycle: {2}" -f $SampleIntervalMilliseconds,$missedScheduleSlots,$maxUdpDrainBatch)
     Show-Stats "Actual shared-memory sample interval ms" $sampleIntervals "N2"
     Show-Stats "Probe iteration processing time ms" $iterationDurations "N2"
-    Write-Host ("UDP RTCarInfo packets: {0}; other packets: {1}; malformed RTCarInfo packets: {2}" -f $udpCount,$otherPackets,$invalidPackets)
+    Write-Host ("UDP RTCarInfo packets: {0}; other packets: {1}; malformed RTCarInfo packets: {2}; gaps >250ms: {3}; max observed gap ms: {4:N2}" -f $udpCount,$otherPackets,$invalidPackets,$udpGapCount,$maxUdpGapMs)
     Write-Host ("Pit-limiter-active shared-memory samples: {0} (indicator only; not a definitive pit-state detector)" -f $pitLimiterActive)
     Write-Host ("Observed normalized-position wraps: {0}; observed lap-time resets: {1} (heuristic counts)" -f $lapWraps,$lapResets)
     Write-Host ""
@@ -363,7 +363,7 @@ try {
     foreach($n in @("Pressure W1","Pressure W2","Pressure W3","Pressure W4","CoreTemp W1","CoreTemp W2","CoreTemp W3","CoreTemp W4","Wear W1","Wear W2","Wear W3","Wear W4")){Show-Stats $n $stats[$n]}
     Write-Host ""
     Write-Host "Wheel indices are reported neutrally as W1-W4. Field units/scales and some state semantics remain subject to validation."`n    Write-Host "Dynamics correlations are hypothesis checks; no units, axes or signs are automatically approved."
-    Write-Host "UDP/shared-memory pairs are close in time but not atomic. Wrap/reset and pit-limiter counts are indicators, not authoritative event classifications."
+    Write-Host "UDP/shared-memory pairs are close in time but not atomic. UDP gap counts are host receive observations, not proof of network packet loss. Wrap/reset and pit-limiter counts are indicators, not authoritative event classifications."
     Write-Host "No telemetry payloads were saved; no simulator memory was modified."
 }
 catch {
