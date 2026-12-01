@@ -408,3 +408,25 @@ Observed summary:
 **Assessment:** packet framing and the overlapping speed, brake, RPM, and gear channels remain encouraging. The larger maximum throttle difference and the clutch, steering, lap-time, and normalized-position anomalies mean those fields must not yet be treated as validated. The capture is not a full-lap validation and does not establish lap-event detection.
 
 **Probe correction:** the repository version of `Validate-AcUdpFields.ps1` has now been extended to a 240-second default capture, with a configurable maximum of 300 seconds, to accommodate longer circuits such as Spa. The earlier 120-second default was not present in the local copy used for this run. Before the next test, overwrite the local file from the current repository version and verify the displayed capture duration before driving.
+
+
+### Full-lap UDP progression test — preliminary PASS
+
+The developer ran the updated read-only UDP validation probe during an AC2014 Practice session at Spa. The console confirmed a 240-second capture. The probe received 29,936 valid 328-byte RTCarInfo packets, with zero invalid-sized packets and zero other packets.
+
+Observed progression:
+- Normalized track position: 0.0000–1.0000; first value 0.0416, last value 0.0009.
+- Likely normalized-position wraps (previous value above 0.8 followed by below 0.2): 2.
+- Likely lap-time resets (timer decrease greater than 1 second after exceeding 5 seconds): 2.
+- Lap time: 2–207,966 ms; first value 89,691 ms, last value 74 ms.
+- UDP inter-arrival interval: mean 8.02 ms; range 0.60–27.27 ms.
+
+The two position-wrap detections and two lap-time-reset detections agree, providing strong evidence that the capture observed two start/finish transitions. This is a preliminary PASS for full-lap position progression and lap-timer reset behaviour on this test session. The counters remain heuristic indicators, not authoritative lap-event detection; a later validation should compare them with simulator-reported completed-lap/session data or known lap events.
+
+The same capture continued to show close agreement between UDP and nearby shared-memory reads:
+- 2,494 paired observations; zero raw-gear mismatches.
+- Mean absolute differences: speed 0.018 km/h (maximum 0.363), throttle 0.0003 (maximum 0.1200), brake 0.0001 (maximum 0.0490), and RPM 2.9 (maximum 102.1).
+
+**Fields still requiring investigation:** clutch remained fixed at 1.000; steering ranged from -238.545 to 250.000 and its units/scale remain unverified; lap time reached a minimum of 2 ms, so its boundary behaviour and field interpretation need further checking. The maximum throttle and brake differences are occasional near-time comparison deviations; reads are not atomic and the aggregate means remain small. Do not treat clutch, steering, or every lap-time sample as validated.
+
+**Assessment:** the 240-second capture resolves the previous short-run limitation and provides credible evidence of repeated full-lap progression. UDP and shared memory remain complementary candidates; no final acquisition architecture is selected. Next, produce a channel-coverage matrix identifying fields available through UDP, shared memory, both, or neither, then design a sustained-capture reliability test and investigate the remaining anomalous fields.
