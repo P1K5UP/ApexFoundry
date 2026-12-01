@@ -430,3 +430,12 @@ The same capture continued to show close agreement between UDP and nearby shared
 **Fields still requiring investigation:** clutch remained fixed at 1.000; steering ranged from -238.545 to 250.000 and its units/scale remain unverified; lap time reached a minimum of 2 ms, so its boundary behaviour and field interpretation need further checking. The maximum throttle and brake differences are occasional near-time comparison deviations; reads are not atomic and the aggregate means remain small. Do not treat clutch, steering, or every lap-time sample as validated.
 
 **Assessment:** the 240-second capture resolves the previous short-run limitation and provides credible evidence of repeated full-lap progression. UDP and shared memory remain complementary candidates; no final acquisition architecture is selected. Next, produce a channel-coverage matrix identifying fields available through UDP, shared memory, both, or neither, then design a sustained-capture reliability test and investigate the remaining anomalous fields.
+
+
+### UDP vs shared-memory channel coverage matrix
+
+Created the field-level inventory at [docs/ac2014-telemetry-channel-matrix.md](ac2014-telemetry-channel-matrix.md). It distinguishes channels validated on the test PC, observed with unresolved interpretation, documented in references only, and not established. It records the current cross-check evidence for speed, throttle, brake, RPM and gear; the successful shared-memory fuel read; UDP full-lap position/timer progression; and the unresolved clutch, steering and lap-time anomalies.
+
+The matrix identifies shared-memory fuel and graphics/static metadata as important complements to the currently validated UDP fields. It also lists documented but untested wheel, tyre, suspension, damage, orientation, session and vehicle-capability channels. These must not be presented as supported product features until tested.
+
+**Assessment:** both interfaces remain candidates and appear complementary. No acquisition architecture is selected. Next work is targeted read-only validation of high-value shared-memory channels, UDP field-semantics checks, session/lap lifecycle testing, and sustained-capture reliability measurement.
