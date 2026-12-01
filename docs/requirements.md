@@ -102,7 +102,8 @@ This document defines the functional and quality requirements for the product. R
 | OPS-001 | Keep the product free to use and minimize recurring costs. | Must |
 | OPS-002 | Minimize dependencies and review their maintenance, security, and licenses. | Should |
 | OPS-003 | Handle corrupt, incomplete, and unsupported input safely. | Must |
-| OPS-004 | Develop and distribute ApexFoundry as an open-source project under an explicitly selected and documented license. | Must |
+| OPS-004 | Distribute project-owned ApexFoundry software under the documented PolyForm Noncommercial License 1.0.0, permitting only uses within that license. | Must |
+| OPS-006 | Require separate permission from the relevant rights holder for commercial purposes involving project-owned software. | Must |
 | OPS-005 | Avoid mandatory paid services or infrastructure for core product functionality. | Must |
 
 Requirements marked Future describe intended product capabilities, not implemented functionality. Platform requirements describe the approved product direction; detailed technical design and delivery sequencing remain subject to architecture review.
