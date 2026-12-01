@@ -621,3 +621,23 @@ The five-minute result supports a fresh baseline and monotonic wear direction fo
 **M1 result:** PASS for fresh baseline observation and decreasing wear response on this tested AC2014 car/session. Semantic classification: wear is provisionally a 0-100-style remaining-condition indicator, with 100 representing fresh; exact scale and universal applicability remain OPEN.
 
 **Next:** investigate physical wheel index mapping and repeat the wear check on a second car/compound when available. Before that, preserve this capture as a baseline reference in the channel matrix; no further five-minute repeat on the same car is needed.
+
+
+### Wheel-array ordering — reference evidence and oval cross-check
+
+The original-AC telemetry reader `nobonobo/ac-telemetry` explicitly names the four wheel arrays in the order `FL, FR, RL, RR`; the original-AC CSP helper independently confirms the corresponding four-element fields and offsets. This supports the working mapping:
+
+| Array index | Physical corner |
+|---:|---|
+| 1 | Front left (FL) |
+| 2 | Front right (FR) |
+| 3 | Rear left (RL) |
+| 4 | Rear right (RR) |
+
+Sources: https://github.com/nobonobo/ac-telemetry and https://github.com/ac-custom-shaders-patch/acc-extension-apps/blob/master/apps/python/AccExtHelper/sim_info.py
+
+Treat this as a high-confidence documented layout mapping, not yet a physical validation on the developer's exact car/build. Use the Indianapolis oval as a practical cross-check: its sustained left-hand turns should generally produce a repeatable inside/outside load difference, with the right-side tyres acting as the outside pair in left turns. Banking, speed, aero balance, setup and vehicle dynamics affect the magnitude and can complicate interpretation. This cross-check can support left/right grouping; it cannot independently establish front-versus-rear order.
+
+**Cross-check procedure:** run `tools/probes/Probe-AcPhysicsChannels.ps1 -CaptureSeconds 60` during steady laps on the Indianapolis oval. Keep a consistent direction and pace, avoid traffic and abrupt inputs, and share the console output. Review wheel-load and suspension-travel patterns alongside lateral acceleration and steering. No setup changes are required. The probe is read-only and writes no files.
+
+Do not infer physical corner labels from tyre temperature or wear alone. Until this cross-check is reviewed, keep the index-to-corner mapping documented as reference-derived and provisional for this exact installation.
