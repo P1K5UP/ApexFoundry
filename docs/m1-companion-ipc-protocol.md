@@ -1,0 +1,130 @@
+# M1 — Local Companion and IPC Protocol Specification
+
+**Status:** Prototype specification for P1; not a production or public API contract.  
+**Scope:** Desktop-host to local Rust companion process on Windows 10 22H2 / Windows 11.  
+**Transport:** Windows named pipe only. No TCP listener or browser-accessible endpoint.
+
+## 1. Purpose and process boundary
+
+The desktop application is the user-facing live Assetto Corsa race-engineer workstation. The companion is a separate, UI-independent Rust process responsible for simulator-interface access and, in later prototype stages, capture coordination and durable recording.
+
+The desktop host supervises the companion process. The companion must not depend on the WebView remaining responsive. A frontend render stall, navigation change or window closure must not silently corrupt or block acquisition. Process supervision and capture lifecycle are native responsibilities.
+
+P1 initially proves process startup, authenticated local IPC, health/version exchange, bounded framing, orderly shutdown and recovery from companion termination. It does not yet implement production telemetry recording or SQLite storage.
+
+## 2. Named-pipe identity and access control
+
+- Use a single local pipe name with an explicit protocol version, for example `\\.\pipe\ApexFoundry.Companion.v1`.
+- Create the pipe with an explicit Windows security descriptor. Do not rely on the default named-pipe DACL.
+- The DACL must grant the minimum required access to the current **logon SID**, not broadly to Everyone, Authenticated Users or all local users.
+- Obtain the logon SID from the current process token's `TokenGroups` entry marked with `SE_GROUP_LOGON_ID`; do not substitute the account SID.
+- Reject remote clients using `PIPE_REJECT_REMOTE_CLIENTS`.
+- Do not enable handle inheritance for the pipe or token handles.
+- The companion runs with the same user privileges as the desktop application; no elevation is requested.
+- The desktop host must treat pipe connection failure, access denial and protocol errors as explicit unavailable/degraded states.
+
+A successful connection from the owning logon session is necessary but not sufficient evidence of ACL correctness. Tests must attempt access from another local user and another logon session. If those environments are unavailable, record the ACL construction and inspection evidence and leave the negative access tests open.
+
+## 3. Framing and protocol
+
+The prototype uses a binary, length-prefixed frame to avoid introducing a JSON parser or an unnecessary serialization dependency at this stage.
+
+All integers are unsigned little-endian. A frame is:
+
+| Offset | Size | Field | Rule |
+|---:|---:|---|---|
+| 0 | 4 | payload_length | Number of bytes after this prefix; must be between 12 and 4,096 |
+| 4 | 2 | protocol_version | Must equal 1 |
+| 6 | 2 | message_type | Defined request/response identifier |
+| 8 | 4 | request_id | Correlates response with request; nonzero |
+| 12 | variable | body | Type-specific; maximum total frame payload is 4,096 bytes |
+
+The minimum payload length is 8 bytes (version, type and request ID); the implementation must use that exact minimum. The table's length bounds therefore mean **8 through 4,096 bytes**.
+
+Protocol version 1 message types:
+
+| Value | Direction | Name | Body |
+|---:|---|---|---|
+| 1 | Host → companion | HealthRequest | Empty |
+| 2 | Companion → host | HealthResponse | service state and companion build/version identifiers |
+| 3 | Host → companion | ShutdownRequest | Empty; orderly shutdown request |
+| 4 | Companion → host | ShutdownResponse | Empty acknowledgement |
+| 5 | Host → companion | StartCaptureRequest | Empty in P1; reserved until capture coordinator exists |
+| 6 | Companion → host | StartCaptureResponse | status code and explanatory result |
+| 7 | Host → companion | StopCaptureRequest | Empty in P1; reserved until capture coordinator exists |
+| 8 | Companion → host | StopCaptureResponse | status code and explanatory result |
+| 9 | Host → companion | SessionStatusRequest | Empty |
+| 10 | Companion → host | SessionStatusResponse | simulator connection/capture state |
+
+Unknown message types, unsupported protocol versions, invalid lengths, zero request IDs, truncated frames and trailing bytes where a message body is defined as empty must be rejected. A malformed client must not terminate the companion process. Close the offending connection and continue accepting a legitimate host connection.
+
+P1 must implement health/version, shutdown and a truthful disconnected/idle session status. Capture requests may return a defined `NotImplemented` status until the capture coordinator is integrated; they must never report success without a running recorder.
+
+## 4. Resource limits and connection behaviour
+
+- Maximum frame payload: 4,096 bytes.
+- Maximum one active host connection per companion instance.
+- One request is processed at a time per connection; no unbounded task spawning.
+- Reads and writes must handle partial transfers and interruption correctly.
+- Apply a bounded connection/read timeout or an equivalent cancellation strategy so a client that connects and stops sending cannot pin shutdown indefinitely.
+- The companion must continue to accept a new host connection after a malformed or disconnected client.
+- The host must use bounded connect/read/write timeouts and must not block the UI thread.
+- No arbitrary command execution, filesystem paths, URLs, simulator writes or general-purpose RPC operations are permitted.
+
+## 5. Process lifecycle
+
+1. Desktop host resolves the companion executable from an explicit development configuration during P1. Production packaging/path resolution is a later gate.
+2. Host launches the companion without shell mediation and with no inherited unrelated handles.
+3. Companion creates the secured pipe and reports readiness only after pipe creation succeeds.
+4. Host connects and sends HealthRequest; it validates protocol version, request ID and response body.
+5. Host exposes only typed internal operations to the Tauri command layer; the frontend never chooses a pipe name, executable path or arbitrary message bytes.
+6. On normal application shutdown, host sends ShutdownRequest, waits a bounded interval, then terminates and reaps the child if it does not exit.
+7. If the companion exits unexpectedly, host detects process termination, marks the service disconnected and does not silently claim capture is active.
+8. Restart policy must avoid rapid crash loops. P1 records exit status and allows a deliberate bounded restart; automatic capture resumption is not permitted until recovery semantics are designed and tested.
+
+The host must never terminate an unrelated process based on a guessed name or PID.
+
+## 6. Required P1 tests
+
+### Positive tests
+- Companion starts and creates the named pipe.
+- Host connects from the same logon session.
+- Health response reports protocol version and companion version/build.
+- Session status truthfully reports simulator disconnected when AC2014 is not active.
+- Orderly shutdown acknowledgement and process exit complete within the configured timeout.
+- Host detects forced companion termination and reports disconnected state.
+- A restarted companion accepts a fresh connection.
+
+### Protocol robustness
+- Zero-length, undersized, oversized, truncated and invalid-length frames.
+- Unsupported protocol version and unknown message type.
+- Zero and mismatched request IDs.
+- Client disconnect during header/body read and during response write.
+- Slow client and client that sends no body.
+- Repeated connect/disconnect and malformed-client followed by valid-host connection.
+
+### Security
+- Inspect the effective pipe DACL and confirm only the current logon SID has the intended access.
+- Confirm remote clients are rejected.
+- Attempt connection from another local account and another logon session; both must be denied.
+- Confirm the frontend has no direct pipe or process-launch capability.
+- Confirm no elevated process, TCP listener or external network dependency is introduced.
+
+### Reliability
+- Start/stop/restart loops.
+- Companion forced termination while host remains open.
+- Host shutdown while companion is starting or connecting.
+- Companion shutdown while a request is in flight.
+- No orphaned companion process after normal host exit.
+
+## 7. P1 exit criteria
+
+P1 is complete only when:
+- companion process is launched and supervised by the desktop host;
+- the host and companion exchange versioned, bounded messages over the secured pipe;
+- positive lifecycle and protocol robustness tests pass;
+- effective DACL evidence is recorded and negative access tests are completed or explicitly left as a release-blocking evidence gap;
+- no UI-thread blocking, unbounded queues or arbitrary native capabilities are introduced;
+- test results and limitations are recorded in the M1 prototype plan and issue #4.
+
+P1 does not close storage/recovery, production capture, Windows 11 compatibility, packaging, dependency/license audit or final M1 review.
