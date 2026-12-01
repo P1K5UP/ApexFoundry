@@ -253,3 +253,16 @@ The developer ran the read-only `Probe-AcPhysicsChannels.ps1` for 20 seconds in 
 This is a preliminary PASS for repeated reads and observed variation on the tested installation, not full semantic/unit validation or cross-car compatibility. In particular, TC/ABS 0.120 must not be interpreted as Boolean flags; constant fields need controlled tests. The telemetry channel matrix now distinguishes these newly observed channels from fully validated channels.
 
 **Next:** targeted controlled validation of units, wheel ordering, tyre/suspension response and assist semantics; investigate UDP clutch/steering/lap-time boundaries; then test session lifecycle and sustained capture. No acquisition architecture is selected yet.
+
+
+### Next M1 test — velocity-vector consistency
+
+Added the read-only `tools/probes/Probe-AcVelocityConsistency.ps1` diagnostic. It compares `speedKmh` with the magnitude of the three shared-memory velocity components converted under the metres-per-second hypothesis. Default capture is 30 seconds; no files are created.
+
+Run during AC2014 Practice, remaining stationary briefly before accelerating and slowing safely:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcVelocityConsistency.ps1"
+```
+
+This tests a unit/conversion hypothesis on the current installation. It does not validate coordinate axes or cross-car compatibility. Review the console summary before proceeding to wheel-speed/radius checks.
