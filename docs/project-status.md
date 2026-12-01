@@ -266,3 +266,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcVelocityConsisten
 ```
 
 This tests a unit/conversion hypothesis on the current installation. It does not validate coordinate axes or cross-car compatibility. Review the console summary before proceeding to wheel-speed/radius checks.
+
+
+
+### Velocity-vector consistency — preliminary PASS
+
+The developer completed the 30-second read-only velocity cross-check: 479 samples, 30,037.4 ms elapsed, and zero non-finite samples. The shared-memory speed field averaged 78.867 km/h; the velocity-vector magnitude converted using ×3.6 averaged 78.866 km/h. Mean absolute difference was 0.0010 km/h and maximum difference was 0.0956 km/h across the capture; 369 samples were at or above 5 km/h.
+
+**Assessment:** strong preliminary support for velocityX/Y/Z being metres per second and their vector magnitude converting to `speedKmh` with a factor of 3.6 on this AC2014 installation. This is an internal consistency check, not validation of coordinate axes, sign conventions, atomicity, or cross-car/build compatibility.
+
+**Next:** test wheel angular speed against vehicle speed and effective tyre radius, accounting for slip and loaded radius. No acquisition architecture is selected yet.
