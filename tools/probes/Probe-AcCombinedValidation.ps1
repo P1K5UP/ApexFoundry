@@ -77,6 +77,7 @@ function New-Handshake([int]$op) {
 
 $physMap=[IntPtr]::Zero; $physView=[IntPtr]::Zero
 $graphMap=[IntPtr]::Zero; $graphView=[IntPtr]::Zero
+$staticMap=[IntPtr]::Zero; $staticView=[IntPtr]::Zero
 $udp=$null; $subscribed=$false
 try {
     Write-Host "ApexFoundry AC2014 combined read-only validation"
@@ -94,6 +95,15 @@ try {
     if($graphMap -eq [IntPtr]::Zero){throw "Cannot open read-only Local\acpmf_graphics."}
     $graphView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($graphMap,0x0004,0,0,[UIntPtr]::new([uint64]168))
     if($graphView -eq [IntPtr]::Zero){throw "Cannot map graphics shared memory read-only."}
+
+    $staticMap=[ApexFoundry.AcCombinedProbe]::OpenFileMapping(0x0004,$false,"Local\\acpmf_static")
+    if($staticMap -eq [IntPtr]::Zero){throw "Cannot open read-only Local\\acpmf_static."}
+    $staticView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($staticMap,0x0004,0,0,[UIntPtr]::new([uint64]200))
+    if($staticView -eq [IntPtr]::Zero){throw "Cannot map static shared memory read-only."}
+    $staticData=[ApexFoundry.AcCombinedProbe]::CopyBytes($staticView,200)
+    $carModel=[Text.Encoding]::Unicode.GetString($staticData,68,66).Trim([char]0)
+    $trackName=[Text.Encoding]::Unicode.GetString($staticData,134,66).Trim([char]0)
+    Write-Host ("Detected car model: {0}; track: {1}" -f $carModel,$trackName)
 
     $udp=New-Object System.Net.Sockets.UdpClient
     $udp.Client.ReceiveTimeout=25
@@ -133,9 +143,9 @@ try {
     while($capture.Elapsed.TotalSeconds -lt $CaptureSeconds) {
         $p=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,168)
         $g=[ApexFoundry.AcCombinedProbe]::CopyBytes($graphView,168)
-        $pid=Read-Int $p 0; $sampleCount++; $physicsIds[[string]$pid]=$true
-        if($null -ne $previousPhysicsId -and ([long]$pid - [long]$previousPhysicsId) -le 0){$nonIncreasing++}
-        $previousPhysicsId=$pid
+        $physicsPacketId=Read-Int $p 0; $sampleCount++; $physicsIds[[string]$physicsPacketId]=$true
+        if($null -ne $previousPhysicsId -and ([long]$physicsPacketId - [long]$previousPhysicsId) -le 0){$nonIncreasing++}
+        $previousPhysicsId=$physicsPacketId
 
         $pitLimiter=Read-Int $p 248
         if($pitLimiter -ne 0){$pitLimiterActive++}
@@ -238,4 +248,6 @@ finally {
     if($physMap -ne [IntPtr]::Zero){[void][ApexFoundry.AcCombinedProbe]::CloseHandle($physMap)}
     if($graphView -ne [IntPtr]::Zero){[void][ApexFoundry.AcCombinedProbe]::UnmapViewOfFile($graphView)}
     if($graphMap -ne [IntPtr]::Zero){[void][ApexFoundry.AcCombinedProbe]::CloseHandle($graphMap)}
+    if($staticView -ne [IntPtr]::Zero){[void][ApexFoundry.AcCombinedProbe]::UnmapViewOfFile($staticView)}
+    if($staticMap -ne [IntPtr]::Zero){[void][ApexFoundry.AcCombinedProbe]::CloseHandle($staticMap)}
 }
