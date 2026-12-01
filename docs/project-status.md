@@ -1,37 +1,48 @@
 # Project Status
 
-**Last updated:** 2026-12-01  
-**Current milestone:** M0 — Project Charter and Requirements  
-**Overall status:** Planning  
-**Implementation:** Not started
+**Current milestone:** M0 — Product Definition  
+**Project phase:** Requirements and product definition  
+**Implementation:** Not started  
+**Last updated:** 2026-12-01
 
 ## Repository
-- Repository: https://github.com/P1K5UP/ApexFoundry
+
+- Repository: [P1K5UP/ApexFoundry](https://github.com/P1K5UP/ApexFoundry)
 - Visibility: Public
 - Default branch: main
-- README and initial planning documents committed.
 
-## Completed
-- [x] Public repository created by project owner.
-- [x] Repository write access verified.
-- [x] Initial README committed.
-- [x] Initial planning documents committed, pending owner review.
+## Product definition
 
-## In progress
-- [ ] Review and approve project charter.
-- [ ] Review and approve requirements register.
-- [ ] Review milestone sequence and working agreement.
-- [ ] Review privacy, legal, security, and IP plan.
-- [ ] Resolve or explicitly defer M0 open questions.
+The initial product target is original Assetto Corsa. Planned capabilities include vehicle capability detection, live and recorded telemetry analysis, full-stint capture through a local companion, structured driver feedback, setup engineering, circuit analysis, and evidence-based confidence indicators.
 
-## Not started
-Architecture selection, technology and bridge-language benchmarks, application implementation, vehicle/telemetry parsing, and optimization algorithms.
+The confidence concept will assess the reliability and repeatability of tests and feedback. It is not intended to rate driver skill or pace.
 
-## Constraints
-No software license selected. No architecture or programming language approved. No game/mod extraction approach or telemetry interface selected. No implementation authorized before planning gates are passed.
+## Documentation
 
-## Next action
-Project owner reviews the draft documents and identifies corrections or approvals. Then update requirements and decision log and approve M0 exit criteria.
+- [x] Product README
+- [x] Project charter
+- [x] Requirements register
+- [x] Product roadmap
+- [x] Decision log
+- [x] Privacy, security, legal and IP plan
+- [x] Development controls
 
-## Session checkpoint
-Documentation foundations only; no code has been written. Draft requirements and proposed architecture are not final decisions.
+All documents remain subject to project-owner review and approval.
+
+## Open technical decisions
+
+- Assetto Corsa telemetry interfaces and supported channels.
+- Companion application architecture and implementation language.
+- Vehicle data parsing scope and permitted access methods.
+- Circuit coordinate and track geometry sources.
+- Local data model and storage strategy.
+- Confidence methodology and test comparability criteria.
+- Software license and third-party dependency policy.
+
+## Current restrictions
+
+No application code, simulator integration, data extraction, or optimization implementation has been started or approved. No programming language, framework, telemetry interface, or software license has been selected.
+
+## Next product activity
+
+Review and approve the product definition and requirements. Then define the system architecture, including the companion-to-application data flow and the data model for sessions, stints, laps, telemetry, setups, and driver feedback.
