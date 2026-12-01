@@ -128,3 +128,17 @@ The first owner run exposed two harness defects: the main collector exited early
 - the output should therefore report the actual capture duration and preserve the source-unavailable status rather than ending at 0.00 seconds.
 
 The first run itself yielded no telemetry and is not an acquisition pass. The shared-memory error indicates the named mapping was absent at the time of the run. Before the next attempt, verify AC2014 is open, fully loaded into an active session, and that the three mappings are visible with the existing PowerShell probe. No driving is needed; remain stationary in the pits. Then rerun the Rust spike.
+
+
+### Native AC acquisition spike — verified on Windows 10 (2026-12-01)
+
+The owner ran the corrected Rust acquisition binary for 30 seconds with AC2014 in an active session. Results:
+- Read-only `Local\\acpmf_physics` mapping opened successfully.
+- 3,001 shared-memory samples; all 3,001 packet IDs were distinct and increasing.
+- Observed cadence: 100.0 samples/s over 30.000 seconds; zero missed 100 Hz schedule slots.
+- UDP handshake and subscription succeeded; 3,455 valid 328-byte RTCarInfo packets; zero other/malformed packets.
+- Mean UDP receive interval 8.680 ms; maximum observed gap 29.792 ms.
+- Bounded queue capacity 8,192; zero enqueue overflows.
+- Full capture elapsed 30.01 seconds.
+
+**Result:** PASS for the tested native Rust acquisition path on this Windows 10 / AC2014 installation. Shared-memory polling and UDP reception operated concurrently at the prototype's intended rates without reported scheduler misses or queue overflow. This does not prove zero UDP packet loss, atomic shared-memory snapshots, simulator timestamp accuracy, reconnect recovery, or compatibility with other AC builds/mods. The spike remains disposable prototype code, not an approved production adapter.
