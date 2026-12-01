@@ -368,3 +368,14 @@ A 60-second read-only capture produced 894 samples with distinct increasing phys
 The developer reported a small wall tap and occasional lifting. Zero wheel-load minima, rear wheel-slip maxima near 9.1 and a 17.145 AccGX maximum confirm that the capture contains transient/unsteady conditions. Treat this as **supportive but not conclusive** left/right cross-check evidence, not a clean load-balance test. The documented FL, FR, RL, RR array order remains high-confidence reference-derived; exact-car physical validation is not fully closed.
 
 No repeat is required immediately. Do not derive setup recommendations from these aggregate values.
+
+
+### Combined acquisition cross-check — second car/track
+
+Completed a 120-second read-only capture using RSS Formula RSS Supreme at Autodrom Most. The script collected 910 distinct increasing shared-memory physics packet IDs and 15,107 valid UDP RTCarInfo packets, with no malformed packets or non-increasing IDs. Graphics sector/lap transitions were observed.
+
+Cross-source comparison: mean absolute differences were 0.362 km/h for speed, 0.005 for throttle and 0.002 for brake. There were 13 gear mismatches. RPM comparison remains severely inconsistent (mean absolute difference 7,007.501 RPM) and reproduces across a second car/track; the shared-memory RPM interpretation and/or pairing method requires diagnosis before acceptance.
+
+All four pressure and core-temperature channels changed dynamically. Wear began at 99.500 and ended slightly higher on all four channels (99.684-99.820), so the prior decreasing-wear interpretation is not universal. Keep wear semantics OPEN pending cross-car/compound investigation.
+
+**Next:** revise the diagnostic to report raw shared-memory RPM as both Int32 and float interpretations alongside UDP RPM, and characterize sample time skew. No further user capture until the revised probe is ready.
