@@ -12,7 +12,7 @@ This crate is the first narrow proof of the Rust-first shared-core direction. It
 - Numeric summaries that reject unknown units, non-finite values, mixed units and samples marked unsuitable for calculation.
 - A stable C ABI version probe for checking that both build targets expose the same contract version.
 
-It does **not** implement vehicle parsing, storage, IPC, Tauri, or product UI. A separate disposable Windows-only acquisition binary now probes read-only AC shared memory and UDP reception; it is not production code.
+It does **not** implement vehicle parsing, storage, Tauri integration, process supervision, or product UI. Separate disposable Windows-only binaries probe read-only AC acquisition and a secured named-pipe IPC service; neither is production code.
 
 ## Requirements
 
@@ -155,10 +155,38 @@ The shared Rust prototype now includes `src/companion_protocol.rs`, a transport-
 - Strict rejection of undersized, oversized, truncated, trailing, unknown-type, unsupported-version and zero-request-ID frames.
 - No JSON parser or third-party dependency is introduced.
 
-This is only the framing/validation layer. It does **not** create a Windows named pipe, establish its ACL, launch or supervise a companion process, or provide authentication by itself. Those remain P1 implementation and security-test gates.
+The first Windows-only transport spike is now in `src/bin/companion-service.rs`. It obtains the current logon SID from the process token, builds an explicit protected DACL for that SID, creates the named pipe with `PIPE_REJECT_REMOTE_CLIENTS` and a first-instance flag, and handles bounded frames. `src/bin/companion-smoke-client.rs` exercises health, idle session status, truthful NotImplemented capture responses and orderly shutdown. This remains a prototype: negative ACL tests, another-logon-session denial, malformed/slow-client recovery, process supervision and Tauri integration are not yet verified.
 
 Run the expanded Rust test suite from `prototypes/rust-core`:
 
 ```powershell
 cargo test --locked
 ```
+
+
+## Windows named-pipe transport smoke test (P1)
+
+Build all prototype binaries on Windows:
+
+```powershell
+cargo test --locked
+cargo build --release --locked --bins
+```
+
+Open two PowerShell terminals in `prototypes/rust-core`.
+
+Terminal 1 — start the companion service (it waits for one local client):
+
+```powershell
+cargo run --release --locked --bin companion-service
+```
+
+Terminal 2 — connect and exercise the protocol:
+
+```powershell
+cargo run --release --locked --bin companion-smoke-client
+```
+
+The smoke client checks the health response and protocol version, confirms the service reports simulator disconnected and capture inactive, verifies start/stop capture are explicitly NotImplemented, and sends a shutdown request. The service should acknowledge shutdown and exit.
+
+The pipe DACL is constructed from the current process token's logon SID and is protected; the pipe rejects remote clients. These are implementation claims to be inspected and tested, not yet a completed security verdict. Do not treat the smoke test as proof that another local user/logon session is denied. Negative access tests, malformed/slow-client resilience, and host process supervision remain required before P1 can pass.
