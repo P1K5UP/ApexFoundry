@@ -348,3 +348,14 @@ All four wheels began at pressure 31.882, core temperature approximately 12.02 a
 Pressure and temperature show clear per-wheel response, but units remain unverified. The temperature values are raw simulator values and must not yet be labelled Celsius.
 
 **Next M1 task:** investigate physical wheel index mapping and validate the wear convention on a second car/compound when practical. No immediate repeat on this same car is needed.
+
+
+### Wheel-index mapping — reference and oval cross-check
+
+An original-AC telemetry reader explicitly documents the wheel-array order as FL, FR, RL, RR; the original-AC CSP helper confirms the corresponding four-element shared-memory fields. Working mapping: index 1 FL, 2 FR, 3 RL, 4 RR.
+
+Sources: https://github.com/nobonobo/ac-telemetry and https://github.com/ac-custom-shaders-patch/acc-extension-apps/blob/master/apps/python/AccExtHelper/sim_info.py
+
+The Indianapolis oval is suitable for a physical cross-check of inside/outside loading during sustained left turns. It is not sufficient by itself to distinguish front from rear, and banking, speed, aero and setup affect load distribution.
+
+Run `Probe-AcPhysicsChannels.ps1 -CaptureSeconds 60` during steady, consistent laps. Review wheel-load and suspension-travel patterns alongside lateral acceleration and steering. No setup changes; read-only. Mapping remains reference-derived pending review of the capture.
