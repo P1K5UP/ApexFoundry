@@ -911,3 +911,10 @@ This register supersedes earlier chronological "next test" suggestions where the
 Added [M1 Technology Decision Assessment](m1-technology-decision-assessment.md). The initial C#-first preference is no longer the leading recommendation because the current Microsoft .NET 10 support matrix limits Windows 10 to LTSC/Enterprise editions. The proposed stack is Tauri 2, a separate Rust companion, shared TypeScript engineering core, SQLite-first local storage and Windows named-pipe IPC. The first-release browser app is static/offline and imports user-selected exports; live capture remains in the desktop app to avoid a browser-to-localhost security boundary.
 
 This remains a recommendation pending a disposable prototype and project-owner approval. Windows 11 should be the primary supported platform. Windows 10 22H2 compatibility may be retained with a clear end-of-support caveat; no application can restore OS security updates. The detailed evidence and prototype gates are in the assessment document.
+
+
+## Disposable technology prototype plan
+
+Added [M1 Disposable Technology Prototype Plan](m1-disposable-prototype-plan.md). The plan tests the proposed Tauri 2 + Rust companion + TypeScript core + named-pipe + SQLite-first stack without implementing product features or requiring another on-track capture. It includes a user-scoped explicit named-pipe ACL, malformed IPC tests, Tauri default-deny capabilities/CSP, independent capture under UI stalls, storage crash recovery, browser/desktop core parity and separate Windows 10 22H2 / Windows 11 evidence.
+
+The prototype remains a gate before accepting ADR-0002 or starting M2 implementation.
