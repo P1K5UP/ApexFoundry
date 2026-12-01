@@ -16,6 +16,29 @@ M1 converts the approved product definition into a technically verified architec
 
 These environment details are developer-reported and should be rechecked when tests are run. Record exact OS build, simulator build, car, track, session type, settings, and relevant extension versions with each test.
 
+## Preliminary desk-research findings (not yet validated on the project test system)
+
+### Original AC UDP remote telemetry
+
+A reproduced copy of the 2014 Kunos remote-telemetry protocol document identifies a UDP client handshake and subscription model, including continuous update and lap/spot-event subscriptions. The document specifies UDP port 9996 and describes a per-physics-step update message containing speed, accelerations, lap timing/count, throttle, brake, clutch, RPM, steering, gear, wheel angular speed, slip/load/tyre-related values, normalized track position, slope, and car coordinates. It also describes lap/spot events. See the [protocol reproduction and source attribution](https://docs.assetto.cn/en/networking/udp-remote-telemetry.html), which attributes the original document to Kunos programmer Giovanni Romagnoli.
+
+Important limitations:
+- The document explicitly does not explain how to enable remote telemetry in the game.
+- It is a historical 2014 protocol document; current behaviour on Steam Build 14923034 must be tested.
+- The listed fields are not proof that every field is populated or reliable for every car/session.
+- UDP delivery characteristics, packet loss, ordering, timestamps, and reconnect behaviour need measurement.
+- The protocol's per-physics-step statement must be confirmed empirically, not treated as a guaranteed sample rate.
+
+### Original AC Windows shared memory
+
+Community C# readers describe three named shared-memory regions for static information, physics, and graphics/session information, with event/polling wrappers. One MIT-licensed example reports configurable polling intervals and uses a 10 ms default physics polling interval; that is the wrapper's polling choice, not proof of the simulator's internal update rate. See [rsys-dev/accsharedmemory](https://github.com/rsys-dev/accsharedmemory) and its upstream reference to the original Assetto Corsa shared-memory forum thread.
+
+This is a strong candidate for direct local capture, but the exact structure definitions, memory layout, update semantics, synchronization, version compatibility, and channel meanings must be checked against reliable original-AC references and tested against the developer's installation. Do not copy third-party implementation code into ApexFoundry without reviewing its license and provenance.
+
+### Initial investigation stance
+
+Treat shared memory and UDP as parallel candidates until the same repeatable test sessions establish their respective coverage, timing, reliability, operational requirements, and performance impact. They may prove complementary rather than mutually exclusive. No acquisition technology or implementation language is selected by this desk research.
+
 ## Investigation workstreams
 
 ### M1.1 — Simulator interfaces and live telemetry
