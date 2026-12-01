@@ -2,50 +2,58 @@
 
 **Precision. Performance. Progress.**
 
-ApexFoundry is an independent engineering and data-analysis platform for racing simulation. Its initial target is the original Assetto Corsa. The project combines vehicle configuration data, live and recorded telemetry, driver feedback, engineering models, and repeatable simulator testing to support vehicle analysis and setup development.
+ApexFoundry is an independent racing-simulator engineering application focused initially on the original Assetto Corsa. It is being developed to analyse vehicle behaviour, interpret telemetry, evaluate setup changes, and help drivers understand both the car and their own performance.
 
-## Product scope
+The long-term product combines a vehicle engineering toolkit with a local companion application capable of following a live simulator session.
 
-ApexFoundry is intended to provide:
+## Product
 
-- Vehicle configuration inspection and capability detection for Kunos and modded cars.
-- Telemetry acquisition, session recording, and lap/stint analysis.
-- Driver feedback capture linked to the relevant car, setup, circuit, and test conditions.
-- Engineering calculations and setup comparison.
-- Confidence indicators based on the consistency and reproducibility of observations and tests.
-- Circuit analysis, including racing-line, speed, braking, throttle, and performance overlays.
-- Setup recommendations that can be evaluated and validated in the simulator.
+ApexFoundry is intended to bring several engineering workflows together:
 
-The product must distinguish recorded measurements from parsed configuration, calculated values, estimates, and model predictions. Recommendations are engineering aids; they are not guarantees of lap-time improvement.
+- **Vehicle intelligence:** read available car configuration and setup data, identify supported parameters, and describe each car's capabilities.
+- **Telemetry analysis:** import and process recorded data to compare laps, sectors, corners, driver inputs, and vehicle responses.
+- **Setup engineering:** evaluate setup changes using documented calculations, simplified physical models, and repeatable simulator testing.
+- **Circuit analysis:** visualize racing lines, speed, braking, throttle, steering, and performance differences around a lap.
+- **Driver analysis:** assess circuit familiarity and the repeatability of a driver's laps and test feedback.
+- **Live race engineering:** connect a local companion to an active Assetto Corsa session and present useful live vehicle, driver, stint, and performance information.
 
-## Target platform
+These capabilities will be introduced in stages. The live companion, driver acclimatization model, and advanced optimization are future product areas, not features currently implemented.
 
-The initial simulator is Assetto Corsa (original). Vehicle support is capability-based: available parameters and telemetry channels vary by car, mod, and session. The application must report unavailable or unsupported data rather than infer that every vehicle exposes the same information.
+## Driver and test understanding
 
-A desktop companion process is planned for simulator integration and live session capture. A web-first interface is under consideration. Final technologies and interfaces remain subject to architecture review and testing.
+ApexFoundry is intended to analyse both the car and the quality of the test used to evaluate it. A future driver-acclimatization model may consider line consistency, braking and throttle patterns, corner execution, lap and sector variation, and structured driver feedback.
 
-## Driver and test confidence
+Circuit familiarity and test repeatability are separate measurements. A familiar driver can still produce inconsistent test runs, while consistent laps do not by themselves prove that a circuit has been fully learned or that a setup is optimal.
 
-ApexFoundry is planned to assess the reliability of its analysis using repeatability across comparable laps and tests, consistency of vehicle response, test conditions, and structured driver feedback. This is distinct from driver pace or skill. Confidence must reflect evidence quality and disclose the factors that influence it.
+## Live companion
 
-## Data handling
+The planned companion application will connect locally to a running Assetto Corsa session. It will collect useful session information and telemetry that is available through supported interfaces and can be accessed lawfully. Its eventual race-engineer view may include live vehicle state, driver inputs, tyres, fuel, conditions, sectors, lap comparisons, and detected trends.
 
-The design target is local-first operation. Telemetry, setups, projects, and driver notes remain on the user's device by default. Remote transfer, sharing, or synchronization is not part of the initial scope and requires explicit design, user choice, and privacy review.
+Actual channels depend on simulator interfaces, car support, and data availability. Observations, inferred values, and recommendations will be identified separately.
 
-Do not commit personal data, private telemetry, credentials, proprietary game files, or third-party mod content to this public repository.
+## Engineering principles
 
-## Development status
+- Simulator validation is essential; model predictions are not guarantees.
+- Vehicle support is capability-based, not based on assumptions that every car exposes the same data.
+- Measurements, parsed values, calculations, estimates, and predictions are distinguished.
+- Original vehicle physics files are not modified.
+- Test conditions and data quality are considered when comparing results.
+- User projects and telemetry remain local and private by default.
 
-The project is in **M0 — Project Charter and Requirements**. Product requirements and architecture are being defined. Application implementation has not started.
+## Privacy and independence
 
-See the [project charter](docs/project-charter.md), [requirements](docs/requirements.md), [roadmap](docs/roadmap.md), [project status](docs/project-status.md), [decision log](docs/decision-log.md), [privacy and legal plan](docs/privacy-and-legal-plan.md), and [development controls](docs/working-agreement.md).
-
-## Independence and intellectual property
+The initial product is intended to work without user accounts, telemetry uploads, advertising, or optional tracking. User data is stored locally by default. This public repository must not contain private telemetry, personal information, credentials, proprietary game files, or third-party mod content.
 
 ApexFoundry is an independent project. It is not affiliated with, endorsed by, sponsored by, or officially connected to Kunos Simulazioni, 505 Games, or the developers of Assetto Corsa. Third-party trademarks and intellectual property remain the property of their respective owners.
 
-Game data, mod content, software dependencies, and other third-party materials may only be accessed, used, or distributed in accordance with applicable terms, permissions, and licenses. ApexFoundry does not intend to redistribute proprietary game or mod files.
+## Visual identity
+
+The interface uses a motorsport engineering aesthetic built around graphite, white, and orange. Dark mode uses graphite surfaces and light text; light mode uses white surfaces and graphite text. Orange is the accent in both. The operating-system appearance is the default, with an in-app override planned.
+
+## Development status
+
+The project is in its initial definition and requirements stage. The first target is a well-defined, validated foundation before implementation choices are made. The product roadmap is recorded in [docs/roadmap.md](docs/roadmap.md), and current progress is in [docs/project-status.md](docs/project-status.md).
 
 ## License
 
-No software license has been selected for ApexFoundry. Reuse and redistribution rights must not be assumed until a license is formally chosen and published.
+No software license has been selected. Repository contents should not be assumed to be reusable or redistributable until a license is explicitly added. Third-party software, assets, and data remain subject to their own terms.
