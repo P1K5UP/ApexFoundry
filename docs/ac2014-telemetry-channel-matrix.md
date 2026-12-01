@@ -310,3 +310,16 @@ A 60-second run of the corrected combined probe produced 600 shared-memory sampl
 A read-only 50 Hz diagnostic is available at [`tools/probes/Probe-AcDynamicsConvention.ps1`](https://github.com/P1K5UP/ApexFoundry/blob/main/tools/probes/Probe-AcDynamicsConvention.ps1). It tests steering versus yaw-rate direction, heading derivative versus local yaw angular velocity, and lateral/longitudinal acceleration against velocity-derived acceleration with rotating-frame correction. The method and one-capture procedure are documented in [`docs/ac2014-steering-dynamics-validation.md`](https://github.com/P1K5UP/ApexFoundry/blob/main/docs/ac2014-steering-dynamics-validation.md).
 
 External AC1 1.16.x code references now provide candidate field offsets and axis/unit hypotheses, but those are not treated as verified ApexFoundry facts. Results from the focused probe will determine which fields can leave raw-only status.
+
+
+## Unified on-track validation coverage
+
+The single consolidated probe [`Probe-AcUnifiedValidation.ps1`](../tools/probes/Probe-AcUnifiedValidation.ps1) now covers the remaining practical live checks:
+
+- Steering input, heading and local angular velocity relationships.
+- Velocity-derived lateral/longitudinal acceleration comparisons with accG.
+- Pressure, core temperature, wear, slip, load, angular speed, camber and suspension travel for all four neutral wheel indices.
+- Fuel, gear, TC/ABS raw indicators, tyres-out, pit-limiter indicator and graphics session/lap/sector transitions.
+- UDP packet timing/gaps, malformed packet counts and shared-memory cross-checks.
+
+One 180-second capture is planned on the existing RSS Formula RSS Supreme / Autodrom Most setup. A second 60-second capture is conditional only if the first identifies a concrete restart/reinitialization issue. The probe does not claim that receive gaps prove network packet loss or that statistical correlation proves field calibration. All ambiguous channels remain raw-only. After this capture, no routine on-track testing is planned.
