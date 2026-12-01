@@ -160,3 +160,22 @@ The 120-second read-only probe returned 1,092 samples and 1,092 distinct increas
 **Status:** PASS for read access and dynamic response in this tested AC2014 capture. Do not yet label pressure units, temperature units, wear scale/direction, or physical wheel ordering. No setup recommendation should depend on these fields until their semantics are validated.
 
 **Next:** controlled fresh-tyre baseline and longer stint to validate wear direction/scale; record car, compound, track, session and initial tyre state.
+
+
+## Fresh-tyre five-minute capture — reviewed
+
+The 300-second read-only capture returned 2,731 samples, all with distinct increasing physics packet IDs; no non-increasing transitions or non-finite values.
+
+All four wheels began at pressure 31.882, core temperature approximately 12.02, and wear 100.000. At the end:
+
+| Channel | Wheel 1 | Wheel 2 | Wheel 3 | Wheel 4 |
+|---|---:|---:|---:|---:|
+| Pressure | 35.883 | 40.126 | 37.811 | 39.719 |
+| Core temperature | 62.042 | 115.078 | 86.132 | 109.987 |
+| Wear | 98.646 | 97.679 | 98.916 | 98.692 |
+
+**Wear finding:** strong evidence for a remaining-condition indicator, with 100.000 as the fresh baseline and values decreasing during driving. Provisionally classify it as a 0-100-style remaining-condition value, not physical tread depth. Exact normalization, nonlinearity, reset/repair behaviour and cross-car/compound compatibility remain unverified. Do not extrapolate tyre life linearly.
+
+Pressure and temperature are clearly dynamic per wheel, but units remain unverified. Raw temperature values must not yet be labelled Celsius.
+
+**Next:** investigate physical wheel index mapping and verify the wear convention on another car/compound when practical. No immediate repeat on the same car is needed.
