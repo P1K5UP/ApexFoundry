@@ -199,3 +199,22 @@ A 60-second read-only capture on the Indianapolis oval returned 894 samples with
 The developer reported a small wall tap and occasional lifting. The capture included zero wheel-load minima, rear wheel-slip maxima near 9.1, and an AccGX maximum of 17.145. These transients qualify the aggregate comparison.
 
 **Evidence classification:** supportive directional cross-check for left/right grouping, but not a clean physical validation or calibrated load comparison. Retain the FL, FR, RL, RR mapping as high-confidence reference-derived. Exact-car physical confirmation remains open; no setup recommendation may be derived from this capture.
+
+
+## Combined acquisition cross-check — RSS Formula RSS Supreme / Autodrom Most
+
+A 120-second read-only capture on rss_formula_rss_supreme at rt_autodrom_most produced 910 distinct increasing shared-memory physics packet IDs and 15,107 valid UDP RTCarInfo packets. No malformed packets or non-increasing physics IDs were observed. Graphics sector/lap transitions were detected.
+
+| Cross-source comparison | Mean absolute difference | Maximum | Current assessment |
+|---|---:|---:|---|
+| Speed | 0.362 km/h | 2.443 km/h | Preliminary agreement |
+| Throttle | 0.005 | 0.280 | Preliminary agreement |
+| Brake | 0.002 | 0.077 | Preliminary agreement |
+| RPM | 7,007.501 RPM | 9,470.708 RPM | Unresolved |
+| Gear | 13 mismatches / 910 pairs | — | Mostly agrees; mismatches need timing/context |
+
+The RPM discrepancy also occurred in the prior VRC Formula NA 2018 / Indianapolis combined captures. The current code interprets shared-memory RPM as Int32 at offset 20 and UDP RPM as float at offset 68. Do not accept the combined RPM comparison until raw Int32 and float interpretations and sample time skew are reported and examined.
+
+All four pressure and core-temperature channels changed substantially; units remain unknown. Wear began at 99.500 on each wheel and ended at 99.735, 99.684, 99.820 and 99.791. This small increase means the decreasing-wear interpretation from the earlier fresh-tyre test cannot be generalized across cars/sessions. Wear scale, direction and semantics remain OPEN.
+
+**Evidence classification:** PASS for repeated acquisition and dynamic channel reads on this second car/track; preliminary cross-source agreement for speed, throttle and brake; RPM and universal wear semantics remain OPEN. The two sources are sampled asynchronously and are not atomic.
