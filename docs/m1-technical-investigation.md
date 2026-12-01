@@ -145,3 +145,44 @@ M1 is complete only when:
 - the user approves the architecture and M1 exit review.
 
 **Implementation remains out of scope until the M1 exit review is approved.**
+
+
+## Hands-on result — read-only shared-memory snapshots
+
+**Preliminary result: PASS for successful reads and plausible behaviour of the selected fields on the developer's test installation.** The developer ran `Read-AcSharedMemory.ps1` in three states: stationary in the pits, driving at speed, and later at low speed. All three invocations completed and returned values from the physics, graphics, and static mappings.
+
+| Field | Stationary pits | Driving | Later, low speed |
+|---|---:|---:|---:|
+| Physics packet ID | 2279 | 12081 | 18144 |
+| Throttle / brake | 0 / 0 | 0 / 0 | 0 / 0 |
+| Fuel | 30.00000 | 29.42027 | 29.31527 |
+| Raw gear value | 1 | 5 | 4 |
+| RPM | 900 | 6134 | 1113 |
+| Speed (km/h) | 0.000319 | 179.7153 | 10.48999 |
+| Graphics packet ID | 1495 | 8213 | 12017 |
+| Status / session | 2 / 0 | 2 / 0 | 2 / 0 |
+| Current time | 0:07:740 | 0:37:143 | 0:55:338 |
+| Completed laps / sector index | 0 / 0 | 0 / 0 | 0 / 1 |
+
+All three snapshots reported shared-memory version 1.7, Assetto Corsa version 1.16.4, one session, one car, car model `gt4_bmw_m4`, and track `tmm_lausitzring`.
+
+The packet IDs advanced across snapshots. Fuel, RPM, raw gear, speed, and sector index changed plausibly with the described driving states. Gear is an encoded field rather than a display gear number; with the documented convention (0 reverse, 1 neutral, 2 first), raw 5 corresponds to fourth gear and raw 4 to third gear.
+
+### What this result establishes
+
+- The diagnostic can open read-only views and successfully read the selected fields on this installation.
+- The selected physics and graphics values are not static snapshots; packet IDs advance and several values respond plausibly to simulator state.
+- Static metadata fields return plausible version, car, and track identifiers.
+- No write access to simulator memory is used by the diagnostic.
+
+### What remains unproven
+
+- The full structure layouts and all offsets have not been independently validated.
+- Exact update rates, wall-clock freshness, sample loss, ordering, and synchronization have not been measured.
+- Throttle and brake were zero in all three supplied snapshots, so their scaling and response have not yet been empirically checked.
+- The result covers one reported simulator installation/build, car, and track; compatibility across versions and mods remains open.
+- Simulator `currentTime` is session timing, not a wall-clock timestamp and cannot establish acquisition frequency.
+
+### Next test
+
+Build or run a short, read-only repeated sampler that records wall-clock timestamps alongside packet IDs and selected values. In a controlled session, deliberately apply throttle and brake, change gears, vary speed, and observe a session transition. Use this to validate field response, update behaviour, data freshness, and capture overhead. Keep the sampler as an investigation instrument; it is not product implementation.
