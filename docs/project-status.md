@@ -480,3 +480,12 @@ The proposed design separates simulator adapters, capture coordination/raw recor
 The data model specifies immutable raw observations, provenance, explicit units and timestamps, capability/quality states, session/lap/sector relationships, setup definitions versus setup snapshots, and separate measured/inferred/recommended outputs.
 
 **Not yet selected:** implementation language, desktop framework, process layout, IPC, database/file format, exact production sampling cadence, or final first-release channel whitelist. These require a comparative technical decision and user review. No implementation has started.
+
+
+## M1 technology comparison
+
+Added [technology options and benchmark plan](m1-technology-options-and-benchmark-plan.md).
+
+The preliminary recommendation is a UI-independent JavaScript engineering core shared by browser and desktop WebView, with a separate native local companion responsible for simulator access and durable capture. C# is the first native-companion benchmark candidate; C++ is the performance comparison; Python remains suitable for diagnostic tools and data exploration. A native shared core/WebAssembly build remains a fallback if JavaScript benchmarks fail real workloads.
+
+A hybrid storage design (transactional metadata/indexes plus append-only raw capture segments) is the leading candidate, subject to measured comparison. A .NET desktop host with reusable web UI is the first packaging candidate. No implementation language, shell, IPC or storage format has been approved. Benchmarking can begin with deterministic replay and synthetic workloads; it does not require another driving session.
