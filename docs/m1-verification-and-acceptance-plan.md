@@ -131,3 +131,10 @@ Formal legal review remains a pre-public-release gate.
 ## 9. M1 status
 
 The verification strategy is defined at the planning level. Production benchmarks, Windows 11 compatibility, real CSV/LD parser fixtures, complete session lifecycle tests, and formal legal/security reviews remain open. These gaps should be either closed with appropriate evidence or explicitly scoped out of the first release before M1 approval.
+
+
+## Technology prototype gate
+
+The proposed stack is evaluated through the [disposable technology prototype plan](m1-disposable-prototype-plan.md). The prototype must verify Tauri/WebView2 startup, independent Rust companion lifecycle, read-only AC adapters, user-scoped named-pipe ACLs, capture resilience under UI stalls, SQLite batch-write/recovery behaviour, browser/desktop TypeScript parity and Windows 10 22H2/Windows 11 compatibility. Use deterministic replay and synthetic stress; no additional on-track driving is required.
+
+Windows 11 must be tested on a Windows 11 machine before compatibility is claimed. Windows 10 22H2 is a compatibility target with an explicit OS end-of-support caveat.
