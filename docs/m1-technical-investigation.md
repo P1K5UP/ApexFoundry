@@ -880,3 +880,27 @@ The backlog sequences proposed M2–M6 work packages with requirement links, dep
 ## Architecture direction decision record
 
 Created [ADR-0001 — Shared Engineering Core and Local-First Architecture](decisions/ADR-0001-shared-core-local-first.md). This records the accepted product/architecture direction without prematurely selecting implementation technology. The separate technology ADR remains open pending comparative evidence and project-owner approval.
+
+
+## Consolidated M1 closure register — 2026-12-01
+
+This register supersedes earlier chronological "next test" suggestions where they conflict with the current evidence and the decision to stop on-track testing.
+
+| Workstream | Current state | Remaining M1 action |
+|---|---|---|
+| M1.1 Original AC interfaces | Shared memory and UDP both demonstrated on the developer's AC2014 build; major field evidence and conservative channel policy recorded | Document lifecycle edge cases as software/state-machine tests; do not request another drive |
+| M1.2 Vehicle/setup data | File families and packed/unpacked constraints researched | Define first-release readable-file subset; inspect representative lawful data/setup files when available; keep ACD decoding optional pending legal review |
+| M1.3 Offline telemetry | CSV and MoTeC LD candidates identified; original AC depends on third-party logging tools | Obtain representative logger sample or explicitly defer a logger-specific profile; generic CSV mapping remains first candidate |
+| M1.4 Desktop/local companion | Logical architecture and technology comparison documented | Complete comparative decision for companion language, desktop shell and local IPC |
+| M1.5 Shared core/storage/browser | Shared-core direction accepted in ADR-0001; canonical logical data model drafted | Decide physical storage and API contracts; keep browser/desktop calculations shared |
+| M1.6 Verification/performance | Verification matrix and benchmark plan drafted; 10 Hz scheduler pass and 50 Hz probe limitation recorded | Define production thresholds from deterministic replay and measured host benchmarks; define Windows 10/11 test plan |
+| M1.7 Security/privacy/licensing | Local-first and minimisation boundaries documented; license concerns identified | Specify local API controls, import hardening and dependency review; formal legal review remains a pre-release gate |
+
+### Evidence and scope controls
+
+- No further on-track capture is currently required. A future live test must be justified by a specific unresolved acceptance criterion and approved separately.
+- The 50 Hz unified PowerShell probe did not meet its requested cadence. Do not treat its implementation as production code or interpret the result as an AC telemetry capability limit.
+- Steering calibration, longitudinal acceleration, wheel slip/load, tyre pressure/temperature/wear semantics, TC/ABS semantics and fuel units remain raw-only or otherwise restricted where specified in the channel matrix.
+- Packed archive decoding and MoTeC LD import are not baseline dependencies until legal/licensing and real-file validation are complete.
+- Windows 11 compatibility has not yet been demonstrated on a Windows 11 test machine.
+- M1 remains open until the technology/storage/IPC decisions, first-release data-format scope, verification acceptance plan, traceable backlog and project-owner architecture approval are complete.
