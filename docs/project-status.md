@@ -58,6 +58,7 @@ The Steam installation reports **App ID 244210** and **Build ID 14923034** for A
 - Decision log.
 - Privacy, security, legal, and IP plan.
 - Development standards.
+- M1 technical investigation plan.
 
 ## Current decisions
 
@@ -88,4 +89,4 @@ The Steam installation reports **App ID 244210** and **Build ID 14923034** for A
 
 ## Next work
 
-M0 product definition and exit criteria have been approved. M0 review issue #1 is closed. M1 is now the active stage: investigate original Assetto Corsa interfaces and data availability, vehicle configuration access, telemetry timing and sampling, local bridge options, shared-core packaging, Windows 10/11 compatibility, and performance/reliability measurement. Establish executable acceptance tests and numeric thresholds from measured simulator behaviour and representative hardware rather than guessing them in advance. No application implementation or simulator integration has started.
+M0 product definition and exit criteria have been approved. M0 review issue #1 is closed. M1 is now the active stage, tracked in [M1 issue #4](https://github.com/P1K5UP/ApexFoundry/issues/4) and governed by the [M1 technical investigation plan](m1-technical-investigation.md). Investigate original Assetto Corsa interfaces and data availability, vehicle configuration access, telemetry timing and sampling, local bridge options, shared-core packaging, Windows 10/11 compatibility, and performance/reliability measurement. Establish executable acceptance tests and numeric thresholds from measured simulator behaviour and representative hardware rather than guessing them in advance. No application implementation or simulator integration has started.
