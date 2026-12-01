@@ -918,3 +918,18 @@ This remains a recommendation pending a disposable prototype and project-owner a
 Added [M1 Disposable Technology Prototype Plan](m1-disposable-prototype-plan.md). The plan tests the proposed Tauri 2 + Rust companion + TypeScript core + named-pipe + SQLite-first stack without implementing product features or requiring another on-track capture. It includes a user-scoped explicit named-pipe ACL, malformed IPC tests, Tauri default-deny capabilities/CSP, independent capture under UI stalls, storage crash recovery, browser/desktop core parity and separate Windows 10 22H2 / Windows 11 evidence.
 
 The prototype remains a gate before accepting ADR-0002 or starting M2 implementation.
+
+
+## M1 vehicle and telemetry format feasibility — closure update
+
+The format-feasibility workstream is complete. Its final first-release boundary is recorded in [AC2014 Vehicle, Setup and Offline Telemetry Format Feasibility](ac2014-vehicle-and-telemetry-format-feasibility.md), and tracking issue [#5](https://github.com/P1K5UP/ApexFoundry/issues/5) is closed.
+
+The M1 decision is to:
+- parse a controlled subset of readable, unpacked vehicle INI and text-LUT data, read-only;
+- parse car setup definitions separately from saved setup snapshots, read-only;
+- target generic CSV first for offline telemetry, with explicit profiles and mapping/unit/timebase validation;
+- detect but not decode packed `data.acd` in the first release;
+- defer MoTeC `.ld` until a real AC-generated sample is available and validated;
+- retain shared memory and UDP as complementary live sources.
+
+This closes feasibility and scope definition only. Representative lawful vehicle, setup and CSV fixtures remain required before their M3/M5 parsers/import profiles can be declared implemented or supported. No additional on-track capture is required.
