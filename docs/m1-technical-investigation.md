@@ -475,3 +475,18 @@ The developer ran `Probe-AcPhysicsChannels.ps1` during a 20-second AC2014 Practi
 **Interpretation limits:** aggregate ranges do not prove exact field semantics, units, scaling, validity conditions, or correctness across cars/builds. Do not interpret TC/ABS values of 0.120 as Boolean enabled flags; their meaning must be checked against the structure definition and controlled settings. Constant fields are not behaviourally validated. Tyre wear/temperature behaviour, wheel ordering, steering-angle units, velocity/G axes, and suspension/pressure units remain to be established. This was one 20-second capture on one reported car/track setup.
 
 **Next:** update the channel-coverage inventory with these observations; then design targeted controlled tests for high-value tyre/wheel/suspension channels and the remaining UDP clutch/steering/lap-time anomalies. Follow with session/lap lifecycle and sustained-capture reliability tests. Do not select the final acquisition architecture yet.
+
+
+### Next diagnostic — velocity magnitude consistency
+
+Added [`tools/probes/Probe-AcVelocityConsistency.ps1`](../tools/probes/Probe-AcVelocityConsistency.ps1), a read-only 30-second sampler. It compares the independently exposed `speedKmh` field with the magnitude of the three shared-memory velocity components, converted from the metres-per-second hypothesis to km/h (`sqrt(vx² + vy² + vz²) × 3.6`). It reports aggregate differences and creates no files.
+
+Run while AC2014 is active in Practice:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcVelocityConsistency.ps1"
+```
+
+Remain stationary briefly, accelerate to a steady speed, then slow/brake safely during the capture. Share the console output only.
+
+**Purpose:** test the unit/conversion hypothesis and internal consistency of two independently exposed speed representations. A close match supports the hypothesis on this capture; it does not establish coordinate axes, sign conventions, or cross-car/build validity. The shared-memory snapshot is not guaranteed atomic. This test precedes wheel angular-speed/radius analysis because it provides a simpler independent check with fewer assumptions.
