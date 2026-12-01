@@ -305,12 +305,9 @@ A 60-second run of the corrected combined probe produced 600 shared-memory sampl
 **Assessment:** the 10 Hz fixed-rate polling scheduler passes on the tested machine/session. This is the probe's requested polling cadence, not the simulator's internal physics update rate. A single run does not guarantee worst-case performance on all systems. Keep jitter, processing duration, missed-slot and queue-drain counters available. No further capture is needed solely for this scheduler check.
 
 
-## Steering and dynamics validation — next
+## Steering and dynamics validation — completed
 
-A read-only 50 Hz diagnostic is available at [`tools/probes/Probe-AcDynamicsConvention.ps1`](https://github.com/P1K5UP/ApexFoundry/blob/main/tools/probes/Probe-AcDynamicsConvention.ps1). It tests steering versus yaw-rate direction, heading derivative versus local yaw angular velocity, and lateral/longitudinal acceleration against velocity-derived acceleration with rotating-frame correction. The method and one-capture procedure are documented in [`docs/ac2014-steering-dynamics-validation.md`](https://github.com/P1K5UP/ApexFoundry/blob/main/docs/ac2014-steering-dynamics-validation.md).
-
-External AC1 1.16.x code references now provide candidate field offsets and axis/unit hypotheses, but those are not treated as verified ApexFoundry facts. Results from the focused probe will determine which fields can leave raw-only status.
-
+The unified capture and its results are recorded below. The earlier standalone 60-second steering probe is superseded; no additional steering or dynamics drive is planned. See the M1 investigation for interpretation and limitations.
 
 ## Unified on-track validation coverage
 
@@ -341,3 +338,8 @@ Capture: RSS Formula RSS Supreme / Autodrom Most; driver reported one crash and 
 - 'TyresOut' reached 4, consistent with reported gravel contact but not timestamped. Wheel-slip W2 reached 1,085,077, an implausible outlier that must be rejected/flagged by validity filtering. Crash and gravel may explain some transient extremes but cannot be identified from these aggregate statistics.
 
 **Decision:** Run 1 is sufficient to close planned on-track validation. No second run is requested. Keep longitudinal acceleration calibration and steering scale/ratio unresolved; keep tyre and wheel channels raw until validity/semantics filters exist. Improve the 50 Hz acquisition design through software architecture and profiling rather than another drive.
+
+
+## On-track validation closure
+
+The unified 180-second capture is complete and no further on-track testing is planned for M1. The 50 Hz diagnostic target was not sustained; the earlier 10 Hz polling scheduler test remains a separate validated result. Address acquisition efficiency and robust outlier handling in software architecture and implementation. Uncertain channels remain raw-only.
