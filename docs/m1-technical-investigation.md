@@ -253,3 +253,46 @@ Observed:
 - Only one reported AC installation/build and one capture are represented.
 
 The CSV is private session-derived telemetry and must remain outside the public repository. No further attachment is needed for the next planned investigation unless a later diagnostic produces an ambiguity that cannot be resolved from its console summary.
+
+
+## Original AC UDP remote telemetry — protocol review and first probe
+
+### Protocol documented by Kunos (2014)
+
+The reproduced original protocol document, attributed to Giovanni Romagnoli (Kunos Simulazioni), describes:
+- UDP endpoint port 9996.
+- A 12-byte handshake consisting of three 32-bit integers: identifier, version, and operation ID.
+- Operation IDs: 0 handshake, 1 subscribe to continuous updates, 2 subscribe to spot events, and 3 dismiss.
+- A handshake response containing car, driver, track and track-configuration identifiers.
+- A continuous RTCarInfo update structure documented with speed in multiple units, ABS/TC and pit/limiter flags, three-axis acceleration, lap timing/count, throttle, brake, clutch, RPM, steering, gear, wheel angular speeds, tyre slip/load/camber/radius-related values, normalized track position, slope and car coordinates.
+- A separate RTLap spot-event structure for lap-related events.
+
+Reference: [Original AC UDP Remote Telemetry protocol reproduction](https://docs.assetto.cn/en/networking/udp-remote-telemetry.html). The source itself explicitly does not explain how to enable the in-game service. Therefore, the protocol description is a research baseline, not proof that every field is present, correctly populated, or available on the current Steam build.
+
+A contemporary original-AC project reports that the built-in PC UDP service responds to a handshake on port 9996 without additional enablement, and uses shared memory alongside UDP for complementary data (for example, fuel). This is secondary implementation evidence only; ApexFoundry must verify behaviour directly on the recorded installation: [OnTrack implementation notes](https://github.com/Chrixco/OnTrack).
+
+### First read-only probe
+
+Added [tools/probes/Probe-AcUdpTelemetry.ps1](../tools/probes/Probe-AcUdpTelemetry.ps1). The probe:
+1. Opens a local UDP client to 127.0.0.1:9996.
+2. Sends the documented 12-byte handshake (identifier 1, version 1, operation 0), retrying within a bounded timeout.
+3. If any response arrives, sends operation 1 to subscribe to continuous updates.
+4. Captures for a bounded interval and reports total packet count, packets whose first byte is the documented RTCarInfo identifier 'a', other packet count, packet-size distribution, and observed inter-arrival timing.
+5. Does not write packet payloads to disk or print driver-name fields; sends operation 3 to dismiss during cleanup.
+
+Run from the folder containing the script while original AC2014 is active in a Practice session:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\\Probe-AcUdpTelemetry.ps1"
+```
+
+The default test uses a 10-second capture and an 8-second handshake timeout. It is local-only and does not require opening firewall ports or changing simulator configuration. If it reports no handshake response, record the output and stop; do not change settings or firewall rules until the result is diagnosed.
+
+### Interpretation limits
+
+- A handshake response establishes endpoint responsiveness, not correct parsing of the continuous packet.
+- Packet sizes and counts are transport observations, not proof of channel semantics or the simulator's internal update frequency.
+- The current probe intentionally does not parse RTCarInfo fields; packet layout, alignment, field offsets, units and values need a separate validated parser/test.
+- UDP delivery may exhibit loss, duplication, reordering or burstiness; measure rather than assume.
+- The protocol's documented per-physics-step update claim must be tested empirically on this installation.
+- UDP and shared memory may be complementary rather than mutually exclusive. In particular, verify channel overlap and gaps before choosing a single source.
