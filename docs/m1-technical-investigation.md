@@ -674,3 +674,18 @@ A 120-second read-only combined capture was completed with RSS Formula RSS Supre
 **Assessment:** PASS for repeatable shared-memory sampling and UDP acquisition on this second car/track; strong dynamic response for pressure and core-temperature channels; preliminary cross-source agreement for speed, throttle and brake; RPM comparison and cross-car wear semantics remain unresolved. The 13 gear mismatches and non-atomic sampling require care; no assumption is made that every mismatch is a parser defect.
 
 **Next diagnostic:** extend the combined probe to report the shared-memory RPM raw Int32 value and its float reinterpretation alongside UDP RPM for each paired observation, including summary statistics. Also record paired sample timing or explicitly characterize the time skew. Do not ask for another driving capture until this diagnostic revision is ready.
+
+
+### RPM interpretation diagnostic — RSS Formula RSS Supreme / Autodrom Most
+
+A 60-second capture using the instrumented combined probe produced 450 distinct increasing shared-memory physics packet IDs and 7,398 valid UDP RTCarInfo packets, with no malformed packets.
+
+- Shared-memory RPM interpreted as Int32 at offset 20: mean 7,085.618 RPM; range 1,415–9,474.
+- The same four bytes reinterpreted as a float: exactly 0.000 throughout this capture. This is consistent with the Int32 interpretation and not a usable float representation.
+- UDP RPM: mean 7,044.348 RPM; range 1,331.659–9,495.458.
+- Absolute difference using shared-memory Int32: mean 51.528 RPM; minimum 0; maximum 1,100.343 RPM.
+- Absolute difference using float reinterpretation: mean 7,087.485 RPM.
+
+**Assessment:** The prior large combined-probe RPM discrepancy was caused by the comparison/pairing implementation, not evidence that the shared-memory RPM field should be read as a float. The current capture supports the documented Int32 read at offset 20 and shows close mean agreement with UDP RPM, with occasional larger instantaneous differences. However, the capture paired a UDP packet processed after the initial shared-memory snapshot; the reported 12.168–125.818 ms value measured host receive-processing time after that snapshot, not true network arrival time. It cannot be used as a valid sample-age or synchronization measurement.
+
+The combined probe has therefore been revised again (commit adc0dbe) to drain queued UDP packets first, then refresh shared memory for comparison. Its new timing statistic is explicitly labelled as the interval from UDP receive processing to the subsequent shared-memory snapshot; this is a host-side ordering measure, not a network arrival timestamp. A short confirmation capture is still required to validate the revised pairing path. No long session or new car/track is needed.
