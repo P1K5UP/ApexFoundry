@@ -186,3 +186,20 @@ The packet IDs advanced across snapshots. Fuel, RPM, raw gear, speed, and sector
 ### Next test
 
 Build or run a short, read-only repeated sampler that records wall-clock timestamps alongside packet IDs and selected values. In a controlled session, deliberately apply throttle and brake, change gears, vary speed, and observe a session transition. Use this to validate field response, update behaviour, data freshness, and capture overhead. Keep the sampler as an investigation instrument; it is not product implementation.
+
+
+### Repeated sampling probe — added, awaiting execution
+
+A third read-only investigation tool is committed at [Sample-AcSharedMemory.ps1](../tools/probes/Sample-AcSharedMemory.ps1). It opens the physics and graphics mappings with read-only access, keeps those views open during a short capture, and records selected fields with UTC wall-clock timestamps and elapsed milliseconds. The default capture is 15 seconds with a 100 ms target sampling interval. It writes a CSV locally and reports sample count, observed average sampler interval, and distinct packet-ID counts.
+
+The requested 100 ms interval is only the probe's sampling target. It is not an assertion about Assetto Corsa's internal update rate. Packet IDs and wall-clock timestamps will help distinguish sampler cadence from simulator data freshness. This probe does not yet test synchronization between physics and graphics mappings or prove that every sample contains a new simulator update.
+
+Run from the folder containing the script while AC2014 is active:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Sample-AcSharedMemory.ps1"
+```
+
+For the most useful first test, use a Practice session and perform a controlled sequence during the 15-second capture: remain stationary briefly, apply throttle, accelerate and change gears, then apply the brake when safe. Note approximately when each action occurs. If practical, repeat a capture while driving steadily. Share the console summary and attach the resulting CSV in the project chat for analysis; do not commit telemetry CSVs or proprietary game/mod files to the public repository.
+
+The CSV is generated in the current folder with a timestamped filename. Treat it as private session data. The sampler is an M1 diagnostic, not product code. Its actual runtime behaviour still needs validation on Windows PowerShell 5.1 and the recorded AC installation.
