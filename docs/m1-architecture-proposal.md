@@ -246,3 +246,14 @@ The current leading implementation recommendation is documented in [M1 Technolog
 For the first release, live simulator capture is a desktop workflow. The static browser application focuses on offline import/review of user-selected ApexFoundry exports. This avoids requiring a hosted browser page to connect to a local service, with its additional origin/private-network security and compatibility burden. A later milestone may reconsider browser live access.
 
 Windows 11 is the primary supported OS target. Windows 10 22H2 compatibility is a best-effort compatibility objective with an explicit OS end-of-support warning, not a promise that the operating system remains secure.
+
+
+## Rust-first implementation refinement
+
+The project owner has approved a Rust-first direction for the disposable M1 prototype. The proposed shared engineering core is now Rust rather than TypeScript. It should compile natively for desktop/live analysis and to WebAssembly for offline browser analysis where feasible. TypeScript remains the presentation layer for charts, controls, navigation and accessibility, not a parallel source of engineering calculations.
+
+The native Rust layer owns simulator acquisition, normalization, validation, time alignment, engineering calculations, storage access, recording and lifecycle recovery. The acquisition path must be isolated from UI rendering and use bounded queues with visible backpressure/overflow metrics. SQLite is accessed through the native Rust layer.
+
+The browser target is offline-first and uses the same Rust core compiled to WebAssembly in a worker. WebAssembly performance, memory, initialization, browser compatibility and output parity must be measured; native performance must not be assumed to transfer directly to WebAssembly. If a browser workflow cannot meet requirements, defer or narrow that workflow rather than duplicate engineering logic in TypeScript.
+
+This is a prototype direction, not final stack approval. See the [technology decision assessment](m1-technology-decision-assessment.md) and [disposable prototype plan](m1-disposable-prototype-plan.md).
