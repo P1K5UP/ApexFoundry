@@ -1,0 +1,121 @@
+# M1 — Disposable Technology Prototype Plan
+
+**Status:** Planned verification spike; not product implementation.  
+**Purpose:** Prove or reject the proposed Tauri 2 + Rust companion + TypeScript core + named-pipe + SQLite direction before M1 approval.  
+**Driving requirement:** No additional on-track simulator capture is required.
+
+## 1. Prototype principles
+
+- Build the smallest throwaway proof needed to test architecture risks.
+- Do not build product screens, setup optimization, vehicle parsers or polished UX.
+- Do not modify simulator files or write to simulator memory.
+- Use deterministic replay and synthetic telemetry for load and recovery tests.
+- Use the existing AC2014 probes only as evidence for interface shape and realistic workload.
+- Keep the prototype on a separate branch or isolated directory; do not merge prototype-only code into the product baseline without review.
+- Record exact toolchain versions and every direct/transitive dependency.
+- Delete prototype artifacts after the decision unless a component is explicitly approved for reuse.
+
+## 2. Prototype components
+
+### P0 — Toolchain and desktop shell
+- Install the Rust stable toolchain and Tauri 2 prerequisites.
+- Build a minimal Tauri window with a bundled local HTML/TypeScript frontend.
+- Detect WebView2 availability and display a clear actionable message if absent.
+- Confirm clean start, graceful close and restart.
+- Do not load remote scripts or remote UI resources.
+
+### P1 — Local companion process
+- Build a separate Rust executable.
+- Launch it from the desktop shell and supervise process lifetime.
+- Expose only health, version, start/stop capture and session status operations over a named pipe.
+- Use a versioned, length-prefixed message protocol with strict maximum message sizes.
+- Apply an explicit pipe security descriptor restricted to the current logon SID; do not rely on Windows default pipe ACLs.
+- Verify unauthorized clients are rejected.
+
+### P2 — Simulator adapter proof
+- Open original AC shared-memory mappings read-only with explicit mapping-size and offset checks.
+- Implement UDP handshake/subscription and receive in an independent loop.
+- Keep shared-memory polling and UDP draining independently scheduled.
+- Use separate bounded queues; record queue depth, overflow and timestamps.
+- If the simulator is unavailable, the service remains healthy and reports disconnected state.
+- Reinitialise safely when mappings disappear or UDP times out.
+- Do not add any unvalidated channel calculations.
+
+### P3 — Capture and storage proof
+- Record source observations with monotonic timestamps, UTC anchor, packet ID, source identity and raw payload fields.
+- Write using batched SQLite transactions on a dedicated storage worker.
+- Persist session state and mark incomplete sessions after forced termination.
+- Use deterministic replay at baseline and stress rates above the observed UDP stream.
+- Simulate slow disk, database busy, disk full and process termination.
+- Reopen the project and verify all committed samples, session state and integrity metadata.
+
+### P4 — Shared-core parity
+- Create a small UI-independent TypeScript module with deterministic fixture calculations.
+- Run the same fixtures in the Tauri WebView and a normal browser.
+- Compare outputs and tolerances.
+- Keep simulator acquisition, filesystem and IPC outside this module.
+- Demonstrate a large synthetic analysis workload does not block the UI thread.
+
+### P5 — Browser export/import proof
+- Export a small session/project bundle from the desktop prototype.
+- Import the user-selected bundle in the static browser application.
+- Confirm that offline analysis uses the same TypeScript core and produces equivalent results.
+- Confirm that the browser application has no live simulator connection in the first-release scope.
+
+## 3. Mandatory security tests
+
+- Named pipe DACL denies Everyone, anonymous users, different local users and other logon sessions.
+- IPC rejects malformed, truncated, oversized and unsupported-version messages.
+- Tauri frontend has default-deny capabilities and only the commands required by the primary window.
+- No arbitrary shell, process execution, filesystem traversal or unrestricted network capability is exposed to the frontend.
+- Content Security Policy blocks remote scripts, frames, objects and unexpected connections.
+- Imported files are treated as hostile: test path traversal, oversized files, malformed archive entries, decompression expansion and invalid metadata.
+- No telemetry, project content, driver identity or analytics are sent externally.
+- Dependency inventory includes exact version, source, license, maintenance status and known security advisories.
+
+## 4. Performance and reliability measurements
+
+Record:
+- shared-memory polling interval distribution and missed schedule slots;
+- UDP packet receive count, inter-arrival distribution, malformed packets and receive gaps;
+- per-stage processing time and CPU usage;
+- queue depth, high-water mark, overflow count and backpressure events;
+- SQLite transaction latency, sustained write rate, database size and query latency;
+- memory use and process startup/shutdown time;
+- capture continuity during deliberate UI stalls, browser closure and companion restart;
+- recovery results after forced process termination and simulated disk errors.
+
+Do not declare success based only on average throughput. Report worst-case intervals, percentiles, queue high-water marks and any data loss.
+
+## 5. Windows compatibility matrix
+
+| Environment | Purpose | Required evidence |
+|---|---|---|
+| Windows 10 22H2 | Compatibility target for existing users | Build, install, WebView2 detection, launch, capture replay, named pipe, storage recovery |
+| Windows 11 current supported release | Primary desktop target | Same tests plus clean install/update |
+| Windows 10 older than 22H2 | Not in initial compatibility commitment | No promise unless later explicitly added |
+
+Windows 10 reached end of general support in October 2025. Compatibility testing is not a security endorsement. Windows 11 is the primary target; Windows 10 22H2 is a best-effort compatibility target with a documented OS end-of-support caveat.
+
+A Windows 11 test machine is required before claiming Windows 11 compatibility. A Windows 10 result cannot be extrapolated to Windows 11 or vice versa.
+
+## 6. Decision outcomes
+
+The prototype ends with one of three outcomes:
+
+- **Accept proposed stack:** all critical security, lifecycle, compatibility and integrity gates pass; performance is adequate for measured workload.
+- **Accept with scoped change:** one component is replaced (for example storage or IPC) while the shared-core/local-first direction remains.
+- **Reject and reassess:** a critical platform or security requirement cannot be met without disproportionate complexity.
+
+A prototype pass does not by itself authorize a public release. M1 still requires the final requirements traceability, first-release support boundary, dependency/license review, legal plan and project-owner approval.
+
+## 7. Required outputs
+
+- Reproducible prototype instructions and toolchain manifest.
+- Architecture diagram updated to match measured process boundaries.
+- IPC protocol and threat model.
+- Performance and reliability results.
+- Windows 10/11 compatibility results, clearly distinguishing untested environments.
+- Dependency/license inventory.
+- Updated ADR-0002 recommendation with accept/change/reject outcome.
+- M1 closure review and proposed M2 issue list.
