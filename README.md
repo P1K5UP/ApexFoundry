@@ -50,7 +50,7 @@ Circuit familiarity and test repeatability are separate measurements. A familiar
 
 ApexFoundry's original project code is licensed under the **PolyForm Noncommercial License 1.0.0**. It is source-available, not formally open-source under the OSI definition, because the license restricts commercial purposes. The project is free to access and use for purposes permitted by the license; commercial use requires separate prior permission from the relevant rights holder. See [LICENSE](LICENSE) for the complete terms and required copyright notice.
 
-The license applies only to material owned by the ApexFoundry rights holder and offered under it. Third-party software, assets, data, and contributions may have separate terms; their notices and license conditions must be preserved. The project must not imply that third-party material is covered by the ApexFoundry license.
+The license applies only to material owned by the ApexFoundry rights holder and offered under it. Third-party software, assets, data, and contributions may have separate terms; their notices and license conditions must be preserved.
 
 ApexFoundry is an independent project. It is not affiliated with, endorsed by, sponsored by, or officially connected to Kunos Simulazioni, 505 Games, or the developers of Assetto Corsa. Third-party trademarks and intellectual property remain the property of their respective owners.
 
