@@ -456,3 +456,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcPhysicsChannels.p
 During the 20-second capture, remain stationary briefly, then drive and include steering through corners plus acceleration/braking where safe. Share the console output only. No CSV or telemetry attachment is needed.
 
 After this field-coverage pass, investigate UDP clutch/steering/lap-time semantics and then run a sustained-capture reliability test. Do not select an acquisition architecture until those results are reviewed.
+
+
+### Additional physics-channel probe — preliminary PASS for reads and observed variation
+
+The developer ran `Probe-AcPhysicsChannels.ps1` during a 20-second AC2014 Practice capture.
+
+- Samples: 297; elapsed: 20,031.1 ms.
+- Distinct physics packet IDs: 297; non-increasing transitions: 0.
+- Steering angle: -0.166 to 0.184.
+- Velocity components, acceleration/G channels, heading, pitch, roll, and centre-of-gravity height returned varying values.
+- All four wheels returned varying slip, load, pressure, angular-speed, camber, and suspension-travel values.
+- Tyre wear and core-temperature fields returned values; tyre-dirt values remained zero.
+- DRS, TC, ABS, tyres-out, pit-limiter, and damage fields were readable but remained constant in this capture (DRS/flags/damage zero; TC and ABS 0.120).
+
+**Assessment:** preliminary PASS for successful repeated reads and plausible variation of a broad set of additional physics fields on this installation. The result materially expands the set of channels observed from shared memory and supports its complementary role alongside UDP.
+
+**Interpretation limits:** aggregate ranges do not prove exact field semantics, units, scaling, validity conditions, or correctness across cars/builds. Do not interpret TC/ABS values of 0.120 as Boolean enabled flags; their meaning must be checked against the structure definition and controlled settings. Constant fields are not behaviourally validated. Tyre wear/temperature behaviour, wheel ordering, steering-angle units, velocity/G axes, and suspension/pressure units remain to be established. This was one 20-second capture on one reported car/track setup.
+
+**Next:** update the channel-coverage inventory with these observations; then design targeted controlled tests for high-value tyre/wheel/suspension channels and the remaining UDP clutch/steering/lap-time anomalies. Follow with session/lap lifecycle and sustained-capture reliability tests. Do not select the final acquisition architecture yet.
