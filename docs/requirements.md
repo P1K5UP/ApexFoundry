@@ -114,6 +114,7 @@ Advanced optimization, automated setup recommendations, calibrated driver-acclim
 | CMP-007 | Continue to function privately and locally by default. | Must |
 | CMP-008 | Provide distinct simple, driver-focused and in-depth engineer views of live session information, with the level of detail selectable without changing what telemetry is captured or retained. | Initial release target |
 | CMP-009 | Provide an engineer-workstation layout suitable for a second monitor, alongside a compact view designed for quick reading and minimal driver distraction. | Should |
+| CMP-010 | Allow review of completed laps and available session trends while live recording continues, provided analysis does not compromise capture reliability or simulator performance. | Should |
 
 ## Platform and interface architecture
 
