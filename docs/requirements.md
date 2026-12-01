@@ -28,6 +28,7 @@ This document defines the functional and quality requirements for the product. R
 | TEL-009 | Provide a user-configurable session-recording start mode: automatic, manual, or prompt; automatic is the initial default. | Must |
 | TEL-010 | Capture and preserve all useful telemetry channels exposed through supported, permitted interfaces, using a capability-aware channel catalogue rather than assuming every car or session exposes every channel. | Must |
 | TEL-011 | Preserve source samples separately from derived or calculated values, and identify any filtering, resampling, interpolation, or transformation applied during analysis. | Must |
+| TEL-012 | Record detected active driving sessions/stints as complete as the supported interfaces permit, preserving session boundaries, interruptions, reconnects, and recording state where detectable; clearly identify partial or interrupted recordings. | Initial release target |
 
 ## Circuit and performance analysis
 
