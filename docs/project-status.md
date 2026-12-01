@@ -304,3 +304,17 @@ The developer completed the 30-second read-only probe. The capture included two 
 **Assessment:** preliminary support for wheel angular speed being radians per second on this capture. The estimates are stable and plausible as effective rolling radii, with two pairs of similar values. Wheel-index order is not yet known, so no axle/side assignment is made. Cornering, slip, loaded radius, the wall contact and non-atomic reads can affect the estimates; these are not calibrated tyre dimensions.
 
 **Next:** validate tyre pressure, temperature and wear semantics, then investigate remaining UDP clutch/steering/lap-time anomalies and session/lap lifecycle. Acquisition architecture remains undecided.
+
+
+
+### Next M1 test — tyre channel behaviour
+
+Added the read-only [`Probe-AcTyreChannelBehaviour.ps1`](../tools/probes/Probe-AcTyreChannelBehaviour.ps1). It samples per-wheel pressure, core temperature and wear for 120 seconds, reporting first/last/min/max/mean/net change and distinct-value counts. It also reports packet-ID progression. No files are created and simulator memory is never modified.
+
+Run during AC2014 Practice. Begin stationary in the pits briefly, drive normally for most of the capture, and return to the pits near the end if practical. Do not deliberately abuse the tyres:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcTyreChannelBehaviour.ps1"
+```
+
+The probe makes no assumptions about units, wear scale/direction, or wheel ordering. Wear may change too slowly to resolve in this capture. Share the console summary only.
