@@ -276,3 +276,17 @@ The developer completed the 30-second read-only velocity cross-check: 479 sample
 **Assessment:** strong preliminary support for velocityX/Y/Z being metres per second and their vector magnitude converting to `speedKmh` with a factor of 3.6 on this AC2014 installation. This is an internal consistency check, not validation of coordinate axes, sign conventions, atomicity, or cross-car/build compatibility.
 
 **Next:** test wheel angular speed against vehicle speed and effective tyre radius, accounting for slip and loaded radius. No acquisition architecture is selected yet.
+
+
+
+### Next M1 test — wheel angular speed / effective radius
+
+Added the read-only [`Probe-AcWheelRadiusConsistency.ps1`](../tools/probes/Probe-AcWheelRadiusConsistency.ps1). It compares the confirmed velocity-vector magnitude with each wheel's angular speed and calculates an implied effective rolling radius under the radians-per-second hypothesis. It reports per-wheel sample counts, median implied radius, and observed range; it creates no files and does not modify simulator memory.
+
+Run during AC2014 Practice and drive steadily on a straight at moderate speed for most of the 30-second capture, avoiding wheelspin, braking and sharp cornering where safe:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcWheelRadiusConsistency.ps1"
+```
+
+This tests a unit/consistency hypothesis, not a direct tyre-radius measurement. Slip, loaded radius, wheel-index ordering and non-atomic reads remain limitations. Share the console summary only.
