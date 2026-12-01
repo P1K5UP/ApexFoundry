@@ -197,3 +197,8 @@ At 194 paired observations, mean absolute differences against nearby shared-memo
 **Assessment:** preliminary PASS for plausible selected UDP field response and strong agreement of overlapping channels on this installation. These are near-time, non-atomic reads. Steering scale, full-lap position progression, lap/sector/session transitions, and long-duration packet reliability remain unvalidated.
 
 **Next:** run a full-lap validation of normalized track position and lap-time behavior, then build the UDP/shared-memory channel-coverage matrix before selecting an acquisition strategy.
+
+
+### Next live-data test — full-lap progression
+
+The UDP validation probe now defaults to a 120-second capture and reports normalized track-position first/last values, likely position-wrap count, lap-time first/last values, and likely lap-timer reset count. These counters are diagnostic heuristics, not definitive event detection. The next test is to begin near the start/finish line and complete at least one full lap during the capture, validating position progression and lap-time behaviour. The probe remains read-only and does not save telemetry payloads.
