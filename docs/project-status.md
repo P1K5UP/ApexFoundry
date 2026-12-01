@@ -509,3 +509,10 @@ The backlog translates approved requirements into proposed work packages for M2â
 ## Architecture direction formalised
 
 [ADR-0001 â€” Shared Engineering Core and Local-First Architecture](decisions/ADR-0001-shared-core-local-first.md) records the already-approved product direction: one shared engineering core, first-class desktop application, browser interface, local simulator companion and local-first data handling. It deliberately does not choose the programming language, desktop shell, IPC protocol, database or production sampling cadence; those remain M1 technical decisions.
+
+
+## M1 technology decision assessment
+
+Added [M1 Technology Decision Assessment](m1-technology-decision-assessment.md). The leading recommendation is now Tauri 2 + a separate Rust local companion + shared TypeScript engineering core + SQLite-first local storage + Windows named-pipe IPC. The browser interface remains static/offline for the first release; live simulator capture is a desktop workflow. This recommendation replaces the earlier C#-first preference, based partly on the current .NET 10 Windows 10 support matrix. It is not yet approved: a disposable prototype and project-owner review are still required.
+
+**Windows support note:** Windows 10 reached end of general support on 14 October 2025. ApexFoundry can target compatibility with Windows 10 22H2, but cannot make an unsupported OS secure. Windows 11 should be the primary supported platform; Windows 10 support needs an explicit caveat and version boundary.
