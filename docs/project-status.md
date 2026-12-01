@@ -359,3 +359,12 @@ Sources: https://github.com/nobonobo/ac-telemetry and https://github.com/ac-cust
 The Indianapolis oval is suitable for a physical cross-check of inside/outside loading during sustained left turns. It is not sufficient by itself to distinguish front from rear, and banking, speed, aero and setup affect load distribution.
 
 Run `Probe-AcPhysicsChannels.ps1 -CaptureSeconds 60` during steady, consistent laps. Review wheel-load and suspension-travel patterns alongside lateral acceleration and steering. No setup changes; read-only. Mapping remains reference-derived pending review of the capture.
+
+
+### Indianapolis oval wheel-array cross-check — reviewed
+
+A 60-second read-only capture produced 894 samples with distinct increasing physics packet IDs. Mean loads were FL 2,541, FR 4,184, RL 4,697 and RR 5,763; right-side mean load was approximately 37% above left-side mean, directionally consistent with the right-side outside tyres during left-hand oval turns. Suspension-travel means showed a similar, smaller right-side difference.
+
+The developer reported a small wall tap and occasional lifting. Zero wheel-load minima, rear wheel-slip maxima near 9.1 and a 17.145 AccGX maximum confirm that the capture contains transient/unsteady conditions. Treat this as **supportive but not conclusive** left/right cross-check evidence, not a clean load-balance test. The documented FL, FR, RL, RR array order remains high-confidence reference-derived; exact-car physical validation is not fully closed.
+
+No repeat is required immediately. Do not derive setup recommendations from these aggregate values.
