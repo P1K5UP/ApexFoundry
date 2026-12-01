@@ -81,3 +81,18 @@ All probes remain investigation tools, not product implementation. They must be 
 - [MacManley/assetto-corsa-udp](https://github.com/MacManley/assetto-corsa-udp) — contemporary independent UDP implementation reference; corroborative only.
 
 Third-party references are research inputs. Do not copy implementation code or assets without reviewing provenance and license.
+
+
+## Additional shared-memory physics probe — observed channels
+
+A 20-second read-only capture returned 297 samples and 297 distinct physics packet IDs, with no non-increasing transitions. The following additional shared-memory channels were observed with varying values on the test installation:
+
+- Steering angle; three velocity components; three acceleration/G channels; heading, pitch, roll and centre-of-gravity height.
+- Four-wheel slip, load, pressure, angular speed, camber and suspension travel.
+- Four-wheel tyre wear and core temperature.
+
+Tyre-dirt values remained zero. DRS, tyres-out, pit limiter and damage values remained zero; TC and ABS each remained at 0.120.
+
+**Evidence classification:** these fields are now **observed on the test installation**, not fully validated for production interpretation. Aggregate ranges and variation do not establish units, scaling, axes, wheel ordering, validity rules, or correctness across cars/builds. In particular, do not treat TC/ABS 0.120 as Boolean states. Constant values in this capture do not validate their event/state behaviour. Steering-angle units, velocity/G axes, wheel/tyre units, wear and temperature semantics, and suspension travel interpretation remain open.
+
+This result strengthens the case for retaining shared memory as a complementary acquisition source. It does not by itself establish that every listed channel is ready for use in ApexFoundry's canonical telemetry model.
