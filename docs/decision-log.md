@@ -2,7 +2,7 @@
 
 | ID | Date | Area | Current position |
 |---|---|---|---|
-| DEC-001 | 2026-12-01 | Identity | ApexFoundry is an independent project and is separate from FIWS. |
+| DEC-001 | 2026-12-01 | Identity | ApexFoundry is an independent project. |
 | DEC-002 | 2026-12-01 | Simulator | Original Assetto Corsa (2014), commonly called AC2014, is the initial target; Assetto Corsa Competizione is not in the initial scope. |
 | DEC-003 | 2026-12-01 | Data privacy | Local-first processing and private-by-default storage. |
 | DEC-004 | 2026-12-01 | Visual identity | Graphite and white surfaces with orange accent; OS theme default and user override. Exact color tokens remain open. |
