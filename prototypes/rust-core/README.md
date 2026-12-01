@@ -12,7 +12,7 @@ This crate is the first narrow proof of the Rust-first shared-core direction. It
 - Numeric summaries that reject unknown units, non-finite values, mixed units and samples marked unsuitable for calculation.
 - A stable C ABI version probe for checking that both build targets expose the same contract version.
 
-It does **not** implement Assetto Corsa acquisition, vehicle parsing, storage, IPC, Tauri, or product UI.
+It does **not** implement vehicle parsing, storage, IPC, Tauri, or product UI. A separate disposable Windows-only acquisition binary now probes read-only AC shared memory and UDP reception; it is not production code.
 
 ## Requirements
 
@@ -95,3 +95,26 @@ Both harnesses use 1,000, 10,000 and 100,000 samples, deterministic rejected obs
 Record CPU model, Windows version/build, Rust version, Node version, power mode, and all output. Close CPU-intensive applications. Run each harness three times and retain all outputs; do not report only the best run.
 
 **Benchmark limitation:** this is a microbenchmark of one aggregation function with workload allocation included. It is not a full telemetry pipeline benchmark and does not measure acquisition latency, IPC, storage, or UI rendering. It cannot alone justify a production architecture or performance guarantee.
+
+
+## Read-only AC acquisition spike (Windows)
+
+This binary is a separate, disposable acquisition experiment. It opens only the original AC2014 physics mapping with read access, performs the documented UDP handshake/subscription on localhost port 9996, and reports counters. It does not write to simulator memory, save payloads, or require driving.
+
+Build and run while AC2014 is open in an active session (the car can remain stationary in the pits):
+
+```powershell
+cargo build --release --locked --bin ac-acquisition-spike
+cargo run --release --locked --bin ac-acquisition-spike -- 30
+```
+
+The optional duration is 5–300 seconds; default is 30. The probe reports shared-memory sample cadence and packet-ID progression, UDP packet counts and receive intervals, bounded-queue overflows, and scheduler misses. It uses separate acquisition threads and a bounded in-memory channel. No payloads are persisted.
+
+Safety and interpretation limits:
+- The shared-memory mapping is opened with FILE_MAP_READ only. The probe reads the first 32 bytes of a 580-byte view.
+- Shared-memory reads are best-effort snapshots; AC may update fields during a copy, so multi-field atomicity is not claimed.
+- UDP packets are counted as RTCarInfo only when length is 328 bytes and the first byte is 'a'. The payload is not decoded or stored.
+- Local monotonic receive/read timestamps are not simulator timestamps and do not establish packet age or zero packet loss.
+- This is a short acquisition-path prototype, not an end-to-end performance benchmark or production adapter.
+- If the game is not in an active session or UDP telemetry is unavailable, the probe reports the relevant connection failure; it must not be interpreted as proof that the interface is unsupported.
+- No further on-track driving is requested. A stationary active session is sufficient for this check.
