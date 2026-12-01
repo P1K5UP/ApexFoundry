@@ -67,16 +67,31 @@ The project owner ran the following successfully on the Windows development mach
 
 These results confirm compilation and the current unit tests. They do not yet demonstrate execution parity or performance parity between native and WebAssembly.
 
-## Native throughput benchmark
+## Native and WebAssembly parity/throughput benchmark
 
-Run the deterministic benchmark in a release build:
+The shared Rust benchmark entry point `apexfoundry_core_run_benchmark` constructs the same deterministic workload and calls the real `summarize()` implementation. It is exported through a narrow C ABI for this disposable experiment; it is not a product API.
+
+Build both targets:
+
+```powershell
+cargo build --release --locked
+cargo build --release --target wasm32-unknown-unknown --locked
+```
+
+Run the native harness:
 
 ```powershell
 cargo run --release --locked --example throughput
 ```
 
-It exercises `summarize()` with 1,000, 10,000 and 100,000 samples, includes a small deterministic proportion of rejected observations, performs warm-up iterations, and reports elapsed time, nanoseconds per call and processed samples per second.
+Run the WebAssembly module in Node.js:
 
-Record the CPU model, Windows version, Rust version, power mode, and complete console output. Close other CPU-intensive applications first. Run the command three times and retain all three outputs; do not report only the best run.
+```powershell
+node .\\examples\\wasm-benchmark.mjs
+```
 
-**Benchmark limitation:** this is a microbenchmark of one aggregation function. It is not a full telemetry pipeline benchmark, does not measure acquisition latency or UI rendering, and cannot by itself justify a native-versus-WASM performance conclusion. WebAssembly runtime benchmarking and deterministic cross-target output comparison remain the next acceptance gate.
+Both harnesses use 1,000, 10,000 and 100,000 samples, deterministic rejected observations, and the same iteration counts. The WASM harness performs warm-up calls and five timed repetitions. Compare checksums for exact equality (six decimal places are printed); compare timings cautiously because native and WASM runtimes, JIT behaviour, and process overhead differ.
+
+Record CPU model, Windows version/build, Rust version, Node version, power mode, and all output. Close CPU-intensive applications. Run each harness three times and retain all outputs; do not report only the best run.
+
+**Benchmark limitation:** this is a microbenchmark of one aggregation function with workload allocation included. It is not a full telemetry pipeline benchmark and does not measure acquisition latency, IPC, storage, or UI rendering. It cannot alone justify a production architecture or performance guarantee.
