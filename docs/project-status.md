@@ -231,3 +231,16 @@ Added [docs/ac2014-telemetry-channel-matrix.md](ac2014-telemetry-channel-matrix.
 Current evidence supports both interfaces as viable and potentially complementary: UDP provides a validated continuous stream and cross-checked speed, throttle, brake, RPM and gear; shared memory additionally provides a validated fuel read and documented graphics/static metadata. Most wheel, tyre, suspension, damage, orientation, session-lifecycle and car-capability channels remain untested. Clutch, steering scale and lap-time boundary behaviour remain unresolved.
 
 **No acquisition architecture is selected.** Next: targeted read-only validation of high-value shared-memory channels, UDP field-semantics checks, session/lap lifecycle testing, and sustained-capture reliability measurement.
+
+
+### Next M1 hands-on test — additional physics channels
+
+Added the read-only [Probe-AcPhysicsChannels.ps1](../tools/probes/Probe-AcPhysicsChannels.ps1) diagnostic. It samples documented SPageFilePhysics fields and reports ranges for steering, motion/G forces, four-wheel slip/load/pressure/angular speed/wear/dirt/core temperature/camber/suspension travel, and selected DRS/TC/ABS/damage/pit indicators. It reads no player identity, saves no telemetry, and never writes to simulator memory.
+
+The next test is a 20-second Practice capture: remain stationary briefly, then drive through corners and use acceleration/braking when safe. Run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcPhysicsChannels.ps1"
+```
+
+Share the console output only. The documented offsets and units remain provisional until the test results are reviewed.
