@@ -1,49 +1,66 @@
-# Privacy, Security, Legal and IP Plan
+# Privacy, Security and Intellectual Property Requirements
 
-**Status:** Planning checklist; not legal advice and not a declaration of compliance. Appropriate professional review is required before public release.
+**Status:** Product requirements and release controls. This document is not legal advice and does not establish legal compliance.
 
-## Privacy-by-design goals
-- Process and store projects, setups, and telemetry locally by default.
-- Avoid accounts and remote data collection initially unless a documented need is approved.
-- No initial analytics, advertising, optional tracking, or telemetry uploads.
-- Make future sharing, export, or remote processing explicit.
-- Collect the minimum data needed for a stated purpose.
-- Document data categories, purposes, storage, retention, deletion, and recipients.
+## Data categories
+
+The product may process:
+- vehicle configuration and setup information;
+- telemetry and simulator session records;
+- lap, sector, stint, and circuit references;
+- driver inputs and vehicle-state channels;
+- structured driver feedback and notes;
+- test conditions and analysis results;
+- application preferences and locally stored projects.
+
+The exact data set depends on simulator interfaces, vehicle capabilities, and user actions.
+
+## Data handling model
+
+The intended default is local processing and local storage. The initial product is not planned to require an account or transmit telemetry to a remote service.
+
+Any future remote feature must define:
+- the purpose and legal basis for processing;
+- the data categories and recipients;
+- the transfer and storage locations;
+- retention and deletion behaviour;
+- security controls;
+- user controls and any required consent.
+
+Private telemetry, driver notes, personal data, credentials, and proprietary game or mod content must never be committed to the public source repository.
+
+## Local companion security
+
+The companion application will interface with a running simulator and transfer session data to the local analysis application. Its architecture must minimize privileges, limit network exposure, validate incoming data, and clearly identify active capture. It must not expose a remotely accessible service by default.
+
+Imported files and simulator-provided values are untrusted input. Parsing must account for malformed, incomplete, oversized, or unexpected data. Imported content must never be executed as code.
 
 ## Browser storage and consent
-Cookies are not the only form of browser storage. IndexedDB, local storage, and similar technologies may be subject to applicable ePrivacy rules depending on purpose and implementation.
 
-Before adding storage or tracking, identify what is stored and why; distinguish storage strictly necessary for a requested feature from optional storage; obtain valid consent where legally required before activating non-essential technologies; and, where consent is required, provide clear accept, reject, and customize choices, no preselected optional categories, and accessible withdrawal. Explain essential local storage accurately too. Do not add a cookie banner mechanically without assessing actual technologies and applicable law.
+Cookies are not the only form of device storage. IndexedDB, local storage, and similar technologies may be regulated depending on their purpose and implementation.
 
-## Security
-- Keep credentials, tokens, private telemetry, and personal data out of source control.
-- Validate imported files and handle malformed or oversized input safely.
-- Never execute imported content as code.
-- Apply least privilege to any local companion process.
-- Bind local services only as broadly as necessary; document interfaces and threat model.
-- Review dependency maintenance, advisories, and licenses.
-- Define error handling, secure update practices, and vulnerability reporting before release.
-- Establish backup, deletion, and incident-response expectations.
+Storage mechanisms must be assessed against applicable ePrivacy requirements. Where consent is legally required, non-essential technologies must not activate before valid consent. Consent controls must provide clear choices, including rejection and withdrawal. Storage that is strictly necessary for a user-requested feature must be assessed and explained accurately.
 
-## Legal and compliance workstream
-Assess applicability and obligations for GDPR and national data-protection law; ePrivacy rules for cookies/device storage; consumer information and terms; software distribution and third-party licenses; IP, trademarks, reverse engineering, and game/mod terms; accessibility where applicable; and security/incident obligations. Project operator, audience, hosting, and data flows affect applicability. Obtain qualified legal advice for intended launch markets.
+## Intellectual property
 
-## Intellectual property and third-party content
-- ApexFoundry is independent and must not imply official affiliation with Kunos Simulazioni, 505 Games, or Assetto Corsa.
-- Do not redistribute proprietary game files, car data, tracks, or mod content.
-- Review game terms and mod author permissions before parsing, extracting, storing, displaying, or sharing third-party content.
-- Review dependencies, fonts, icons, images, and other assets for license compatibility and attribution.
-- Do not select a project software license until ownership and third-party constraints are reviewed.
+ApexFoundry is an independent project and must not imply affiliation with Kunos Simulazioni, 505 Games, or Assetto Corsa.
+
+The project must not redistribute proprietary game files, vehicle data, track assets, or mod content without appropriate rights. Access to packed data, reverse engineering, extraction, and use of undocumented interfaces require separate assessment against applicable law, game terms, and mod author permissions.
+
+Every third-party library, font, icon, image, and other asset must have its license and attribution requirements recorded. A project software license must not be selected until ownership and third-party obligations have been reviewed.
 
 Draft independence notice, subject to legal review:
 
 > ApexFoundry is an independent project. It is not affiliated with, endorsed by, sponsored by, or officially connected to Kunos Simulazioni, 505 Games, or the developers of Assetto Corsa. All third-party trademarks and intellectual property remain the property of their respective owners.
 
-## Documents to prepare before release
-Terms of use; privacy notice; cookie/device-storage notice if applicable; required operator/contact information; third-party notices and dependency/license inventory; IP and independence disclaimer; data retention/deletion and security/incident procedures; and user-facing limitations and engineering disclaimer.
+## Required release documentation
 
-## Release gate
-Before public release, complete documented privacy/data-flow review, security review, dependency/license audit, IP/terms review, and appropriate legal review. Record unresolved risks and do not release with critical issues.
+Before public release, prepare and review applicable terms of use, privacy notice, device-storage notice, operator/contact details, third-party notices, dependency and asset license inventory, data retention and deletion procedures, security and incident procedures, and engineering limitations.
 
-## Open questions
-Who operates the public service, if any? Which countries are targeted? Will the product remain fully static/local? What exact storage and local network interfaces will be used? What do applicable Assetto Corsa terms permit? What contact channel will handle privacy and security reports?
+## Release controls
+
+Public release requires documented privacy and data-flow assessment, security review, dependency and license audit, intellectual-property review, and appropriate legal advice for intended launch markets. Unresolved critical risks block release.
+
+## Applicable legal areas
+
+The project must assess applicable data protection law, including GDPR where relevant; ePrivacy rules for device storage; consumer and online-service requirements; software and content licensing; intellectual-property and trademark restrictions; accessibility obligations; and security or incident-reporting requirements. Applicability depends on the operator, audience, jurisdiction, hosting, and actual data flows.
