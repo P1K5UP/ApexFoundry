@@ -439,3 +439,20 @@ Created the field-level inventory at [docs/ac2014-telemetry-channel-matrix.md](a
 The matrix identifies shared-memory fuel and graphics/static metadata as important complements to the currently validated UDP fields. It also lists documented but untested wheel, tyre, suspension, damage, orientation, session and vehicle-capability channels. These must not be presented as supported product features until tested.
 
 **Assessment:** both interfaces remain candidates and appear complementary. No acquisition architecture is selected. Next work is targeted read-only validation of high-value shared-memory channels, UDP field-semantics checks, session/lap lifecycle testing, and sustained-capture reliability measurement.
+
+
+### Next diagnostic — additional physics shared-memory channels
+
+Added [tools/probes/Probe-AcPhysicsChannels.ps1](../tools/probes/Probe-AcPhysicsChannels.ps1), a read-only 20-second sampler for selected fields in the documented SPageFilePhysics layout. It reports aggregate ranges for steering angle, velocity, G forces, orientation, four-wheel slip/load/pressure/angular speed/wear/dirt/core temperature/camber/suspension travel, and selected DRS/TC/ABS/damage/pit indicators. It also reports sample count and packet-ID progression. It creates no files, reads no player identity, and never writes to simulator memory.
+
+The field offsets follow the documented original-AC structure layout with pack=4; successful execution and plausible output are still required before treating these channels as validated. Units and semantics are not assumed. This probe is an investigation tool, not product code.
+
+Run while AC2014 is active in Practice:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcPhysicsChannels.ps1"
+```
+
+During the 20-second capture, remain stationary briefly, then drive and include steering through corners plus acceleration/braking where safe. Share the console output only. No CSV or telemetry attachment is needed.
+
+After this field-coverage pass, investigate UDP clutch/steering/lap-time semantics and then run a sustained-capture reliability test. Do not select an acquisition architecture until those results are reviewed.
