@@ -155,3 +155,14 @@ Observed results:
 **Assessment:** preliminary PASS for repeated read-only sampling, packet-counter progression, and response of selected dynamic fields to the captured driving activity on this installation. The throttle/brake response is now demonstrated in this sample, unlike the earlier three snapshots where both were zero.
 
 **Limitations:** this single capture does not establish AC's internal update rates, prove that all simulator updates were observed, quantify lost updates between samples, prove physics/graphics synchronization, or independently validate every field offset, scale, and meaning. The CSV's fixed session/status fields do not test session transitions or lap/sector changes. The raw gear values remain encoded (0 reverse, 1 neutral, 2 first, etc.), not display gear numbers. Keep the CSV private and out of the public repository.
+
+
+### Original AC UDP remote telemetry — investigation started
+
+The original-AC UDP remote-telemetry protocol is now the next interface under test. The documented protocol uses UDP port 9996, a 12-byte handshake (three 32-bit integers), and a subsequent subscription for continuous vehicle updates. A separate spot-event subscription is documented for lap-related events. The continuous update structure is documented with speed, accelerations, lap timing/count, throttle, brake, clutch, RPM, steering, gear, wheel/tyre-related values, normalized track position, and car coordinates. These are protocol-document claims, not yet verified on the developer's installation.
+
+A read-only diagnostic has been committed at [tools/probes/Probe-AcUdpTelemetry.ps1](../tools/probes/Probe-AcUdpTelemetry.ps1). It sends the documented handshake to localhost UDP port 9996, subscribes to continuous updates only after receiving a response, reports packet counts/sizes/timing, does not save payloads, and sends a dismiss operation during cleanup. It does not yet parse or validate telemetry field values.
+
+The documented Kunos protocol reference does not explain how to enable the service. Secondary contemporary project evidence reports that the original PC game may respond without additional enablement, but this must be established by the hands-on test. No configuration change is requested at this stage.
+
+**Next test:** run the UDP probe while AC2014 is active in Practice. Record the console summary. If no handshake response arrives, report that exact result; do not change configuration or firewall settings yet. A no-response result is inconclusive until endpoint, local service state, and possible software conflicts are investigated.
