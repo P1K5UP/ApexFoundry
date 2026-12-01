@@ -416,3 +416,12 @@ No additional capture is requested in this status note. First improve the diagno
 The combined probe was corrected so the configured sample interval is a monotonic-clock, fixed start-to-start deadline rather than a sleep added after processing. It now reports actual sample intervals, iteration processing time, missed schedule slots and maximum UDP drain batch. Commit: `39b201734f4128b0cf46fb93dd1e727453f38c07`.
 
 One 60-second run is required to validate the scheduler. This is a probe correctness check, not another RPM validation. Do not equate the requested 10 Hz polling rate with the simulator's internal physics update rate.
+
+
+### Combined probe scheduler — validated
+
+The corrected monotonic fixed-rate scheduler passed a 60-second validation on RSS Formula RSS Supreme / Autodrom Most: 600 shared-memory samples / 600 distinct increasing physics packet IDs; requested 100 ms interval; observed 90.63–111.36 ms, mean 100.01 ms; zero missed deadline slots. Processing time was 9.83–78.74 ms (mean 19.47 ms), and the UDP drain batch peaked at 19 packets. The probe parsed 7,645 valid UDP RTCarInfo packets with no malformed or other packets; UDP inter-arrival averaged 7.83 ms.
+
+Cross-source mean absolute differences in this capture: speed 0.114 km/h, throttle 0.002, brake 0.001 and RPM 25.837; 3 gear mismatches / 600 pairs. Host receive-processing to shared-snapshot interval averaged 1.030 ms; this is not a simulator timestamp or definitive packet-age measure.
+
+**Result:** PASS for the 10 Hz polling scheduler on the tested machine/session. No further capture is needed solely for scheduler validation. This is the probe's polling rate, not AC's internal physics update rate or a universal performance guarantee.
