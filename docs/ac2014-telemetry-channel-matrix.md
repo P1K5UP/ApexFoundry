@@ -96,3 +96,21 @@ Tyre-dirt values remained zero. DRS, tyres-out, pit limiter and damage values re
 **Evidence classification:** these fields are now **observed on the test installation**, not fully validated for production interpretation. Aggregate ranges and variation do not establish units, scaling, axes, wheel ordering, validity rules, or correctness across cars/builds. In particular, do not treat TC/ABS 0.120 as Boolean states. Constant values in this capture do not validate their event/state behaviour. Steering-angle units, velocity/G axes, wheel/tyre units, wear and temperature semantics, and suspension travel interpretation remain open.
 
 This result strengthens the case for retaining shared memory as a complementary acquisition source. It does not by itself establish that every listed channel is ready for use in ApexFoundry's canonical telemetry model.
+
+
+
+## Velocity-vector consistency — validated magnitude/unit relationship on test capture
+
+A 30-second read-only shared-memory capture compared `speedKmh` with `sqrt(velocityX² + velocityY² + velocityZ²) × 3.6`.
+
+- Samples compared: 479; non-finite samples skipped: 0.
+- Shared-memory speed: 0.001–173.490 km/h; mean 78.867 km/h.
+- Converted velocity-vector magnitude: 0.000–173.490 km/h; mean 78.866 km/h.
+- Absolute difference: 0.0010 km/h mean; 0.0956 km/h maximum.
+- Samples at or above 5 km/h: 369.
+
+**Evidence classification:** the close agreement strongly supports the metres-per-second unit hypothesis and ×3.6 conversion for the velocity-vector magnitude on this test capture. Classify the velocity magnitude/unit relationship as validated on the tested installation; retain the individual axes, coordinate-frame interpretation, sign conventions, and cross-car/build compatibility as unresolved.
+
+This is not an atomic read of simulator memory and does not prove that the relationship holds for every vehicle or build. The result strengthens confidence in the shared-memory motion channels without establishing a production-wide guarantee.
+
+**Next validation:** compare wheel angular speed with vehicle speed and effective tyre radius. Interpret deviations in light of wheel slip, spin/lock, loaded radius, and non-atomic sampling.
