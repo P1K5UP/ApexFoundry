@@ -395,3 +395,17 @@ A 60-second read-only capture with the revised UDP-first/shared-memory-refresh s
 **Result:** PASS for the shared-memory RPM Int32 representation and preliminary cross-source agreement on this AC2014 build/car/session. The prior multi-thousand-RPM discrepancy is no longer reproduced with the corrected pairing path. The observed mean difference is not a universal accuracy guarantee; instantaneous outliers and asynchronous, non-atomic sampling remain limitations.
 
 The probe collected about 7.7 shared-memory samples per second despite its nominal 100 ms target. UDP inter-arrival averaged 8.05 ms. The reported 10.602–66.602 ms timing statistic is a host-side processing/order measure, not a simulator timestamp or definitive packet-age measurement. Acquisition cadence and timestamp semantics remain an M1 design consideration. No further repeat capture is required solely for RPM representation.
+
+
+### M1 technical closure register — current direction
+
+The corrected RPM pairing result closes the shared-memory RPM representation question for the tested AC2014 build: Int32 at offset 20, with 55.462 RPM mean absolute cross-source difference in the latest 60-second capture. Five gear mismatches and occasional instantaneous RPM/speed differences remain expected comparison limitations because UDP and shared memory are not atomic.
+
+M1 is not complete. The remaining closure work is consolidated in the M1 closure register in docs/m1-technical-investigation.md and the Current evidence and remaining validation register in docs/ac2014-telemetry-channel-matrix.md. Highest-priority items are:
+1. Fix and benchmark the combined probe's actual sampling cadence (~7.7 Hz observed against a 10 Hz target).
+2. Validate UDP loss/reordering/reconnect and simulator session lifecycle.
+3. Resolve or explicitly retain as raw-only the steering, dynamics coordinate conventions, tyre units/scales, wear semantics and state-flag encodings.
+4. Finish representative vehicle/setup and offline telemetry format feasibility.
+5. Complete Windows 10/11 and no-CSP compatibility evidence, architecture decision record, canonical data model, IPC/security/performance plan and implementation backlog.
+
+No additional capture is requested in this status note. First improve the diagnostic tools and define a compact multi-purpose test matrix so each subsequent session answers several specific questions without redundant driving.
