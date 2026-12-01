@@ -866,3 +866,12 @@ Added [M1 technology options and benchmark plan](m1-technology-options-and-bench
 The leading candidate is a UI-independent JavaScript engineering core shared by browser and desktop WebView, with a separate native local companion for simulator access and durable recording. C# is the first Windows-companion benchmark candidate; C++ is the performance comparison; Python remains useful for diagnostics and offline exploration. A native shared core with a WebAssembly build is a fallback if measured JavaScript performance is insufficient.
 
 The leading storage candidate is a hybrid: transactional embedded metadata/indexes plus versioned append-only raw sample segments. A .NET desktop host with reusable web UI is the first packaging candidate. These are recommendations only; implementation choices require benchmark results, Windows 10/11 packaging evidence, license review and approval. The benchmark plan uses deterministic replay and synthetic data, so it does not require another on-track test.
+
+
+## Verification plan and implementation backlog
+
+Added [verification and acceptance plan](m1-verification-and-acceptance-plan.md) and [proposed implementation backlog](m1-implementation-backlog.md).
+
+The verification plan links current evidence and open tests to requirements, including parser fixtures, live adapter lifecycle, session recovery, CSV/LD samples, capture performance, storage integrity, Windows 10/11, local API security, privacy and license checks. Windows 11 evidence and representative logger files remain open. No further on-track capture is currently required.
+
+The backlog sequences proposed M2–M6 work packages with requirement links, dependencies and acceptance outcomes. Its AF-* identifiers are planning IDs only; create individual GitHub issues after the M1 exit review, rather than opening all future tasks prematurely.
