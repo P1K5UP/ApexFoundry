@@ -319,3 +319,29 @@ The developer ran the read-only `Probe-AcUdpTelemetry.ps1` against the active AC
 **Interpretation limits:** this probe classifies packets by their first byte and size; it does not parse the 328-byte payload or validate individual field offsets, alignment, units, scales, or semantics. The 120.2 packets/s figure is the observed receiver rate for this capture, not proof of the simulator's internal physics update frequency. The interval range shows timing variation at the receiver; this capture alone does not quantify packet loss, duplication, reordering, end-to-end latency, or long-duration reliability. The 408-byte handshake response size is recorded as observed and has not been decoded.
 
 **Next investigation:** build a separate read-only RTCarInfo field-validation probe. First establish the binary layout and offsets from reliable protocol implementations/references, then compare selected UDP values (for example speed, throttle, brake, RPM, steering, gear, and position) against controlled simulator actions. Compare overlapping channels with shared memory and identify useful channels available from only one interface. Keep both acquisition paths as candidates until field coverage, timing, reliability, operational complexity, and performance have been compared.
+
+### UDP field validation and shared-memory comparison probe — prepared
+
+Added [tools/probes/Validate-AcUdpFields.ps1](../tools/probes/Validate-AcUdpFields.ps1). This read-only Windows PowerShell 5.1 diagnostic:
+- Performs the original AC UDP handshake and subscribes to RTCarInfo updates.
+- Validates the expected 328-byte packet length and declared size before reading selected fields.
+- Summarizes observed speed, throttle, brake, clutch, RPM, steering, raw gear, lap time, normalized track position, and packet inter-arrival timing.
+- At a configurable packet cadence, reads the overlapping speed, throttle, brake, RPM, and raw gear fields from the original AC physics shared-memory mapping and reports absolute differences and raw-gear mismatches.
+- Writes no telemetry payloads or CSV files and does not modify simulator memory.
+
+The parser uses the documented little-endian RTCarInfo layout: speed at byte offset 8, throttle 56, brake 60, clutch 64, RPM 68, steering 72, gear 76, lap time 40, and normalized track position 308. These offsets are a test hypothesis grounded in the protocol reference and independent implementations, not yet validated on this installation. The RTCarInfo header includes a four-byte identifier area and a 32-bit declared size; the probe validates the first identifier byte and declared size before parsing.
+
+References consulted:
+- [Kunos original UDP protocol reproduction](https://docs.assetto.cn/en/networking/udp-remote-telemetry.html)
+- [Independent 328-byte RTCarInfo layout and offsets](https://github.com/MacManley/assetto-corsa-udp)
+- [Independent packet layout reference](https://github.com/vpicon/acudp/blob/main/UDP.md)
+
+Run from the folder containing the script while AC2014 is active in Practice:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Validate-AcUdpFields.ps1"
+```
+
+For the 20-second default capture, begin with the car stationary/coasting for about 3 seconds, then apply throttle and accelerate/change gears for several seconds, then brake when safe. The console summary reports ranges across the capture; it does not retain a time series. The shared-memory comparison is sampled periodically alongside the UDP stream. These reads are close in time but not atomic, so small instantaneous differences are expected.
+
+The test is intended to establish plausible channel response and quantify agreement between overlapping channels. It does not by itself prove every field semantic, exact synchronization, or cross-version compatibility. No implementation architecture is selected by this probe.
