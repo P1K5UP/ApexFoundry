@@ -844,3 +844,16 @@ The live acquisition direction remains complementary shared memory plus UDP. The
 The historical UDP handshake response includes a driver-name field. The initial ApexFoundry workflow does not require driver identity; acquisition should minimise or omit identity fields by default.
 
 **Next M1 tasks:** define the vehicle-data capability subset; create the architecture decision record; define canonical data models and provenance; specify Windows 10/11 verification, capture reliability, failure recovery and security; then produce the traceable implementation backlog. No product implementation or additional on-track capture is authorised before M1 approval.
+
+
+## Architecture and data-model drafting checkpoint
+
+Two M1 draft documents have been added:
+- [Draft system architecture proposal](m1-architecture-proposal.md)
+- [Canonical data model specification](m1-data-model-specification.md)
+
+The architecture draft defines independent shared-memory and UDP adapters, a capture coordinator/raw recorder, normalization and quality layer, shared engineering core, local storage, desktop race-engineer UI and browser analysis UI. It sets the requirement that capture must not be blocked by analysis or rendering, and that browser live access must pass through a secured local companion. A static hosted page alone cannot access the simulator's Windows interfaces.
+
+The data-model draft defines immutable raw samples, source provenance, explicit timebases/units, vehicle capability states, setup-definition versus saved-setup entities, session/lap/sector relationships, quality flags and distinct measured/inferred/recommended result categories.
+
+No programming language, desktop framework, IPC protocol, database, raw file format or production sample cadence is selected yet. These remain formal ADR decisions after comparative evaluation. No product implementation has started.
