@@ -746,7 +746,7 @@ This register supersedes earlier provisional “next test” notes where later c
 M1 is not ready for approval until all required first-release data paths have either passed these checks or been explicitly scoped out with a documented fallback, and the architecture decision record, data model, verification plan, legal/licensing review and implementation backlog are complete.
 
 
-### Combined probe scheduler correction — awaiting one validation run
+### Combined probe scheduler correction — validated
 
 The combined probe previously used `Start-Sleep -Milliseconds $SampleIntervalMilliseconds` after completing all sampling, UDP draining, parsing and statistics work. Therefore the configured interval was an additional delay, not a fixed start-to-start sampling period. This made the observed ~7.7 Hz cadence unsurprising and meant the 100 ms setting was not implemented as a 10 Hz target.
 
@@ -754,7 +754,7 @@ The probe has now been changed to a monotonic-clock, fixed-rate scheduler. It sc
 
 Commit: `39b201734f4128b0cf46fb93dd1e727453f38c07`.
 
-**Validation pending:** one 60-second run on the already-used RSS Formula RSS Supreme / Autodrom Most setup. Review actual sample interval mean/range, iteration processing time, missed schedule slots and UDP drain batch. Do not interpret 10 Hz as simulator physics update rate; it is the probe's requested polling cadence. No further RPM capture is needed.
+**Validation result:** PASS. The 60-second run on RSS Formula RSS Supreme / Autodrom Most produced 600 samples, mean interval 100.01 ms, zero missed slots, mean processing time 19.47 ms and maximum UDP drain batch 19. Full results are recorded below and in the telemetry matrix. Do not interpret 10 Hz as simulator physics update rate; it is the probe's requested polling cadence. No further cadence or RPM capture is needed.
 
 
 ### Fixed-rate scheduler validation — PASS
@@ -766,3 +766,21 @@ The shared-memory/UDP pairing remained close in time: host receive-processing to
 **Assessment:** PASS for the probe's 10 Hz fixed-rate polling scheduler on this test machine and session. The earlier ~7.7 Hz result was caused by the old post-processing sleep implementation, not evidence that shared memory could only be sampled at that rate. The corrected probe achieved the requested mean cadence without missed deadline slots in this run. Iteration duration remained below the 100 ms period (maximum 78.74 ms), though a single run does not establish worst-case behaviour on every PC or under all loads. UDP arrives much more frequently (~7.83 ms mean), so the 10 Hz shared-memory poll is an intentional sampling choice, not the simulator's internal update rate. Retain the processing-time, jitter, missed-slot and drain-batch counters in future diagnostic versions.
 
 No additional capture is required solely to validate the scheduler. Next work should consolidate remaining semantic/lifecycle questions into a controlled multi-purpose validation plan and complete the non-capture architecture/format investigations.
+
+
+## Next focused validation — steering and vehicle-dynamics conventions
+
+The fixed-rate acquisition probe is now validated. The next highest-value channel work is steering and vehicle-dynamics interpretation, because these channels underpin cornering, braking and driver-technique analysis.
+
+An independent community AC1 1.16.x reader provides a more complete candidate layout and working hypotheses for the later physics fields, including `localAngularVel`, `localVelocity`, steering normalization and AC coordinate axes:
+- https://github.com/raduedu/Project-MV/blob/main/mv/ac/bridge/shm_layout.py
+- https://github.com/raduedu/Project-MV/blob/main/mv/ac/bridge/telemetry.py
+
+This is reference evidence, not Kunos authority and not ApexFoundry validation. In particular, steering sign, heading convention and pitch/roll signs are explicitly not assumed.
+
+Added [`tools/probes/Probe-AcDynamicsConvention.ps1`](https://github.com/P1K5UP/ApexFoundry/blob/main/tools/probes/Probe-AcDynamicsConvention.ps1) and [the validation protocol](https://github.com/P1K5UP/ApexFoundry/blob/main/docs/ac2014-steering-dynamics-validation.md). It uses read-only shared memory and a monotonic 50 Hz target to test:
+- steering input against local yaw angular velocity;
+- heading rate against local yaw angular velocity;
+- lateral and longitudinal acceleration against body-frame velocity derivatives, including the `omega x velocity` rotating-frame correction.
+
+One 60-second capture on the already-tested RSS Formula RSS Supreme / Autodrom Most setup should answer several related questions. If a check is weak or inconsistent, the affected fields remain raw-only. This probe does not depend on UDP, Content Manager or CSP and creates no files.
