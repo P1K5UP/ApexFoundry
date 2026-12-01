@@ -543,3 +543,19 @@ The developer ran the read-only `Probe-AcWheelRadiusConsistency.ps1` for 30 seco
 The oval turns can affect the relationship between chassis speed and individual wheel speed because wheels follow different path lengths. The wall contact may have introduced a transient. Slip, wheelspin/lock, loaded radius, tyre condition and non-atomic snapshots also affect the estimate. These are effective-radius estimates under a kinematic hypothesis, not calibrated tyre dimensions.
 
 **Next:** retain wheel angular speed as an observed channel with a supported rad/s interpretation on this test capture; keep physical wheel ordering and calibrated effective radius unresolved. Continue M1 with controlled validation of tyre pressure, temperature and wear semantics, then UDP clutch/steering/lap-time anomalies and session/lap lifecycle. Do not select the acquisition architecture yet.
+
+
+
+### Next diagnostic — tyre pressure, core temperature and wear behaviour
+
+Added [`tools/probes/Probe-AcTyreChannelBehaviour.ps1`](../tools/probes/Probe-AcTyreChannelBehaviour.ps1). This read-only 120-second probe samples the four values in each of the shared-memory wheel-pressure, tyre-wear and tyre-core-temperature arrays. For each wheel/channel it reports first, last, minimum, maximum, mean, net change and the number of distinct values at 0.001 resolution. It also reports packet-ID progression and skipped non-finite values. It creates no files and does not modify simulator memory.
+
+Run during AC2014 Practice:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcTyreChannelBehaviour.ps1"
+```
+
+Suggested sequence: begin stationary in the pits briefly, drive normally for most of the capture, and return to the pits near the end if practical. Do not deliberately overheat, lock, spin or damage the tyres. Share the console summary only.
+
+The probe deliberately makes no assumptions about pressure units, temperature units, wear scale/direction, or physical wheel ordering. A short capture may show pressure and temperature response but may be too short to resolve wear progression. This is a channel-behaviour test, not a setup recommendation or full semantic validation.
