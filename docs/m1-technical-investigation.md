@@ -857,3 +857,12 @@ The architecture draft defines independent shared-memory and UDP adapters, a cap
 The data-model draft defines immutable raw samples, source provenance, explicit timebases/units, vehicle capability states, setup-definition versus saved-setup entities, session/lap/sector relationships, quality flags and distinct measured/inferred/recommended result categories.
 
 No programming language, desktop framework, IPC protocol, database, raw file format or production sample cadence is selected yet. These remain formal ADR decisions after comparative evaluation. No product implementation has started.
+
+
+## Technology comparison checkpoint
+
+Added [M1 technology options and benchmark plan](m1-technology-options-and-benchmark-plan.md).
+
+The leading candidate is a UI-independent JavaScript engineering core shared by browser and desktop WebView, with a separate native local companion for simulator access and durable recording. C# is the first Windows-companion benchmark candidate; C++ is the performance comparison; Python remains useful for diagnostics and offline exploration. A native shared core with a WebAssembly build is a fallback if measured JavaScript performance is insufficient.
+
+The leading storage candidate is a hybrid: transactional embedded metadata/indexes plus versioned append-only raw sample segments. A .NET desktop host with reusable web UI is the first packaging candidate. These are recommendations only; implementation choices require benchmark results, Windows 10/11 packaging evidence, license review and approval. The benchmark plan uses deterministic replay and synthetic data, so it does not require another on-track test.
