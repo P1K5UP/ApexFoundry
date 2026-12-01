@@ -550,3 +550,8 @@ The corrected native Rust spike was verified for 30 seconds against AC2014 on th
 ## P1 companion named-pipe smoke test — first Windows pass
 
 The owner built and ran the release companion service and smoke client in separate terminals on Windows 10. The client received a READY health response (protocol v1, companion 0.1.0), confirmed simulator disconnected and capture inactive, received NotImplemented for capture start/stop, and completed an acknowledged shutdown. The service acknowledged shutdown and exited. This passes the same-logon-session happy-path transport smoke test only. Cross-logon/local-user denial, practical remote-client rejection, malformed/slow-client resilience, process supervision and Tauri integration remain open. See [the disposable prototype plan](m1-disposable-prototype-plan.md) and [IPC protocol](m1-companion-ipc-protocol.md).
+
+
+## P1 malformed IPC client recovery — pass
+
+The owner sent a deliberately invalid zero-length frame prefix using `companion-malformed-client`. The service logged the invalid frame length and continued running. A subsequent valid smoke client completed the full health/session/capture-status/shutdown exchange, after which the service acknowledged shutdown and exited. This passes the tested malformed-connection isolation/recovery scenario; slow-client/flood resilience and cross-logon/remote access denial remain unverified.
