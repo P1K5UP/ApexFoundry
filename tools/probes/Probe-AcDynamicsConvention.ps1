@@ -184,12 +184,20 @@ try {
             }
         }
 
-        foreach($item in @(
-            @("SteerAngle",$steer),@("SpeedKmh",$speed),@("Heading",$heading),@("Pitch",$pitch),@("Roll",$roll),
-            @("AccGX",$accX),@("AccGY",$accY),@("AccGZ",$accZ),
-            @("LocalVelocityX",$velX),@("LocalVelocityY",$velY),@("LocalVelocityZ",$velZ),
-            @("LocalAngularVelocityX",$omegaX),@("LocalAngularVelocityY",$omegaY),@("LocalAngularVelocityZ",$omegaZ)
-        )) { Add-Range $ranges[$item[0]] $item[1] }
+        Add-Range $ranges["SteerAngle"] $steer
+        Add-Range $ranges["SpeedKmh"] $speed
+        Add-Range $ranges["Heading"] $heading
+        Add-Range $ranges["Pitch"] $pitch
+        Add-Range $ranges["Roll"] $roll
+        Add-Range $ranges["AccGX"] $accX
+        Add-Range $ranges["AccGY"] $accY
+        Add-Range $ranges["AccGZ"] $accZ
+        Add-Range $ranges["LocalVelocityX"] $velX
+        Add-Range $ranges["LocalVelocityY"] $velY
+        Add-Range $ranges["LocalVelocityZ"] $velZ
+        Add-Range $ranges["LocalAngularVelocityX"] $omegaX
+        Add-Range $ranges["LocalAngularVelocityY"] $omegaY
+        Add-Range $ranges["LocalAngularVelocityZ"] $omegaZ
 
         if($null -ne $previous -and $packetId -le $previous.PacketId){$nonIncreasing++}
         $previous=[pscustomobject]@{
