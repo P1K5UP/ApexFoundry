@@ -451,3 +451,19 @@ Key results:
 On-track validation is closed. The next active work item is [Issue #5: inventory Assetto Corsa vehicle, setup and offline telemetry formats](https://github.com/P1K5UP/ApexFoundry/issues/5).
 
 This investigation will establish the first-release parser/import support boundary before committing to the detailed architecture. No simulator session or additional user capture is required. After the inventory, proceed to the shared-core/desktop/browser/local-companion architecture decision and implementation backlog.
+
+
+## M1 investigation update — vehicle and offline telemetry feasibility
+
+Added [AC2014 vehicle, setup and telemetry format feasibility](ac2014-vehicle-and-telemetry-format-feasibility.md).
+
+Current recommendations:
+- Prioritise read-only parsing of unpacked car `data/` directories.
+- Keep packed `data.acd` decoding optional and unresolved pending legal/licensing review; do not make third-party GPL-2.0 tooling a default dependency.
+- Treat car `data/setup.ini` definitions separately from the user's saved setup `.ini` files.
+- Prioritise generic CSV as the first offline telemetry import candidate; validate actual logger samples before promising support.
+- Keep MoTeC `.ld` as a candidate pending a real ACTI/Telemetrick sample.
+- Retain shared memory and UDP as complementary live sources.
+- Do not collect driver-name fields by default; they are not needed for the initial engineering workflow.
+
+No implementation or further on-track testing is requested. Remaining M1 work is desk research, architecture/data-model/verification decisions, legal and license boundary definition, and the implementation backlog. Any file-format support remains provisional until representative files are inspected and tested.
