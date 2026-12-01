@@ -16,7 +16,7 @@ The intended platform includes vehicle data interpretation, telemetry and circui
 
 **Selected:** a combined first release with a focused offline engineering workflow and basic live Assetto Corsa session monitoring/recording. The desktop application is the primary live interface; the browser interface supports suitable offline analysis. Both share the same engineering core. Advanced setup optimization, driver-acclimatization scoring, predictive recommendations, and sophisticated live alerts are deferred. This target remains subject to M1 feasibility checks and measurable acceptance criteria.
 
-## Operating-system target
+## Telemetry recording preference\nThe selected default is automatic telemetry recording when driving is detected in an active Assetto Corsa session. A future user setting must offer all three modes: automatic recording, manual start, and prompt-before-recording. The exact driving-detection logic and safeguards remain for M1 investigation.\n\n## Operating-system target
 
 Windows 10 is the initial development and test environment. Windows 10 and Windows 11 are both intended desktop support targets. Compatibility still needs to be established through testing; minimum supported builds and any OS-specific limitations remain open for M1.
 
