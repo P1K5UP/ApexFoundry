@@ -114,3 +114,26 @@ A 30-second read-only shared-memory capture compared `speedKmh` with `sqrt(veloc
 This is not an atomic read of simulator memory and does not prove that the relationship holds for every vehicle or build. The result strengthens confidence in the shared-memory motion channels without establishing a production-wide guarantee.
 
 **Next validation:** compare wheel angular speed with vehicle speed and effective tyre radius. Interpret deviations in light of wheel slip, spin/lock, loaded radius, and non-atomic sampling.
+
+
+
+## Wheel angular speed and effective-radius consistency — preliminary PASS
+
+A 30-second read-only capture compared the velocity-vector magnitude with each wheel's angular speed. The driver reported two turns on an oval and a light wall contact during the capture, so the conditions were not exclusively straight-line.
+
+Assuming wheel angular speed is radians/second, the implied effective rolling-radius estimates were:
+
+| Wheel index | Samples | Median implied radius | Observed range |
+|---|---:|---:|---:|
+| 1 | 478 | 0.3355 m | 0.3219–0.3367 m |
+| 2 | 478 | 0.3346 m | 0.3317–0.3356 m |
+| 3 | 478 | 0.3472 m | 0.3443–0.3508 m |
+| 4 | 478 | 0.3472 m | 0.3453–0.3507 m |
+
+No samples fell below the 5.0 m/s speed threshold and no non-finite values were skipped. The four series are reasonably stable and produce plausible effective-radius estimates. The paired values are notable, but wheel-index ordering has not been independently verified; do not assign indices to front/rear or left/right.
+
+**Evidence classification:** preliminary PASS for the radians-per-second interpretation on this capture. Retain the raw angular-speed channel as observed and record the unit interpretation as supported by a kinematic consistency check on the tested installation. Effective radius remains an estimate, not a calibrated tyre dimension.
+
+**Limitations:** cornering changes individual wheel path speeds relative to chassis speed; slip, wheelspin/lock, loaded radius, tyre state, the reported wall contact, and non-atomic snapshots can affect the result. This does not establish universal values or cross-car/build compatibility.
+
+**Next:** controlled validation of tyre pressure, temperature and wear semantics; then investigate UDP clutch/steering/lap-time anomalies and session/lap lifecycle. The acquisition architecture remains unselected.
