@@ -590,3 +590,34 @@ Observed per-wheel raw values:
 The field names and four-element array ordering are consistent with the original-AC `SPageFilePhysics` layout documented by the Assetto Corsa Japan shared-memory reference and the CSP ecosystem's original-AC structure definition. Those references establish the field layout, not the physical units or calibration of this specific car/capture. Sources: https://labs.assettocorsa.jp/documents/reference/shared_memory and https://github.com/ac-custom-shaders-patch/acc-extension-apps/blob/master/apps/python/AccExtHelper/sim_info.py
 
 **Next validation:** establish wheel index mapping and confirm wear scale/direction using a controlled repeat capture with a fresh tyre set and a longer, uninterrupted stint. Record the car model, compound, track, session, and whether tyres were cold/warm at capture start. Keep the output to console summaries; do not upload telemetry files.
+
+
+### Fresh-tyre baseline and five-minute stint — wear validation
+
+The developer ran the read-only tyre probe for 300 seconds. Capture duration was 300,025.8 ms; 2,731 samples were collected, all with distinct increasing physics packet IDs. There were zero non-increasing transitions and zero non-finite values.
+
+All four channels began from effectively identical fresh/cold values:
+- Pressure: 31.882 on all four wheels.
+- Core temperature: 12.020-12.022 across all four wheels.
+- Wear: 100.000 on all four wheels.
+
+After the five-minute capture:
+
+| Channel | Wheel 1 | Wheel 2 | Wheel 3 | Wheel 4 |
+|---|---:|---:|---:|---:|
+| Pressure final | 35.883 | 40.126 | 37.811 | 39.719 |
+| Pressure max | 36.029 | 40.228 | 37.910 | 39.879 |
+| Core temperature final | 62.042 | 115.078 | 86.132 | 109.987 |
+| Core temperature max | 63.858 | 116.352 | 87.378 | 111.981 |
+| Wear final | 98.646 | 97.679 | 98.916 | 98.692 |
+| Wear net change | -1.354 | -2.321 | -1.084 | -1.308 |
+
+**Wear interpretation strengthened:** all four wheels started exactly at 100.000 and all declined during the stint, ending between 97.679 and 98.916. This is strong evidence that the field represents a remaining-tyre-condition value with 100 as a fresh baseline and decreasing values as wear accumulates. The raw range and direction are now provisionally classified as a remaining-condition percentage-like scale. The exact physical meaning, normalization, nonlinearity, reset/repair behaviour and cross-car/compound compatibility remain unverified. Do not convert these values to actual tread depth or predict tyre life from this short capture.
+
+Pressure and core-temperature channels also begin at essentially identical cold values and diverge substantially under driving, supporting per-wheel dynamic behaviour. Their units remain unverified; do not label them PSI/bar or Celsius without an independent controlled unit check. The high core-temperature readings are raw simulator values, not yet validated against a physical temperature scale.
+
+The five-minute result supports a fresh baseline and monotonic wear direction for this specific session/capture, but does not establish a stable wear rate: per-wheel load, cornering, tyre compound, driving, track and temperature differ. No linear extrapolation is justified.
+
+**M1 result:** PASS for fresh baseline observation and decreasing wear response on this tested AC2014 car/session. Semantic classification: wear is provisionally a 0-100-style remaining-condition indicator, with 100 representing fresh; exact scale and universal applicability remain OPEN.
+
+**Next:** investigate physical wheel index mapping and repeat the wear check on a second car/compound when available. Before that, preserve this capture as a baseline reference in the channel matrix; no further five-minute repeat on the same car is needed.
