@@ -19,6 +19,9 @@ The intended platform includes vehicle data interpretation, telemetry and circui
 ## Offline analysis direction
 The selected workflow is layered: start with a session overview of laps, sectors, and available conditions; use the session's best valid lap as the default comparison reference; allow users to select any laps for direct comparison; and provide deeper synchronized telemetry and channel/corner exploration on demand. The default reference is a convenience, not a restriction. Missing channels, invalid laps, and comparison limitations must be made clear. Detailed interaction design and measurable acceptance criteria remain open.
 
+## Comparison and weakness-analysis direction
+Track-distance alignment is the primary comparison method when reliable track-position data is available; time-based analysis remains supported. Analysis should identify specific circuit locations or driving phases where performance differs, quantify deltas where supported, and explain potential causes and improvement opportunities. Measured observations, inferred explanations, and recommendations must be clearly distinguished, with data limitations and uncertainty communicated. Simple summaries and deeper engineering views should expose the same underlying evidence.
+
 ## Telemetry recording preference
 The selected default is automatic telemetry recording when driving is detected in an active Assetto Corsa session. A future user setting must offer all three modes: automatic recording, manual start, and prompt-before-recording. The exact driving-detection logic and safeguards remain for M1 investigation.
 
