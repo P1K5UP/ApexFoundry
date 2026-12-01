@@ -12,7 +12,7 @@ The chosen product direction is one shared, interface-independent engineering co
 
 The intended platform includes vehicle data interpretation, telemetry and circuit analysis, setup engineering, and eventually a local live race-engineer companion. Driver acclimatization and test repeatability are included in future product scope, based on evidence and structured driver feedback.
 
-## Repository contents
+## First usable release direction\n\n**Selected:** a combined first release with a focused offline engineering workflow and basic live Assetto Corsa session monitoring/recording. The desktop application is the primary live interface; the browser interface supports suitable offline analysis. Both share the same engineering core. Advanced setup optimization, driver-acclimatization scoring, predictive recommendations, and sophisticated live alerts are deferred. This target remains subject to M1 feasibility checks and measurable acceptance criteria.\n\n## Repository contents
 
 - README and product definition.
 - Requirements register.
@@ -50,4 +50,4 @@ The intended platform includes vehicle data interpretation, telemetry and circui
 
 ## Next work
 
-Continue M0 product definition and requirements review. The product direction and project-owned software license are recorded. Technical architecture and contribution governance remain open. No application code or simulator integration has been started.
+Continue M0 product definition and requirements review using the selected combined first-release scope. Next, define measurable acceptance criteria and confirm the initial operating-system/game-version environment. Then begin M1 with evidence-based investigation of original Assetto Corsa data interfaces, vehicle data access, and bridge technology. No application code or simulator integration has been started.
