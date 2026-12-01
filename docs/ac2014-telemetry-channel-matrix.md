@@ -24,12 +24,12 @@ A documented field is not automatically a supported ApexFoundry feature. Product
 | Clutch input | Parsed, but remained fixed at 1.000 in the latest capture | Present in some shared-memory physics references; not read by our current probe | UDP **observed; interpretation open**. Shared-memory coverage documented only. |
 | Gear | Raw gear parsed; cross-checked | Encoded gear read and repeatedly sampled | **Both validated and cross-checked.** Zero raw-gear mismatches in 2,494 paired observations. Mapping: 0 reverse, 1 neutral, 2 first. |
 | Engine RPM | Parsed and cross-checked | rpms read and repeatedly sampled | **Both validated and cross-checked.** Latest mean absolute difference 2.9 RPM. |
-| Steering | steer parsed; values ranged from -238.545 to 250.000 in the latest capture | steerAngle returned varying values (-0.166 to 0.184) in the additional physics probe | Both **observed; units/scale open**. Do not equate values until units and conventions are verified. |
+| Steering | UDP steer field parsed; values ranged from -203.715 to 130.860 in the latest combined capture | steerAngle returned varying values in the shared-memory probe; offset 24 | Both **observed; field relationship, units/scale and sign open**. The different observed ranges mean the fields must not be treated as interchangeable. Focused sign/dynamics validation is now prepared. |
 | Fuel quantity | Not listed in the historical RTCarInfo field layout | fuel read and changed plausibly during snapshots and repeated sampling | Shared memory **validated for basic read and dynamic response**. UDP fuel availability is not established by the documented RTCarInfo layout. |
 | ABS / traction-control state | ABS enabled/action and TC enabled/action flags documented | abs and tc fields documented in physics structure; exact semantics require care | **Documented only** on both. Do not equate similarly named fields without checking semantics. |
 | Pit state / limiter | In-pit and engine-limiter flags documented | Pit limiter and pit-lane state documented across physics/graphics structures | **Documented only** on both. |
-| Acceleration / G forces | Vertical, horizontal and frontal acceleration documented | Three acceleration/G channels varied in the additional physics probe | Shared memory **observed; axes, sign conventions, units and alignment open**. UDP remains documented only. |
-| Velocity / vehicle orientation | Car coordinates and slope documented; velocity vector not established in the UDP summary used here | Three velocity components plus heading, pitch and roll returned varying values | Shared memory **observed; coordinate frame, units and conventions open**. UDP remains documented only for listed fields. |
+| Acceleration / G forces | Vertical, horizontal and frontal acceleration documented | Three accG channels varied; velocity-vector magnitude independently supports m/s for the world velocity fields | Shared memory **observed; axes, sign conventions, scale and alignment open**. A focused body-frame acceleration cross-check is prepared. UDP remains documented only. |
+| Velocity / vehicle orientation | Car coordinates and slope documented; velocity vector not established in the UDP summary used here | Three world-velocity components plus heading, pitch and roll varied; velocity magnitude ×3.6 agrees closely with speedKmh on one capture | Velocity-vector **unit/magnitude hypothesis strongly supported** on tested capture; axes, signs, orientation convention and local/world transforms remain open. UDP remains documented only for listed fields. |
 | Wheel speed / rotation | Wheel angular speed for four wheels documented | Four-wheel angular speed returned varying values | Shared memory **observed; units and wheel ordering open**. UDP documented only. |
 | Tyre slip / grip behaviour | Slip angle, contact-patch slip angle, slip ratio, tyre slip, ndSlip, load, Dy and Mz documented | Four-wheel slip and load returned varying values | Shared memory **observed; interpretation, units and wheel ordering open**. UDP remains documented only for these channels. |
 | Tyre condition / temperature | Tyre dirt, camber, radius, loaded radius and suspension height documented; core temperature/pressure/wear not established in the protocol summary | Wear, dirt, core temperature, pressure and camber returned values; dirt remained zero | Shared memory **observed; units, scales, validity and temperature/wear semantics open**. UDP remains documented only for its listed tyre fields. |
@@ -269,7 +269,7 @@ The entries above preserve the chronological history of the investigation. This 
 
 | Area | Open question | Required outcome before product use |
 |---|---|---|
-| Sampling performance | Why did the combined probe average ~7.7 samples/s against a 10 Hz target? | Correct probe scheduling/measurement; quantify cadence, jitter, backlog, skipped intervals and overhead |
+| Sampling performance | Does the corrected fixed-rate probe meet its 10 Hz target without missed slots or excessive work? | Correct probe scheduling/measurement; quantify cadence, jitter, backlog, skipped intervals and overhead |
 | UDP reliability | Loss, reordering, restart, timeout and reconnect behaviour | Counters and repeatable lifecycle tests; defined recovery behaviour |
 | Session lifecycle | Meaning of status/session/lap/sector values and transitions | State-transition evidence across pits, driving, pause, session changes and shutdown |
 | Steering | UDP/shared-memory scales, sign and units | Controlled mapping and canonical unit definition or explicit raw-only status |
@@ -282,7 +282,7 @@ The entries above preserve the chronological history of the investigation. This 
 | Other data paths | Vehicle/setup files and offline telemetry samples | Legal sample corpus, format feasibility and parser scope |
 | Architecture | Bridge/runtime, shared core, IPC, storage and packaging | Benchmarks, ADR, canonical data model, threat review and verification plan |
 
-**Important:** the corrected RPM result supersedes the earlier “RPM unresolved” diagnosis in the chronological sections above. The representation is accepted for the tested build; cross-car/build generalization and asynchronous instantaneous differences remain limitations. The Indianapolis wheel-array cross-check remains supportive, not conclusive. Wear semantics remain open because captures showed different directions of change.
+**Important:** the corrected RPM result supersedes the earlier “RPM unresolved” diagnosis in the chronological sections above. The representation is accepted for the tested build; cross-car/build generalization and asynchronous instantaneous differences remain limitations. The corrected fixed-rate scheduler is validated at a 100.01 ms mean interval with zero missed slots in one 60-second run. The Indianapolis wheel-array cross-check remains supportive, not conclusive. Wear semantics remain open because captures showed different directions of change.
 
 No setup optimization, tyre-life prediction or calibrated driver metric may use raw-only channels until their units, validity and confidence are established. Every unknown channel must remain explicitly unknown in ApexFoundry's data model.
 
@@ -303,3 +303,10 @@ A 60-second run of the corrected combined probe produced 600 shared-memory sampl
 | UDP inter-arrival mean | 7.83 ms |
 
 **Assessment:** the 10 Hz fixed-rate polling scheduler passes on the tested machine/session. This is the probe's requested polling cadence, not the simulator's internal physics update rate. A single run does not guarantee worst-case performance on all systems. Keep jitter, processing duration, missed-slot and queue-drain counters available. No further capture is needed solely for this scheduler check.
+
+
+## Steering and dynamics validation — next
+
+A read-only 50 Hz diagnostic is available at [`tools/probes/Probe-AcDynamicsConvention.ps1`](https://github.com/P1K5UP/ApexFoundry/blob/main/tools/probes/Probe-AcDynamicsConvention.ps1). It tests steering versus yaw-rate direction, heading derivative versus local yaw angular velocity, and lateral/longitudinal acceleration against velocity-derived acceleration with rotating-frame correction. The method and one-capture procedure are documented in [`docs/ac2014-steering-dynamics-validation.md`](https://github.com/P1K5UP/ApexFoundry/blob/main/docs/ac2014-steering-dynamics-validation.md).
+
+External AC1 1.16.x code references now provide candidate field offsets and axis/unit hypotheses, but those are not treated as verified ApexFoundry facts. Results from the focused probe will determine which fields can leave raw-only status.
