@@ -142,3 +142,23 @@ The owner ran the corrected Rust acquisition binary for 30 seconds with AC2014 i
 - Full capture elapsed 30.01 seconds.
 
 **Result:** PASS for the tested native Rust acquisition path on this Windows 10 / AC2014 installation. Shared-memory polling and UDP reception operated concurrently at the prototype's intended rates without reported scheduler misses or queue overflow. This does not prove zero UDP packet loss, atomic shared-memory snapshots, simulator timestamp accuracy, reconnect recovery, or compatibility with other AC builds/mods. The spike remains disposable prototype code, not an approved production adapter.
+
+
+## M1 companion IPC framing prototype
+
+The shared Rust prototype now includes `src/companion_protocol.rs`, a transport-independent binary frame codec for the planned desktop-host/companion named-pipe protocol.
+
+- Protocol version: 1.
+- Four-byte little-endian length prefix.
+- Eight-byte fixed header after the prefix: version, message type and nonzero request ID.
+- Maximum frame payload: 4,096 bytes.
+- Strict rejection of undersized, oversized, truncated, trailing, unknown-type, unsupported-version and zero-request-ID frames.
+- No JSON parser or third-party dependency is introduced.
+
+This is only the framing/validation layer. It does **not** create a Windows named pipe, establish its ACL, launch or supervise a companion process, or provide authentication by itself. Those remain P1 implementation and security-test gates.
+
+Run the expanded Rust test suite from `prototypes/rust-core`:
+
+```powershell
+cargo test --locked
+```
