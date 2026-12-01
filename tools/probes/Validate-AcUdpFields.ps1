@@ -7,7 +7,7 @@
 [CmdletBinding()]
 param(
     [ValidateRange(5, 120)]
-    [int]$CaptureSeconds = 20,
+    [int]$CaptureSeconds = 120,
     [ValidateRange(1, 1000)]
     [int]$SharedMemorySampleEveryPackets = 12,
     [string]$ServerAddress = "127.0.0.1",
@@ -115,7 +115,7 @@ try {
     [void]$udp.Send($subscribe, $subscribe.Length)
     $subscribed = $true
     Write-Host "Subscribed. Begin the controlled driving sequence when capture starts."
-    Write-Host "Suggested sequence: stationary/coasting, throttle application, acceleration and gear changes, then braking when safe."
+    Write-Host "For full-lap validation, start near the start/finish line and complete at least one full lap during the capture."
     Write-Host ""
 
     $speed = New-Stat; $throttle = New-Stat; $brake = New-Stat
@@ -123,6 +123,10 @@ try {
     $gear = New-Stat; $lapTime = New-Stat; $trackPosition = New-Stat
     $udpCount = 0; $invalidCount = 0; $otherCount = 0
     $previousPacketTime = $null; $intervals = New-Stat
+    $firstTrackPosition = $null; $lastTrackPosition = $null
+    $trackPositionWraps = 0; $previousTrackPosition = $null
+    $firstLapTime = $null; $lastLapTime = $null
+    $lapTimerResets = 0; $previousLapTime = $null
     $compareCount = 0; $gearMismatchCount = 0
     $speedDiff = New-Stat; $throttleDiff = New-Stat; $brakeDiff = New-Stat
     $rpmDiff = New-Stat
@@ -174,6 +178,20 @@ try {
         Add-Stat $lapTime $uLapTime
         Add-Stat $trackPosition $uTrackPosition
 
+        if ($null -eq $firstTrackPosition) { $firstTrackPosition = $uTrackPosition }
+        $lastTrackPosition = $uTrackPosition
+        if ($null -ne $previousTrackPosition -and $previousTrackPosition -gt 0.8 -and $uTrackPosition -lt 0.2) {
+            $trackPositionWraps++
+        }
+        $previousTrackPosition = $uTrackPosition
+
+        if ($null -eq $firstLapTime) { $firstLapTime = $uLapTime }
+        $lastLapTime = $uLapTime
+        if ($null -ne $previousLapTime -and $previousLapTime -gt 5000 -and $uLapTime -lt ($previousLapTime - 1000)) {
+            $lapTimerResets++
+        }
+        $previousLapTime = $uLapTime
+
         if (($udpCount % $SharedMemorySampleEveryPackets) -eq 0) {
             $p = [ApexFoundry.AcUdpCompare]::CopyBytes($physicsView, 64)
             $mThrottle = [double][BitConverter]::ToSingle($p, 4)
@@ -206,6 +224,14 @@ try {
     Show-Stat "Gear raw (0=R, 1=N, 2=1st)" $gear "N0"
     Show-Stat "Lap time ms" $lapTime "N0"
     Show-Stat "Normalized track position" $trackPosition "N4"
+    if ($udpCount -gt 0) {
+        Write-Host ("Track position first/last: {0:N4} / {1:N4}" -f $firstTrackPosition, $lastTrackPosition)
+    }
+    Write-Host ("Detected normalized-position wraps (>0.8 to <0.2): {0}" -f $trackPositionWraps)
+    Write-Host ("Detected lap-time resets (>1s backward after 5s): {0}" -f $lapTimerResets)
+    if ($udpCount -gt 0) {
+        Write-Host ("Lap time first/last (ms): {0:N0} / {1:N0}" -f $firstLapTime, $lastLapTime)
+    }
     Show-Stat "UDP inter-arrival ms" $intervals "N2"
 
     Write-Host ""
