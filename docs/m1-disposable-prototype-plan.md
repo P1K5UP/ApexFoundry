@@ -159,7 +159,7 @@ The owner verified on Windows 10 Home 22H2 (build 19045), AMD Ryzen 7 8745HX, Ru
 - Native and WebAssembly deterministic benchmark checksums matched exactly for 1,000, 10,000 and 100,000 samples.
 - Median benchmark times were recorded in GitHub issue #4. These are microbenchmark results only and do not establish end-to-end performance.
 
-The core build/parity gate is passed for the current prototype. The native acquisition spike and transport-independent IPC codec have both passed their current prototype gates. The next active gate is Windows named-pipe transport with explicit current-logon-SID ACL construction, remote-client rejection, bounded I/O and negative access tests. No additional simulator driving is required.
+The core build/parity gate is passed for the current prototype. The native acquisition spike and transport-independent IPC codec have both passed their current prototype gates. The first Windows named-pipe service/client smoke exchange has also passed on the owner's Windows 10 machine (see P1 result below). Remaining P1 gates are negative access-control tests, malformed/slow-client recovery, process supervision and Tauri host integration. No additional simulator driving is required.
 
 
 ### P0 — Tauri desktop shell: partial pass (2026-12-01)
@@ -175,3 +175,10 @@ The development run emitted Windows `EBUSY` file-watcher warnings for locked Rus
 The owner executed the corrected Windows Rust acquisition binary for 30 seconds with AC2014 in an active session. The read-only physics mapping opened; the UDP handshake/subscription succeeded. Results: 3,001 shared-memory samples at 100.0 Hz, 3,001 distinct increasing packet IDs, zero missed 100 Hz slots, 3,455 valid RTCarInfo packets, zero malformed/other packets, 8.680 ms mean UDP receive interval, 29.792 ms maximum observed gap, and zero overflows in the 8,192-entry bounded queue. Elapsed capture time was 30.01 seconds.
 
 **Gate result: PASS for this tested installation and capture.** This is evidence that native Rust can concurrently poll AC2014 shared memory and receive its UDP stream at the prototype's target cadence. It is not a zero-loss guarantee, does not establish atomic snapshots or simulator timestamps, and does not test reconnect/restart recovery or Windows 11. The spike remains disposable; production adapter approval is still part of M1 architecture review.
+
+
+### P1 — Windows named-pipe service/client smoke test: pass (2026-12-01)
+
+The owner built both Windows release binaries with `cargo build --release --locked --bins` and ran the companion service and smoke client in separate terminals. The service created `\\\\.\\pipe\\ApexFoundry.Companion.v1`, reported protocol v1 and accepted the client's connection. The client received `Health: READY` with companion version `0.1.0`, confirmed simulator disconnected/capture inactive, received explicit `NotImplemented` responses for capture start and stop, and received an acknowledged shutdown response. The service reported that shutdown was acknowledged and exited.
+
+**Gate result: PASS for the same-logon-session happy path on this Windows 10 machine.** This validates the current release binaries' basic pipe creation, connection, framed request/response sequence and orderly shutdown. It does not prove that the DACL denies a different logon session or local user, that remote connections are rejected in practice, or that malformed/slow clients cannot cause denial of service. Those remain explicit security and resilience tests; do not treat the current console messages as a security audit or production approval.
