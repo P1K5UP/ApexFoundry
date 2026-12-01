@@ -140,7 +140,11 @@ try {
         $previousPacketId = $packetId
 
         foreach ($name in $scalarOffsets.Keys) {
-            Add-Range $stats[$name] (Read-Float $data $scalarOffsets[$name])
+            if ($name -eq "NumberOfTyresOut" -or $name -eq "PitLimiterOn") {
+                Add-Range $stats[$name] (Read-Int $data $scalarOffsets[$name])
+            } else {
+                Add-Range $stats[$name] (Read-Float $data $scalarOffsets[$name])
+            }
         }
         foreach ($name in $wheelOffsets.Keys) {
             Add-WheelValues $wheelStats[$name] $data $wheelOffsets[$name]
