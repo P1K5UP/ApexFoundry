@@ -233,3 +233,20 @@ A 60-second instrumented capture produced 450 distinct increasing shared-memory 
 | Absolute difference, float vs UDP | 7,087.485 RPM mean | Incorrect interpretation |
 
 This supports Int32 for shared-memory RPM and shows that the prior large mismatch was caused by the comparison/pairing path. The earlier timing statistic was only host receive-processing time after dequeue, not a true UDP network arrival timestamp. The probe was revised to drain UDP first and refresh the shared-memory snapshot immediately before comparison. Confirm the revised pairing with one short capture before closing the RPM validation.
+
+
+## Corrected RPM pairing confirmation — completed
+
+A 60-second read-only capture using the revised UDP-first/shared-memory-refresh sequence returned 462 distinct increasing shared-memory physics packet IDs and 7,436 valid UDP RTCarInfo packets, with no malformed packets.
+
+| Cross-source comparison | Mean absolute difference | Maximum | Assessment |
+|---|---:|---:|---|
+| RPM (shared Int32 vs UDP float) | 55.462 RPM | 872.432 RPM | Preliminary agreement; representation supported |
+| Speed | 0.319 km/h | 1.810 km/h | Preliminary agreement |
+| Throttle | 0.004 | 0.098 | Preliminary agreement |
+| Brake | 0.002 | 0.036 | Preliminary agreement |
+| Gear | 5 mismatches / 462 pairs | — | Mostly agrees; asynchronous transitions possible |
+
+Shared-memory RPM as Int32 averaged 7,272.078 RPM; UDP RPM averaged 7,254.026 RPM. Reinterpreting the same shared-memory bytes as float again produced zero throughout. The prior multi-thousand-RPM discrepancy is no longer reproduced with the corrected comparison path.
+
+**Evidence classification:** PASS for the shared-memory RPM Int32 representation and preliminary cross-source agreement on the tested AC2014 build/car/session. The observed mean difference is not a universal accuracy guarantee; instantaneous outliers and asynchronous, non-atomic sampling remain. The capture achieved about 7.7 shared-memory samples/s despite the nominal 100 ms target, while UDP inter-arrival averaged 8.05 ms. The reported 10.602–66.602 ms timing measure is host-side processing/order, not a simulator timestamp or definitive packet-age measurement. Acquisition cadence and timestamp semantics remain open architecture considerations. No further repeat capture is required solely for RPM representation.
