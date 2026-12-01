@@ -250,3 +250,38 @@ A 60-second read-only capture using the revised UDP-first/shared-memory-refresh 
 Shared-memory RPM as Int32 averaged 7,272.078 RPM; UDP RPM averaged 7,254.026 RPM. Reinterpreting the same shared-memory bytes as float again produced zero throughout. The prior multi-thousand-RPM discrepancy is no longer reproduced with the corrected comparison path.
 
 **Evidence classification:** PASS for the shared-memory RPM Int32 representation and preliminary cross-source agreement on the tested AC2014 build/car/session. The observed mean difference is not a universal accuracy guarantee; instantaneous outliers and asynchronous, non-atomic sampling remain. The capture achieved about 7.7 shared-memory samples/s despite the nominal 100 ms target, while UDP inter-arrival averaged 8.05 ms. The reported 10.602–66.602 ms timing measure is host-side processing/order, not a simulator timestamp or definitive packet-age measurement. Acquisition cadence and timestamp semantics remain open architecture considerations. No further repeat capture is required solely for RPM representation.
+
+
+## Current evidence and remaining validation register
+
+The entries above preserve the chronological history of the investigation. This section is the current summary and supersedes older provisional conclusions where explicitly stated.
+
+### Confirmed on the tested AC2014 build
+
+- The three local shared-memory mappings are accessible read-only.
+- Physics and graphics packet IDs progress during sampling.
+- The UDP handshake and continuous 328-byte RTCarInfo stream work on the tested installation.
+- Speed, throttle, brake, gear and RPM are available through both interfaces and have been cross-compared. The latest corrected 60-second comparison produced 462 pairs: mean absolute differences were 0.319 km/h speed, 0.004 throttle, 0.002 brake and 55.462 RPM. Five gear mismatches occurred.
+- Shared-memory RPM is read as Int32 at offset 20; interpreting those bytes as float is incorrect. Maximum observed RPM difference in the latest capture was 872.432 RPM, so instantaneous equality is not claimed.
+- Pressure and core-temperature fields are dynamic per wheel. Their units/scales are not established.
+
+### Remaining validation — no unsupported assumptions
+
+| Area | Open question | Required outcome before product use |
+|---|---|---|
+| Sampling performance | Why did the combined probe average ~7.7 samples/s against a 10 Hz target? | Correct probe scheduling/measurement; quantify cadence, jitter, backlog, skipped intervals and overhead |
+| UDP reliability | Loss, reordering, restart, timeout and reconnect behaviour | Counters and repeatable lifecycle tests; defined recovery behaviour |
+| Session lifecycle | Meaning of status/session/lap/sector values and transitions | State-transition evidence across pits, driving, pause, session changes and shutdown |
+| Steering | UDP/shared-memory scales, sign and units | Controlled mapping and canonical unit definition or explicit raw-only status |
+| Vehicle dynamics | Velocity/acceleration axes, signs, orientation and coordinate frame | Controlled reference manoeuvres and documented transforms |
+| Wheel arrays | Physical mapping and validity for all wheel channels | Reference-backed mapping plus corroborating physical tests; unsupported states flagged |
+| Tyre pressure/temp | Units, scales and temperature semantics | Controlled reference comparison or retain as raw-only channels |
+| Tyre wear | Direction, scale, reset/repair and cross-car/compound variation | Establish validity conditions; no life estimate until calibrated |
+| Fuel and flags | Fuel units; gear, ABS, TC, pit and limiter encodings | Verify encoding/ranges and state semantics |
+| Compatibility | Windows 10/11, baseline AC without CSP, different cars | Compatibility matrix and graceful capability detection |
+| Other data paths | Vehicle/setup files and offline telemetry samples | Legal sample corpus, format feasibility and parser scope |
+| Architecture | Bridge/runtime, shared core, IPC, storage and packaging | Benchmarks, ADR, canonical data model, threat review and verification plan |
+
+**Important:** the corrected RPM result supersedes the earlier “RPM unresolved” diagnosis in the chronological sections above. The representation is accepted for the tested build; cross-car/build generalization and asynchronous instantaneous differences remain limitations. The Indianapolis wheel-array cross-check remains supportive, not conclusive. Wear semantics remain open because captures showed different directions of change.
+
+No setup optimization, tyre-life prediction or calibrated driver metric may use raw-only channels until their units, validity and confidence are established. Every unknown channel must remain explicitly unknown in ApexFoundry's data model.
