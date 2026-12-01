@@ -441,3 +441,18 @@ The remaining practical simulator checks are now consolidated into one tool: [`P
 **Plan:** one 180-second run on the already-tested RSS Formula RSS Supreme / Autodrom Most Practice setup. It combines steering/dynamics relationships, all previously sampled tyre/wheel channels, vehicle-state fields, session/lap transitions, UDP timing/gaps and UDP/shared-memory comparisons. It targets 50 Hz shared-memory sampling and reports timing/missed slots. It does not save telemetry data.
 
 A second 60-second run is conditional only if Run 1 exposes a specific restart/reinitialization issue. If Run 1 is clean, no second run is required. After the unified capture, the project will stop routine on-track testing and finish M1 through desk research, file-format investigation, compatibility and architecture/performance work. Existing standalone probe results will not be repeated.
+
+
+## Unified on-track validation — completed
+
+Run 1 completed: 180 seconds on RSS Formula RSS Supreme / Autodrom Most. The driver reported one crash and gravel contact.
+
+Key results:
+- 6,486 shared-memory samples, all with distinct increasing physics packet IDs.
+- UDP stream: 22,129 valid packets, zero malformed/other packets, no observed receive gap >250 ms.
+- UDP/shared-memory mean absolute differences: speed 0.107 km/h, throttle 0.002, brake 0.001, RPM 17.276; 25 gear mismatches across 6,150 asynchronous pairs.
+- Heading-rate/local-yaw relationship r=-0.984; velocity-derived lateral acceleration/accG X r=0.977; steering/local-yaw r=-0.661; longitudinal acceleration/accG Z r=0.632.
+- 'TyresOut' reached 4; wheel-slip W2 had an implausible extreme outlier. The reported gravel/crash may contribute to transients, but the aggregate probe cannot identify exact incident timing.
+- The unified probe did **not** sustain its 50 Hz target: 27.75 ms mean interval, 2,514 missed slots. The earlier 10 Hz scheduler validation remains a separate pass.
+
+**On-track stop decision:** M1's planned on-track capture is complete. No second drive is requested. The 50 Hz overhead, outlier filtering, event detection and reconnect handling are software/architecture tasks, not reasons to consume another driving session. Keep uncertain channels raw-only.
