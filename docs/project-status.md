@@ -409,3 +409,10 @@ M1 is not complete. The remaining closure work is consolidated in the M1 closure
 5. Complete Windows 10/11 and no-CSP compatibility evidence, architecture decision record, canonical data model, IPC/security/performance plan and implementation backlog.
 
 No additional capture is requested in this status note. First improve the diagnostic tools and define a compact multi-purpose test matrix so each subsequent session answers several specific questions without redundant driving.
+
+
+### Combined probe fixed-rate scheduler — awaiting validation
+
+The combined probe was corrected so the configured sample interval is a monotonic-clock, fixed start-to-start deadline rather than a sleep added after processing. It now reports actual sample intervals, iteration processing time, missed schedule slots and maximum UDP drain batch. Commit: `39b201734f4128b0cf46fb93dd1e727453f38c07`.
+
+One 60-second run is required to validate the scheduler. This is a probe correctness check, not another RPM validation. Do not equate the requested 10 Hz polling rate with the simulator's internal physics update rate.
