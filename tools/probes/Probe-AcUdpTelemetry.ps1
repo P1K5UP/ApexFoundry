@@ -155,7 +155,7 @@ try {
 
     if ($intervalCount -gt 0) {
         Write-Host ("Mean interval between received packets: {0:N2} ms" -f ($intervalTotalMs / $intervalCount))
-        Write-Host ("Observed interval range: {0:N2}–{1:N2} ms" -f $minIntervalMs, $maxIntervalMs)
+        Write-Host ("Observed interval range: {0:N2} to {1:N2} ms" -f $minIntervalMs, $maxIntervalMs)
         if ($lastPacketMs -gt $firstPacketMs) {
             Write-Host ("Observed packet rate across first-to-last packet span: {0:N1} packets/s" -f (($packetCount - 1) / (($lastPacketMs - $firstPacketMs) / 1000.0)))
         }
@@ -169,7 +169,7 @@ try {
 
     Write-Host ""
     Write-Host "No packet payloads were written to disk."
-    Write-Host "Packet rate is an observation at the receiver, not proof of the simulator's internal physics rate."
+    Write-Host "Packet rate is measured at the receiver. It does not establish the simulator internal physics rate."
 }
 finally {
     if ($null -ne $udp) {
