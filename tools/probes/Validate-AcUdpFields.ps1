@@ -69,8 +69,6 @@ function Read-Float([byte[]]$Data, [int]$Offset) {
 $udp = $null
 $physicsMapping = [IntPtr]::Zero
 $physicsView = [IntPtr]::Zero
-$graphicsMapping = [IntPtr]::Zero
-$graphicsView = [IntPtr]::Zero
 $subscribed = $false
 
 try {
@@ -78,11 +76,6 @@ try {
     if ($physicsMapping -eq [IntPtr]::Zero) { throw "Cannot open read-only physics shared memory." }
     $physicsView = [ApexFoundry.AcUdpCompare]::MapViewOfFile($physicsMapping, 0x0004, 0, 0, [UIntPtr]::new([uint64]64))
     if ($physicsView -eq [IntPtr]::Zero) { throw "Cannot map read-only physics shared memory." }
-
-    $graphicsMapping = [ApexFoundry.AcUdpCompare]::OpenFileMapping(0x0004, $false, "Local\acpmf_graphics")
-    if ($graphicsMapping -eq [IntPtr]::Zero) { throw "Cannot open read-only graphics shared memory." }
-    $graphicsView = [ApexFoundry.AcUdpCompare]::MapViewOfFile($graphicsMapping, 0x0004, 0, 0, [UIntPtr]::new([uint64]16))
-    if ($graphicsView -eq [IntPtr]::Zero) { throw "Cannot map read-only graphics shared memory." }
 
     $udp = New-Object System.Net.Sockets.UdpClient
     $udp.Client.ReceiveTimeout = 100
@@ -183,8 +176,6 @@ try {
 
         if (($udpCount % $SharedMemorySampleEveryPackets) -eq 0) {
             $p = [ApexFoundry.AcUdpCompare]::CopyBytes($physicsView, 64)
-            $g = [ApexFoundry.AcUdpCompare]::CopyBytes($graphicsView, 16)
-
             $mThrottle = [double][BitConverter]::ToSingle($p, 4)
             $mBrake = [double][BitConverter]::ToSingle($p, 8)
             $mGear = [double][BitConverter]::ToInt32($p, 16)
@@ -248,6 +239,4 @@ finally {
     if ($null -ne $udp) { $udp.Close() }
     if ($physicsView -ne [IntPtr]::Zero) { [void][ApexFoundry.AcUdpCompare]::UnmapViewOfFile($physicsView) }
     if ($physicsMapping -ne [IntPtr]::Zero) { [void][ApexFoundry.AcUdpCompare]::CloseHandle($physicsMapping) }
-    if ($graphicsView -ne [IntPtr]::Zero) { [void][ApexFoundry.AcUdpCompare]::UnmapViewOfFile($graphicsView) }
-    if ($graphicsMapping -ne [IntPtr]::Zero) { [void][ApexFoundry.AcUdpCompare]::CloseHandle($graphicsMapping) }
 }
