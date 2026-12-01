@@ -56,6 +56,27 @@ The output should be under `target/wasm32-unknown-unknown/release/`. Inspect the
 - Unknown or unverified source units remain excluded from numerical summaries.
 - This prototype remains isolated; do not merge it into the product baseline until M1 review.
 
-## Current execution limitation
+## Verified Windows build (2026-12-01)
 
-The authoring environment used to prepare this initial scaffold did not have `rustc` or `cargo` installed. No build or test result is claimed yet. The first verification must be run on the Windows development machine with the toolchain versions recorded in the M1 evidence log.
+The project owner ran the following successfully on the Windows development machine:
+
+- Rust/Cargo 1.100.1; rustup 1.29.3.
+- `cargo test --locked`: 8 passed, 0 failed.
+- `cargo build --release --locked`: passed.
+- Installed `wasm32-unknown-unknown` and built the release target successfully.
+
+These results confirm compilation and the current unit tests. They do not yet demonstrate execution parity or performance parity between native and WebAssembly.
+
+## Native throughput benchmark
+
+Run the deterministic benchmark in a release build:
+
+```powershell
+cargo run --release --locked --example throughput
+```
+
+It exercises `summarize()` with 1,000, 10,000 and 100,000 samples, includes a small deterministic proportion of rejected observations, performs warm-up iterations, and reports elapsed time, nanoseconds per call and processed samples per second.
+
+Record the CPU model, Windows version, Rust version, power mode, and complete console output. Close other CPU-intensive applications first. Run the command three times and retain all three outputs; do not report only the best run.
+
+**Benchmark limitation:** this is a microbenchmark of one aggregation function. It is not a full telemetry pipeline benchmark, does not measure acquisition latency or UI rendering, and cannot by itself justify a native-versus-WASM performance conclusion. WebAssembly runtime benchmarking and deterministic cross-target output comparison remain the next acceptance gate.
