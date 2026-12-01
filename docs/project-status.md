@@ -427,21 +427,9 @@ Cross-source mean absolute differences in this capture: speed 0.114 km/h, thrott
 **Result:** PASS for the 10 Hz polling scheduler on the tested machine/session. No further capture is needed solely for scheduler validation. This is the probe's polling rate, not AC's internal physics update rate or a universal performance guarantee.
 
 
-### Next action — steering and vehicle-dynamics validation
+### On-track validation status
 
-The combined probe's 10 Hz scheduler is validated: 600 samples in 60 seconds, 100.01 ms mean interval, zero missed schedule slots. Do not repeat that test.
-
-The next diagnostic is [`Probe-AcDynamicsConvention.ps1`](https://github.com/P1K5UP/ApexFoundry/blob/main/tools/probes/Probe-AcDynamicsConvention.ps1), with its protocol in [`docs/ac2014-steering-dynamics-validation.md`](https://github.com/P1K5UP/ApexFoundry/blob/main/docs/ac2014-steering-dynamics-validation.md). It tests steering/yaw sign, heading-rate consistency and lateral/longitudinal acceleration conventions in one 60-second capture. Use the already-tested RSS Formula RSS Supreme / Autodrom Most setup; no setup or compound changes are required.
-
-
-## On-track validation plan — consolidated
-
-The remaining practical simulator checks are now consolidated into one tool: [`Probe-AcUnifiedValidation.ps1`](../tools/probes/Probe-AcUnifiedValidation.ps1), documented in [`ac2014-unified-validation-protocol.md`](ac2014-unified-validation-protocol.md).
-
-**Plan:** one 180-second run on the already-tested RSS Formula RSS Supreme / Autodrom Most Practice setup. It combines steering/dynamics relationships, all previously sampled tyre/wheel channels, vehicle-state fields, session/lap transitions, UDP timing/gaps and UDP/shared-memory comparisons. It targets 50 Hz shared-memory sampling and reports timing/missed slots. It does not save telemetry data.
-
-A second 60-second run is conditional only if Run 1 exposes a specific restart/reinitialization issue. If Run 1 is clean, no second run is required. After the unified capture, the project will stop routine on-track testing and finish M1 through desk research, file-format investigation, compatibility and architecture/performance work. Existing standalone probe results will not be repeated.
-
+The unified 180-second capture is complete. No further on-track testing is planned for M1. The earlier focused dynamics-probe and unified-run instructions above are historical; the final run and stop decision below supersede them.
 
 ## Unified on-track validation — completed
 
@@ -456,3 +444,10 @@ Key results:
 - The unified probe did **not** sustain its 50 Hz target: 27.75 ms mean interval, 2,514 missed slots. The earlier 10 Hz scheduler validation remains a separate pass.
 
 **On-track stop decision:** M1's planned on-track capture is complete. No second drive is requested. The 50 Hz overhead, outlier filtering, event detection and reconnect handling are software/architecture tasks, not reasons to consume another driving session. Keep uncertain channels raw-only.
+
+
+## Current M1 next action — desk-based format inventory
+
+On-track validation is closed. The next active work item is [Issue #5: inventory Assetto Corsa vehicle, setup and offline telemetry formats](https://github.com/P1K5UP/ApexFoundry/issues/5).
+
+This investigation will establish the first-release parser/import support boundary before committing to the detailed architecture. No simulator session or additional user capture is required. After the inventory, proceed to the shared-core/desktop/browser/local-companion architecture decision and implementation backlog.
