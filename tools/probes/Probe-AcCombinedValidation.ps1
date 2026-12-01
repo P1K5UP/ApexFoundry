@@ -179,42 +179,50 @@ try {
             }
         }
 
-        $received=$true
-        while($received) {
+        # Drain only packets already queued. Poll(0) is non-blocking; a blocking
+        # Receive loop here can starve the outer shared-memory sampling loop.
+        $comparisonPacket=$null
+        while($udp.Client.Poll(0,[System.Net.Sockets.SelectMode]::SelectRead)) {
             try {
                 $remote=New-Object System.Net.IPEndPoint ([System.Net.IPAddress]::Any,0)
                 $packet=$udp.Receive([ref]$remote)
-                if($packet.Length -ne 328 -or [char]$packet[0] -ne 'a'){$otherPackets++;continue}
-                if($packet.Length -lt 8){$invalidPackets++;continue}; if((Read-Int $packet 4) -ne 328){$invalidPackets++;continue}
-                $received=$true
-                $tick=[Diagnostics.Stopwatch]::GetTimestamp()
-                if($null -ne $previousUdpTick){Add-Value $intervals ((($tick-$previousUdpTick)*1000.0)/[Diagnostics.Stopwatch]::Frequency)}
-                $previousUdpTick=$tick; $udpCount++
-                $us=Read-Float $packet 8; $ut=Read-Float $packet 56; $ub=Read-Float $packet 60
-                $uc=Read-Float $packet 64; $ur=Read-Float $packet 68; $ust=Read-Float $packet 72
-                $ug=[double](Read-Int $packet 76)
-                $ult=[double][BitConverter]::ToUInt32($packet,40); $upos=Read-Float $packet 308
-                Add-Value $udpStats["UDP speed kmh"] $us; Add-Value $udpStats["UDP throttle"] $ut
-                Add-Value $udpStats["UDP brake"] $ub; Add-Value $udpStats["UDP clutch"] $uc
-                Add-Value $udpStats["UDP steering raw"] $ust; Add-Value $udpStats["UDP RPM"] $ur
-                Add-Value $udpStats["UDP gear raw"] $ug; Add-Value $udpStats["UDP lap time ms"] $ult
-                Add-Value $udpStats["UDP normalized position"] $upos
-                if($null -ne $previousPosition -and $previousPosition -gt 0.8 -and $upos -lt 0.2){$lapWraps++}
-                $previousPosition=$upos
-                if($null -ne $previousLapTime -and $previousLapTime -gt 5000 -and $ult -lt ($previousLapTime-1000)){$lapResets++}
-                $previousLapTime=$ult
-
-                $ms=Read-Float $p 28; $mt=Read-Float $p 4; $mb=Read-Float $p 8
-                $mr=[double][BitConverter]::ToInt32($p,20); $mg=[double][BitConverter]::ToInt32($p,16)
-                Add-Value $diffStats["Speed difference kmh"] ([Math]::Abs($us-$ms))
-                Add-Value $diffStats["Throttle difference"] ([Math]::Abs($ut-$mt))
-                Add-Value $diffStats["Brake difference"] ([Math]::Abs($ub-$mb))
-                Add-Value $diffStats["RPM difference"] ([Math]::Abs($ur-$mr))
-                if($ug -ne $mg){$gearMismatches++}; $compareCount++
             } catch [System.Net.Sockets.SocketException] {
-                if($_.Exception.SocketErrorCode -eq [System.Net.Sockets.SocketError]::TimedOut){$received=$false}
-                else{throw}
+                if($_.Exception.SocketErrorCode -eq [System.Net.Sockets.SocketError]::WouldBlock -or
+                   $_.Exception.SocketErrorCode -eq [System.Net.Sockets.SocketError]::TimedOut) { break }
+                throw
             }
+            if($packet.Length -ne 328 -or [char]$packet[0] -ne 'a'){$otherPackets++;continue}
+            if($packet.Length -lt 8){$invalidPackets++;continue}
+            if((Read-Int $packet 4) -ne 328){$invalidPackets++;continue}
+            $tick=[Diagnostics.Stopwatch]::GetTimestamp()
+            if($null -ne $previousUdpTick){Add-Value $intervals ((($tick-$previousUdpTick)*1000.0)/[Diagnostics.Stopwatch]::Frequency)}
+            $previousUdpTick=$tick; $udpCount++
+            $us=Read-Float $packet 8; $ut=Read-Float $packet 56; $ub=Read-Float $packet 60
+            $uc=Read-Float $packet 64; $ur=Read-Float $packet 68; $ust=Read-Float $packet 72
+            $ug=[double](Read-Int $packet 76)
+            $ult=[double][BitConverter]::ToUInt32($packet,40); $upos=Read-Float $packet 308
+            Add-Value $udpStats["UDP speed kmh"] $us; Add-Value $udpStats["UDP throttle"] $ut
+            Add-Value $udpStats["UDP brake"] $ub; Add-Value $udpStats["UDP clutch"] $uc
+            Add-Value $udpStats["UDP steering raw"] $ust; Add-Value $udpStats["UDP RPM"] $ur
+            Add-Value $udpStats["UDP gear raw"] $ug; Add-Value $udpStats["UDP lap time ms"] $ult
+            Add-Value $udpStats["UDP normalized position"] $upos
+            if($null -ne $previousPosition -and $previousPosition -gt 0.8 -and $upos -lt 0.2){$lapWraps++}
+            $previousPosition=$upos
+            if($null -ne $previousLapTime -and $previousLapTime -gt 5000 -and $ult -lt ($previousLapTime-1000)){$lapResets++}
+            $previousLapTime=$ult
+            # Compare the newest packet drained in this sampling interval with
+            # this shared-memory snapshot; retain all packets for UDP statistics.
+            $comparisonPacket=[pscustomobject]@{Speed=$us;Throttle=$ut;Brake=$ub;RPM=$ur;Gear=$ug}
+        }
+
+        if($null -ne $comparisonPacket) {
+            $ms=Read-Float $p 28; $mt=Read-Float $p 4; $mb=Read-Float $p 8
+            $mr=Read-Float $p 20; $mg=[double](Read-Int $p 16)
+            Add-Value $diffStats["Speed difference kmh"] ([Math]::Abs($comparisonPacket.Speed-$ms))
+            Add-Value $diffStats["Throttle difference"] ([Math]::Abs($comparisonPacket.Throttle-$mt))
+            Add-Value $diffStats["Brake difference"] ([Math]::Abs($comparisonPacket.Brake-$mb))
+            Add-Value $diffStats["RPM difference"] ([Math]::Abs($comparisonPacket.RPM-$mr))
+            if($comparisonPacket.Gear -ne $mg){$gearMismatches++}; $compareCount++
         }
         Start-Sleep -Milliseconds $SampleIntervalMilliseconds
     }
