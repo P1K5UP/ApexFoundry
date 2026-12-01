@@ -218,3 +218,18 @@ The RPM discrepancy also occurred in the prior VRC Formula NA 2018 / Indianapoli
 All four pressure and core-temperature channels changed substantially; units remain unknown. Wear began at 99.500 on each wheel and ended at 99.735, 99.684, 99.820 and 99.791. This small increase means the decreasing-wear interpretation from the earlier fresh-tyre test cannot be generalized across cars/sessions. Wear scale, direction and semantics remain OPEN.
 
 **Evidence classification:** PASS for repeated acquisition and dynamic channel reads on this second car/track; preliminary cross-source agreement for speed, throttle and brake; RPM and universal wear semantics remain OPEN. The two sources are sampled asynchronously and are not atomic.
+
+
+## RPM interpretation diagnostic — RSS Formula RSS Supreme / Autodrom Most
+
+A 60-second instrumented capture produced 450 distinct increasing shared-memory physics packet IDs and 7,398 valid UDP packets, with no malformed packets.
+
+| RPM representation/comparison | Mean RPM or absolute difference | Result |
+|---|---:|---|
+| Shared-memory RPM as Int32 (offset 20) | 7,085.618 RPM mean | Plausible; supported |
+| Same bytes reinterpreted as float | 0.000 RPM throughout | Rejected as the field representation |
+| UDP RPM (offset 68) | 7,044.348 RPM mean | Reference stream |
+| Absolute difference, Int32 vs UDP | 51.528 RPM mean; 1,100.343 max | Close mean agreement; transient outliers remain |
+| Absolute difference, float vs UDP | 7,087.485 RPM mean | Incorrect interpretation |
+
+This supports Int32 for shared-memory RPM and shows that the prior large mismatch was caused by the comparison/pairing path. The earlier timing statistic was only host receive-processing time after dequeue, not a true UDP network arrival timestamp. The probe was revised to drain UDP first and refresh the shared-memory snapshot immediately before comparison. Confirm the revised pairing with one short capture before closing the RPM validation.
