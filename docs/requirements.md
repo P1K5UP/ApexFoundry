@@ -47,7 +47,23 @@ This document defines the functional and quality requirements for the product. R
 | SET-005 | Distinguish model predictions from measured simulator outcomes. | Must |
 | SET-006 | Never guarantee a lap-time improvement. | Must |
 
-## Initial usable release scope\n\nThe first usable release is planned to include a focused offline engineering workflow and basic live Assetto Corsa session monitoring. The following existing requirements form the initial scope baseline; detailed acceptance tests and channel-level availability will be defined during M0/M1 review.\n\n- Vehicle data: VEH-001, VEH-002, VEH-004, VEH-005.\n- Offline telemetry: TEL-001, TEL-003, TEL-004, TEL-005, TEL-007.\n- Basic live acquisition and recording: TEL-002, TEL-006, TEL-008.\n- Lap and sector review: CIR-004, with CIR-003 where the imported or live channels support it.\n- Setup and vehicle context: SET-001 and comparison of baseline versus changed configurations where the available data supports it.\n- Shared application foundation: PLT-001 through PLT-005.\n- Basic live companion: CMP-001, CMP-002, and a limited form of CMP-003.\n\nThe initial live display is limited to verified available session and vehicle measurements. It must not imply that unavailable data is present. Recording must preserve timestamps, units, provenance, and local-first storage.\n\nAdvanced optimization, automated setup recommendations, calibrated driver-acclimatization scores, predictive engineering, and sophisticated live alerts are explicitly outside the first usable release.\n\n## Driver acclimatization and test repeatability
+## Initial usable release scope
+
+The first usable release is planned to include a focused offline engineering workflow and basic live Assetto Corsa session monitoring. The following existing requirements form the initial scope baseline; detailed acceptance tests and channel-level availability will be defined during M0/M1 review.
+
+- Vehicle data: VEH-001, VEH-002, VEH-004, VEH-005.
+- Offline telemetry: TEL-001, TEL-003, TEL-004, TEL-005, TEL-007.
+- Basic live acquisition and recording: TEL-002, TEL-006, TEL-008.
+- Lap and sector review: CIR-004, with CIR-003 where the imported or live channels support it.
+- Setup and vehicle context: SET-001 and comparison of baseline versus changed configurations where the available data supports it.
+- Shared application foundation: PLT-001 through PLT-005.
+- Basic live companion: CMP-001, CMP-002, and a limited form of CMP-003.
+
+The initial live display is limited to verified available session and vehicle measurements. It must not imply that unavailable data is present. Recording must preserve timestamps, units, provenance, and local-first storage.
+
+Advanced optimization, automated setup recommendations, calibrated driver-acclimatization scores, predictive engineering, and sophisticated live alerts are explicitly outside the first usable release.
+
+## Driver acclimatization and test repeatability
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -91,6 +107,12 @@ This document defines the functional and quality requirements for the product. R
 | LEG-005 | Review third-party software, assets, game data, and mod permissions before use or distribution. | Must |
 | LEG-006 | Complete appropriate privacy, security, IP, and legal review before public release. | Must |
 | LEG-007 | Do not publish private telemetry, credentials, personal information, or proprietary game/mod files in the public repository. | Must |
+
+## Platform compatibility
+
+| ID | Requirement | Priority |
+|---|---|---|
+| OPS-007 | Support Windows 10 and Windows 11 for the desktop application and local Assetto Corsa companion, with compatibility verified on both operating systems. | Must |
 
 ## Interface and quality
 
