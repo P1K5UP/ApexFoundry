@@ -166,3 +166,14 @@ A read-only diagnostic has been committed at [tools/probes/Probe-AcUdpTelemetry.
 The documented Kunos protocol reference does not explain how to enable the service. Secondary contemporary project evidence reports that the original PC game may respond without additional enablement, but this must be established by the hands-on test. No configuration change is requested at this stage.
 
 **Next test:** run the UDP probe while AC2014 is active in Practice. Record the console summary. If no handshake response arrives, report that exact result; do not change configuration or firewall settings yet. A no-response result is inconclusive until endpoint, local service state, and possible software conflicts are investigated.
+
+
+### Original AC UDP remote telemetry — PRELIMINARY PASS
+
+The developer ran the read-only UDP probe against the active AC2014 installation. The handshake to `127.0.0.1:9996` returned 408 bytes. During the subsequent 10-second subscription capture, the probe received 1,203 packets: all 1,203 were classified by the documented RTCarInfo first-byte identifier, all were 328 bytes, and no other packet types were observed. Mean inter-arrival interval was 8.32 ms, with an observed range of 0.19 to 28.26 ms. The receive rate across the first-to-last packet span was 120.2 packets/s.
+
+**Assessment:** preliminary PASS for local handshake and continuous receipt of consistently sized RTCarInfo-format packets on the tested installation. This confirms UDP is a viable live-telemetry candidate alongside shared memory.
+
+**Limitations:** the probe did not decode payload fields, so field offsets, alignment, units, scales and semantics remain unvalidated. The observed receiver rate is not proof of the simulator's internal physics update frequency, and this single capture does not establish packet loss, ordering, end-to-end latency or long-duration reliability. No telemetry payload was saved or committed.
+
+**Next:** validate selected RTCarInfo fields against controlled driving actions, then compare channel overlap and gaps between UDP and shared memory. Do not select one interface until the comparison is complete.
