@@ -524,3 +524,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcWheelRadiusConsis
 For most useful results, drive steadily on a straight at moderate speed for most of the capture. Avoid wheelspin, braking and sharp cornering where safe. No setup or assist changes are needed. Share the console summary only.
 
 This is a hypothesis test, not a direct measurement of tyre radius. Slip, wheelspin/lock, cornering, loaded radius, wheel-index ordering, and non-atomic snapshots can affect the result. The probe does not assign wheel indices to physical corners.
+
+
+
+### Wheel angular-speed / effective-radius test — preliminary PASS
+
+The developer ran the read-only `Probe-AcWheelRadiusConsistency.ps1` for 30 seconds. The driving included two turns on an oval and a light wall contact; therefore this was not a perfectly straight-line, constant-condition test.
+
+- Samples above the 5.0 m/s vehicle-speed threshold: 478; below threshold: 0; non-finite values skipped: 0.
+- Implied radius medians, assuming angular speed is rad/s:
+  - Wheel index 1: 0.3355 m (range 0.3219–0.3367 m; 478 samples).
+  - Wheel index 2: 0.3346 m (range 0.3317–0.3356 m; 478 samples).
+  - Wheel index 3: 0.3472 m (range 0.3443–0.3508 m; 478 samples).
+  - Wheel index 4: 0.3472 m (range 0.3453–0.3507 m; 478 samples).
+
+**Assessment:** preliminary PASS for the radians-per-second interpretation. All four implied-radius series are tightly grouped within this capture, and the estimates are physically plausible as effective rolling radii. The two lower and two higher estimates form separate pairs; do not infer front/rear or left/right ordering from this result because wheel-index ordering has not been independently established.
+
+The oval turns can affect the relationship between chassis speed and individual wheel speed because wheels follow different path lengths. The wall contact may have introduced a transient. Slip, wheelspin/lock, loaded radius, tyre condition and non-atomic snapshots also affect the estimate. These are effective-radius estimates under a kinematic hypothesis, not calibrated tyre dimensions.
+
+**Next:** retain wheel angular speed as an observed channel with a supported rad/s interpretation on this test capture; keep physical wheel ordering and calibrated effective radius unresolved. Continue M1 with controlled validation of tyre pressure, temperature and wear semantics, then UDP clutch/steering/lap-time anomalies and session/lap lifecycle. Do not select the acquisition architecture yet.
