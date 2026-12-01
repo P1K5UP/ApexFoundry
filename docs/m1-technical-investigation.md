@@ -784,3 +784,14 @@ Added [`tools/probes/Probe-AcDynamicsConvention.ps1`](https://github.com/P1K5UP/
 - lateral and longitudinal acceleration against body-frame velocity derivatives, including the `omega x velocity` rotating-frame correction.
 
 One 60-second capture on the already-tested RSS Formula RSS Supreme / Autodrom Most setup should answer several related questions. If a check is weak or inconsistent, the affected fields remain raw-only. This probe does not depend on UDP, Content Manager or CSP and creates no files.
+
+
+## Consolidated on-track validation — single unified probe
+
+To avoid repeated isolated simulator sessions, the remaining practical live checks are consolidated into [`tools/probes/Probe-AcUnifiedValidation.ps1`](../tools/probes/Probe-AcUnifiedValidation.ps1), with the procedure in [`docs/ac2014-unified-validation-protocol.md`](ac2014-unified-validation-protocol.md).
+
+The unified probe runs at a 50 Hz target and combines steering/yaw and heading/yaw relationships, velocity-derived acceleration checks, raw dynamics channels, four-wheel tyre and suspension channels, fuel/gear/TC/ABS/pit indicators, graphics session/lap/sector state, UDP stream timing/gaps and overlapping UDP/shared-memory comparisons. It remains read-only and writes no telemetry payloads. Units, axes, signs, wear meaning and event semantics are not automatically accepted from correlations.
+
+**Run plan:** one 180-second capture on the existing RSS Formula RSS Supreme / Autodrom Most Practice setup, with a short stationary pit period at the start/end and normal driving with several left/right turns. A second 60-second run is conditional only if the first reveals a concrete simulator restart/reinitialization concern. If the first run is clean, no second run is required. After this, stop on-track testing; remaining M1 work is desk research, file-format feasibility, compatibility, architecture, performance/security design and documentation.
+
+This unified test supersedes the need to run the standalone dynamics, tyre-channel and combined telemetry probes again. Their prior evidence remains in the historical investigation.
