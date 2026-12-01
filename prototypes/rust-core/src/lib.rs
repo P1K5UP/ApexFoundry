@@ -3,8 +3,10 @@
 //! This crate intentionally has no third-party dependencies. It preserves raw
 //! observations, requires explicit units for normalized values, and excludes
 //! invalid or unverified samples from numerical summaries.
-
-#![forbid(unsafe_code)]
+//!
+//! No unsafe blocks or operations are used. The C ABI export is deliberately
+//! narrow and exists only to verify that both compilation targets expose the
+//! same prototype contract.
 
 /// Prototype contract version. This is not yet a product schema version.
 pub const CORE_CONTRACT_VERSION: u32 = 1;
@@ -57,6 +59,8 @@ pub mod quality {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Sample {
     pub monotonic_ns: u64,
+    pub source_id: u32,
+    pub source_field_id: u32,
     pub source_sequence: Option<u64>,
     pub raw_value: f64,
     pub normalized_value: Option<f64>,
@@ -76,7 +80,7 @@ impl Sample {
             | quality::REJECTED_FROM_CALCULATION;
 
         self.raw_value.is_finite()
-            && self.normalized_value.is_some_and(f64::is_finite)
+            && self.normalized_value.map_or(false, |value| value.is_finite())
             && self.unit != Unit::Unknown
             && (self.quality_flags & BLOCKING) == 0
     }
@@ -87,6 +91,7 @@ pub enum CoreError {
     EmptyInput,
     NoUsableSamples,
     MixedUnits,
+    NonFiniteAggregate,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -128,10 +133,13 @@ pub fn summarize(samples: &[Sample]) -> Result<ChannelSummary, CoreError> {
             Some(_) => {}
         }
 
-        let value = sample.normalized_value.expect("usability check guarantees a value");
+        let value = sample.normalized_value.unwrap_or(f64::NAN);
         minimum = minimum.min(value);
         maximum = maximum.max(value);
         sum += value;
+        if !sum.is_finite() {
+            return Err(CoreError::NonFiniteAggregate);
+        }
         valid_count += 1;
     }
 
@@ -140,7 +148,7 @@ pub fn summarize(samples: &[Sample]) -> Result<ChannelSummary, CoreError> {
     }
 
     Ok(ChannelSummary {
-        unit: unit.expect("at least one valid sample establishes a unit"),
+        unit: unit.unwrap_or(Unit::Unknown),
         input_count: samples.len(),
         valid_count,
         rejected_count,
@@ -163,6 +171,8 @@ mod tests {
     fn sample(value: f64, unit: Unit, timestamp: u64) -> Sample {
         Sample {
             monotonic_ns: timestamp,
+            source_id: 1,
+            source_field_id: 1,
             source_sequence: Some(timestamp),
             raw_value: value,
             normalized_value: Some(value),
@@ -216,6 +226,20 @@ mod tests {
     #[test]
     fn empty_input_is_distinct_from_invalid_input() {
         assert_eq!(summarize(&[]), Err(CoreError::EmptyInput));
+    }
+
+    #[test]
+    fn aggregate_overflow_is_rejected() {
+        let samples = [
+            sample(f64::MAX, Unit::Pascal, 1),
+            sample(f64::MAX, Unit::Pascal, 2),
+        ];
+        assert_eq!(summarize(&samples), Err(CoreError::NonFiniteAggregate));
+    }
+
+    #[test]
+    fn unknown_unit_codes_are_not_mapped() {
+        assert_eq!(Unit::from_code(99), None);
     }
 
     #[test]
