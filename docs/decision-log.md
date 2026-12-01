@@ -14,6 +14,9 @@
 | DEC-010 | 2026-12-01 | First usable release | Target a combined first release: a useful offline engineering workflow plus basic live Assetto Corsa session monitoring and recording. Keep advanced optimization, driver acclimatization scoring, and sophisticated race-engineer recommendations for later stages. |
 | DEC-011 | 2026-12-01 | Operating systems | Windows 10 is the initial development and test environment; Windows 10 and Windows 11 are both intended desktop support targets. Compatibility must be verified on both rather than assumed. |
 
+### Simulator target clarification
+The initial target is the original Assetto Corsa released in 2014. Assetto Corsa Competizione is not included in the initial simulator target. Support for other simulators would require a separately reviewed scope decision.
+
 ## Decision details
 
 ### Driver acclimatization and repeatability
