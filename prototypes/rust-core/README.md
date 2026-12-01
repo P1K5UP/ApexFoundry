@@ -118,3 +118,13 @@ Safety and interpretation limits:
 - This is a short acquisition-path prototype, not an end-to-end performance benchmark or production adapter.
 - If the game is not in an active session or UDP telemetry is unavailable, the probe reports the relevant connection failure; it must not be interpreted as proof that the interface is unsupported.
 - No further on-track driving is requested. A stationary active session is sufficient for this check.
+
+
+### Acquisition spike correction
+
+The first owner run exposed two harness defects: the main collector exited early when both worker threads failed to connect, and Windows UDP `ConnectionReset` (WSAECONNRESET / 10054) was treated as fatal during the handshake. Both are corrected on the prototype branch:
+- the collector now honours the full requested capture duration even when a source is unavailable;
+- UDP connection-reset indications during handshake/receive are treated as transient no-data conditions, allowing the bounded handshake retry window to complete;
+- the output should therefore report the actual capture duration and preserve the source-unavailable status rather than ending at 0.00 seconds.
+
+The first run itself yielded no telemetry and is not an acquisition pass. The shared-memory error indicates the named mapping was absent at the time of the run. Before the next attempt, verify AC2014 is open, fully loaded into an active session, and that the three mappings are visible with the existing PowerShell probe. No driving is needed; remain stationary in the pits. Then rerun the Rust spike.
