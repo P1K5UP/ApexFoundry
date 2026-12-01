@@ -132,3 +132,8 @@ This direction aims to minimise duplicated logic and dependencies while preservi
 ## Reassessment note — 2026-12-01
 
 The initial preference for C# as the first companion benchmark candidate is superseded by the more current [M1 Technology Decision Assessment](m1-technology-decision-assessment.md). Current Microsoft .NET 10 support documentation limits its Windows 10 support matrix to LTSC/Enterprise editions, which is not a clean fit for the project's broad Windows 10 compatibility target. The new leading candidate is Tauri 2 + Rust companion + shared TypeScript engineering core, SQLite-first storage and named-pipe IPC. This remains a recommendation pending a prototype and project-owner approval, not an accepted implementation decision.
+
+
+## Rust-first direction update — 2026-12-01
+
+The project owner approved testing a Rust-first architecture in the disposable prototype. The leading proposal is now a UI-independent Rust engineering core compiled natively for desktop and to WebAssembly for browser analysis, with Rust owning acquisition, parsing, calculations and storage. TypeScript is retained primarily for UI/presentation. This supersedes the earlier TypeScript-first shared-core proposal as the preferred direction, but remains subject to native/WASM parity, performance and compatibility evidence.
