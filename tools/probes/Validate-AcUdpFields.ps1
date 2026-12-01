@@ -6,8 +6,8 @@
 
 [CmdletBinding()]
 param(
-    [ValidateRange(5, 120)]
-    [int]$CaptureSeconds = 120,
+    [ValidateRange(5, 300)]
+    [int]$CaptureSeconds = 240,
     [ValidateRange(1, 1000)]
     [int]$SharedMemorySampleEveryPackets = 12,
     [string]$ServerAddress = "127.0.0.1",
