@@ -179,3 +179,14 @@ All four wheels began at pressure 31.882, core temperature approximately 12.02, 
 Pressure and temperature are clearly dynamic per wheel, but units remain unverified. Raw temperature values must not yet be labelled Celsius.
 
 **Next:** investigate physical wheel index mapping and verify the wear convention on another car/compound when practical. No immediate repeat on the same car is needed.
+
+
+## Wheel-array ordering and Indianapolis cross-check
+
+An original-AC telemetry reader explicitly documents the wheel-array order as FL, FR, RL, RR; the original-AC CSP helper confirms the corresponding four-element fields. Working mapping: index 1 FL, 2 FR, 3 RL, 4 RR.
+
+Sources: https://github.com/nobonobo/ac-telemetry and https://github.com/ac-custom-shaders-patch/acc-extension-apps/blob/master/apps/python/AccExtHelper/sim_info.py
+
+The Indianapolis oval is suitable for a cross-check of inside/outside loading during sustained left turns. It cannot independently establish front-versus-rear ordering. Banking, speed, aero balance and setup affect the load pattern.
+
+Suggested cross-check: `Probe-AcPhysicsChannels.ps1 -CaptureSeconds 60` during steady laps; review wheel-load and suspension-travel patterns alongside lateral acceleration and steering. No setup changes. Read-only. Physical cross-check is pending.
