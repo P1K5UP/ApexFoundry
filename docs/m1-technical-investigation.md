@@ -559,3 +559,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcTyreChannelBehavi
 Suggested sequence: begin stationary in the pits briefly, drive normally for most of the capture, and return to the pits near the end if practical. Do not deliberately overheat, lock, spin or damage the tyres. Share the console summary only.
 
 The probe deliberately makes no assumptions about pressure units, temperature units, wear scale/direction, or physical wheel ordering. A short capture may show pressure and temperature response but may be too short to resolve wear progression. This is a channel-behaviour test, not a setup recommendation or full semantic validation.
+
+
+**PowerShell 5.1 compatibility correction:** The first published script contained Unicode dash characters in output labels. The probe has been revised to use ASCII-only text so Windows PowerShell 5.1 can parse the downloaded UTF-8-without-BOM script reliably. Use the latest version from the repository before running the test.
