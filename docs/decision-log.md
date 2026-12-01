@@ -20,6 +20,7 @@
 | DEC-016 | 2026-12-01 | Comparison validity | Evaluate relevant condition differences and data quality before treating laps or segments as comparable. Disclose known and unknown context, lower confidence or flag/exclude materially non-comparable data, and explain the limitation rather than presenting misleading precision. |
 | DEC-017 | 2026-12-01 | Driving weakness analysis | Analyse eight driving/vehicle areas where reliable data permits, but make the first usable release focus on measured differences, visual comparisons, and evidence-backed observations. Defer advanced automated diagnoses and improvement recommendations for progressive validation. |
 | DEC-018 | 2026-12-01 | Live engineering interface | Preserve comprehensive capability-aware telemetry capture independently of display complexity, and provide both a compact driver-focused view and a detailed engineer-workstation view suitable for a second monitor. |
+| DEC-019 | 2026-12-01 | Live-session review | Permit review of completed laps and available trends during an active recording session, provided analysis is isolated or scheduled so it cannot compromise telemetry capture reliability or simulator performance. |
 
 ### Simulator target clarification
 The initial target is the original Assetto Corsa released in 2014. Assetto Corsa Competizione is not included in the initial simulator target. Support for other simulators would require a separately reviewed scope decision.
@@ -52,6 +53,10 @@ Lap comparisons should use track-distance alignment as the primary method when r
 Analysis should identify specific locations or driving phases where performance differs, quantify time or channel deltas where the data supports reliable measurement, and explain potential causes and improvement opportunities. It must distinguish direct measurements from inferred explanations and recommendations, disclose relevant assumptions and uncertainty, and avoid presenting speculative diagnoses as facts. Simple summaries and deeper engineering investigation should be views of the same underlying evidence.
 
 
+
+
+### Reviewing a session while recording
+The live engineer workstation should allow users to inspect completed laps and available session trends while the recorder continues capturing the active session. Recording reliability and low simulator overhead take priority: analysis must not block, delay, or silently drop source telemetry. The technical design should isolate or appropriately schedule analysis work, expose recording health, and make any data gaps visible. The exact live-analysis features and performance limits will be established through M1 investigation and testing.
 
 ### Comprehensive capture and layered live views
 ApexFoundry should collect and preserve as much useful data as supported, permitted interfaces reliably expose, subject to capability detection, data quality, privacy, and performance constraints. The amount of data captured must not be reduced merely because the user chooses a simpler display. Users should be able to move between a compact, easy-to-read driver-focused view and a detailed engineer-workstation view without changing the underlying recording scope. The detailed workstation should be suitable for use on a second monitor; the compact view should prioritize glanceable information and minimizing driver distraction. Exact layouts, displayed channels, and interaction behaviour remain subject to usability testing and M1 architecture work.
