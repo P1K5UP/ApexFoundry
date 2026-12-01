@@ -6,7 +6,7 @@ This document defines the functional and quality requirements for the product. R
 
 | ID | Requirement | Priority |
 |---|---|---|
-| VEH-001 | Read supported Assetto Corsa vehicle configuration and setup data. | Must |
+| VEH-001 | Read supported original Assetto Corsa (2014) vehicle configuration and setup data. | Must |
 | VEH-002 | Build a capability profile for each vehicle from the data actually available. | Must |
 | VEH-003 | Support Kunos and modded cars where formats and permissions allow. | Must |
 | VEH-004 | Identify missing, malformed, unsupported, or ambiguous parameters. | Must |
@@ -49,7 +49,7 @@ This document defines the functional and quality requirements for the product. R
 
 ## Initial usable release scope
 
-The first usable release is planned to include a focused offline engineering workflow and basic live Assetto Corsa session monitoring. The following existing requirements form the initial scope baseline; detailed acceptance tests and channel-level availability will be defined during M0/M1 review.
+The first usable release is planned to include a focused offline engineering workflow and basic live original Assetto Corsa (2014) session monitoring. The following existing requirements form the initial scope baseline; detailed acceptance tests and channel-level availability will be defined during M0/M1 review.
 
 - Vehicle data: VEH-001, VEH-002, VEH-004, VEH-005.
 - Offline telemetry: TEL-001, TEL-003, TEL-004, TEL-005, TEL-007.
@@ -78,7 +78,7 @@ Advanced optimization, automated setup recommendations, calibrated driver-acclim
 
 | ID | Requirement | Priority |
 |---|---|---|
-| CMP-001 | Connect locally to a running Assetto Corsa session through a supported interface. | Initial release target |
+| CMP-001 | Connect locally to a running original Assetto Corsa (2014) session through a supported interface. | Initial release target |
 | CMP-002 | Collect useful available session and telemetry data without modifying the game. | Initial release target |
 | CMP-003 | Present a basic live view of verified available vehicle and session information. | Initial release target |
 | CMP-004 | Compare current laps and sectors with selected references. | Future |
