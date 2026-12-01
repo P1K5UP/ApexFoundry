@@ -29,6 +29,8 @@ Important limitations:
 - UDP delivery characteristics, packet loss, ordering, timestamps, and reconnect behaviour need measurement.
 - The protocol's per-physics-step statement must be confirmed empirically, not treated as a guaranteed sample rate.
 
+A first read-only availability probe has been added at [tools/probes/Probe-AcSharedMemory.ps1](../tools/probes/Probe-AcSharedMemory.ps1). It attempts read access to the three named mappings and reports whether Windows can open them. It does not read or parse telemetry values and does not modify simulator data. Run it only while AC2014 is in an active driving session. A successful result confirms mapping availability only; structure correctness and data quality still require separate tests.
+
 ### Original AC Windows shared memory
 
 Community C# readers describe three named shared-memory regions for static information, physics, and graphics/session information, with event/polling wrappers. One MIT-licensed example reports configurable polling intervals and uses a 10 ms default physics polling interval; that is the wrapper's polling choice, not proof of the simulator's internal update rate. See [rsys-dev/accsharedmemory](https://github.com/rsys-dev/accsharedmemory) and its upstream reference to the original Assetto Corsa shared-memory forum thread.
