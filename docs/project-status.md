@@ -202,3 +202,12 @@ At 194 paired observations, mean absolute differences against nearby shared-memo
 ### Next live-data test — full-lap progression
 
 The UDP validation probe now defaults to a 120-second capture and reports normalized track-position first/last values, likely position-wrap count, lap-time first/last values, and likely lap-timer reset count. These counters are diagnostic heuristics, not definitive event detection. The next test is to begin near the start/finish line and complete at least one full lap during the capture, validating position progression and lap-time behaviour. The probe remains read-only and does not save telemetry payloads.
+
+
+### UDP follow-up — full-lap test not yet completed
+
+A further 20-second local capture at Spa returned 2,548 valid 328-byte RTCarInfo packets and no malformed/other packets. The developer had not progressed beyond the first hairpin at Turn 1 when capture ended, so this is not a full-lap test. Overlapping UDP/shared-memory channels continued to agree closely overall (212 pairs; zero gear mismatches; mean absolute differences: speed 0.027 km/h, throttle 0.0009, brake 0.0001, RPM 3.0).
+
+Several parsed values need further validation: clutch remained fixed at 1.000; steering reached 250; lap time reached a minimum of 8 ms; and normalized track position spanned 0.0000–0.9999 despite the short driving sequence. Do not treat these as validated fields or infer a completed lap from the position range. The throttle maximum difference was 0.1200, larger than in the previous capture.
+
+The local script used for this run reported a 20-second capture. The repository probe has now been updated to default to 240 seconds (configurable up to 300 seconds) for longer circuits such as Spa. Next: replace the local copy, confirm it prints a 240-second capture, and perform a deliberate full-lap test. Continue to treat position wraps and lap-time resets as diagnostic indicators pending validation.
