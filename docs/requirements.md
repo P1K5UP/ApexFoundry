@@ -1,88 +1,96 @@
-# Product Requirements
+# ApexFoundry Requirements
 
-**Status:** Initial requirements baseline — pending project approval.
+This document defines the functional and quality requirements for the product. Requirement identifiers are used to connect product behaviour to design, implementation, and verification.
 
-Requirement identifiers are stable references for architecture, implementation, verification, and change control.
+## Vehicle data
 
-## 1. Vehicle data and setup
+| ID | Requirement | Priority |
+|---|---|---|
+| VEH-001 | Read supported Assetto Corsa vehicle configuration and setup data. | Must |
+| VEH-002 | Build a capability profile for each vehicle from the data actually available. | Must |
+| VEH-003 | Support Kunos and modded cars where formats and permissions allow. | Must |
+| VEH-004 | Identify missing, malformed, unsupported, or ambiguous parameters. | Must |
+| VEH-005 | Preserve source, units, and parsing confidence for vehicle values. | Must |
+| VEH-006 | Never modify original vehicle physics files. | Must |
 
-| ID | Requirement | Priority | Status |
-|---|---|---|---|
-| VEH-001 | Support original Assetto Corsa as the initial simulator target. | Must | Proposed |
-| VEH-002 | Support Kunos and modded vehicles through capability detection. | Must | Proposed |
-| VEH-003 | Identify available configuration parameters and report unsupported or missing data. | Must | Proposed |
-| VEH-004 | Preserve source provenance for parsed vehicle and setup values. | Must | Proposed |
-| VEH-005 | Do not modify original vehicle physics files. | Must | Proposed |
-| VEH-006 | Associate setup records with vehicle, circuit, session, and test conditions. | Should | Proposed |
+## Telemetry and session data
 
-## 2. Telemetry and session recording
+| ID | Requirement | Priority |
+|---|---|---|
+| TEL-001 | Import supported telemetry files for offline analysis. | Should |
+| TEL-002 | Investigate live telemetry acquisition from an active Assetto Corsa session. | Must |
+| TEL-003 | Detect available channels and describe unavailable channels. | Must |
+| TEL-004 | Preserve timestamps, units, sampling characteristics, and data provenance. | Must |
+| TEL-005 | Synchronize channels for analysis by time and, where possible, track distance. | Should |
+| TEL-006 | Capture useful session context where available, including car, track, session, lap, conditions, and stint information. | Should |
+| TEL-007 | Keep recorded telemetry local by default. | Must |
+| TEL-008 | Measure the companion's performance overhead and data-capture reliability. | Must |
 
-| ID | Requirement | Priority | Status |
-|---|---|---|---|
-| TEL-001 | Provide a local companion application for Assetto Corsa integration, subject to interface feasibility. | Must | Proposed |
-| TEL-002 | Capture available live telemetry during a simulator session. | Must | Proposed |
-| TEL-003 | Record lap, sector, stint, and session context where available. | Must | Proposed |
-| TEL-004 | Associate captured data with vehicle, circuit, setup, conditions, and session identity. | Must | Proposed |
-| TEL-005 | Detect and record channel availability, sampling characteristics, and data quality. | Must | Proposed |
-| TEL-006 | Support import of compatible recorded telemetry files. | Should | Proposed |
-| TEL-007 | Handle session interruption, missing samples, invalid values, and reconnects without corrupting existing records. | Must | Proposed |
-| TEL-008 | Keep captured data local by default. | Must | Proposed |
+## Circuit and performance analysis
 
-## 3. Driver feedback and confidence
+| ID | Requirement | Priority |
+|---|---|---|
+| CIR-001 | Represent a lap and circuit using available positional and track data. | Should |
+| CIR-002 | Visualize recorded racing line and distinguish it from estimated or validated reference lines. | Should |
+| CIR-003 | Visualize speed, braking, throttle, steering, and performance deltas where channels permit. | Should |
+| CIR-004 | Support lap, sector, and corner comparisons. | Must |
+| CIR-005 | Account for differing conditions and invalid comparison segments where data permits. | Should |
 
-| ID | Requirement | Priority | Status |
-|---|---|---|---|
-| DRV-001 | Record structured driver feedback and associate it with the relevant session and test context. | Must | Proposed |
-| DRV-002 | Support feedback by lap, sector, and corner where sufficient circuit references exist. | Should | Proposed |
-| DRV-003 | Distinguish subjective driver feedback from telemetry measurements. | Must | Proposed |
-| CONF-001 | Develop confidence indicators based on repeatability, data quality, test comparability, and feedback consistency. | Should | Proposed |
-| CONF-002 | Separate driver familiarity, test repeatability, data quality, and model confidence. | Must | Proposed |
-| CONF-003 | Explain the evidence and limitations behind each confidence result. | Must | Proposed |
-| CONF-004 | Do not treat confidence as a direct measure of driver pace or skill. | Must | Proposed |
+## Setup engineering
 
-## 4. Engineering analysis and optimization
+| ID | Requirement | Priority |
+|---|---|---|
+| SET-001 | Analyse setup parameters that are actually available for the selected car. | Must |
+| SET-002 | Explain the expected effect and assumptions behind each proposed adjustment. | Must |
+| SET-003 | Generate candidate setup changes subject to vehicle-specific constraints. | Should |
+| SET-004 | Compare baseline and changed setups using repeatable simulator tests. | Must |
+| SET-005 | Distinguish model predictions from measured simulator outcomes. | Must |
+| SET-006 | Never guarantee a lap-time improvement. | Must |
 
-| ID | Requirement | Priority | Status |
-|---|---|---|---|
-| ENG-001 | Combine parsed vehicle data, measured telemetry, driver feedback, mathematical models, and simulator validation. | Must | Proposed |
-| ENG-002 | Classify values as measured, parsed, derived, estimated, or predicted. | Must | Proposed |
-| ENG-003 | Display units, assumptions, limitations, and relevant data quality. | Must | Proposed |
-| ENG-004 | Compare baseline and candidate setup tests under comparable conditions. | Must | Proposed |
-| ENG-005 | Generate candidate setup changes with supporting reasoning. | Should | Proposed |
-| ENG-006 | Never present an unvalidated prediction as a proven improvement or guarantee. | Must | Proposed |
+## Driver acclimatization and test repeatability
 
-## 5. Circuit analysis
+| ID | Requirement | Priority |
+|---|---|---|
+| DRI-001 | Develop a driver-acclimatization measure based on observed circuit-driving evidence. | Future |
+| DRI-002 | Evaluate line, braking, speed, throttle, and corner-execution consistency where data is available. | Future |
+| DRI-003 | Keep circuit familiarity distinct from test-run repeatability. | Must |
+| DRI-004 | Incorporate structured driver feedback without pretending subjective states can be read directly from telemetry. | Future |
+| DRI-005 | Account for traffic, fuel, tyres, weather, track evolution, and setup changes when comparing runs where possible. | Future |
+| DRI-006 | Explain the evidence and uncertainty behind any familiarity or repeatability score. | Future |
 
-| ID | Requirement | Priority | Status |
-|---|---|---|---|
-| CIR-001 | Build circuit representations from available position and track data. | Should | Proposed |
-| CIR-002 | Display recorded driving lines and distinguish them from estimated or optimized lines. | Should | Proposed |
-| CIR-003 | Support speed, braking, throttle, steering, and performance-delta overlays. | Should | Proposed |
-| CIR-004 | Link driver feedback and telemetry observations to circuit locations where possible. | Could | Proposed |
+## Live race-engineer companion
 
-## 6. Privacy, security, and intellectual property
+| ID | Requirement | Priority |
+|---|---|---|
+| CMP-001 | Connect locally to a running Assetto Corsa session through a supported interface. | Future |
+| CMP-002 | Collect useful available session and telemetry data without modifying the game. | Future |
+| CMP-003 | Present a live engineering view of vehicle, driver, stint, and session information. | Future |
+| CMP-004 | Compare current laps and sectors with selected references. | Future |
+| CMP-005 | Identify trends and present relevant information without distracting the driver. | Future |
+| CMP-006 | Distinguish live measurements, inferred values, and recommendations. | Must |
+| CMP-007 | Continue to function privately and locally by default. | Must |
 
-| ID | Requirement | Priority | Status |
-|---|---|---|---|
-| LEG-001 | Store user projects, telemetry, setup data, and driver notes locally by default. | Must | Proposed |
-| LEG-002 | Do not require an account for the initial version unless a documented need is approved. | Must | Proposed |
-| LEG-003 | Do not include optional tracking, analytics, advertising, or telemetry uploads in the initial version. | Must | Proposed |
-| LEG-004 | Require clear user choice and documented data handling for future sharing or remote processing. | Must | Proposed |
-| LEG-005 | Review third-party software, assets, game data, and mod licenses before use or distribution. | Must | Proposed |
-| LEG-006 | Complete applicable privacy, security, and legal review before public release. | Must | Proposed |
-| LEG-007 | Keep credentials, private telemetry, personal data, and proprietary content out of the public repository. | Must | Proposed |
+## Privacy, security, and legal
 
-## 7. Interface, accessibility, and cost
+| ID | Requirement | Priority |
+|---|---|---|
+| LEG-001 | Keep user projects and telemetry local by default. | Must |
+| LEG-002 | Do not require an account for the initial product unless a need is justified and approved. | Must |
+| LEG-003 | Do not include optional tracking, advertising, analytics, or telemetry upload in the initial product. | Must |
+| LEG-004 | Make future sharing or remote processing explicit and user-controlled. | Must |
+| LEG-005 | Review third-party software, assets, game data, and mod permissions before use or distribution. | Must |
+| LEG-006 | Complete appropriate privacy, security, IP, and legal review before public release. | Must |
+| LEG-007 | Do not publish private telemetry, credentials, personal information, or proprietary game/mod files in the public repository. | Must |
 
-| ID | Requirement | Priority | Status |
-|---|---|---|---|
-| UX-001 | Provide light and dark themes using graphite, white, and orange. | Should | Proposed |
-| UX-002 | Follow operating-system appearance by default and provide an in-app override. | Should | Proposed |
-| UX-003 | Support readable contrast, keyboard navigation, and reduced motion. | Should | Proposed |
-| OPS-001 | Make the product free to use. | Must | Proposed |
-| OPS-002 | Minimize recurring operating costs, targeting approximately €0 where practical. | Must | Proposed |
-| OPS-003 | Minimize dependencies and assess maintenance, security, and licensing. | Should | Proposed |
+## Interface and quality
 
-## Requirement status
+| ID | Requirement | Priority |
+|---|---|---|
+| UX-001 | Provide light and dark themes using graphite, white, and orange. | Should |
+| UX-002 | Follow OS appearance by default and provide an in-app override. | Should |
+| UX-003 | Support readable contrast, keyboard interaction, and reduced motion. | Should |
+| OPS-001 | Keep the product free to use and minimize recurring costs. | Must |
+| OPS-002 | Minimize dependencies and review their maintenance, security, and licenses. | Should |
+| OPS-003 | Handle corrupt, incomplete, and unsupported input safely. | Must |
 
-Proposed requirements are not approved until reviewed. Changes to approved requirements must retain traceability and be reflected in the decision log, architecture, tests, and product documentation.
+Requirements marked Future describe intended product capabilities, not implemented functionality.
