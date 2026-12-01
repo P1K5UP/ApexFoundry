@@ -12,7 +12,15 @@ The chosen product direction is one shared, interface-independent engineering co
 
 The intended platform includes vehicle data interpretation, telemetry and circuit analysis, setup engineering, and eventually a local live race-engineer companion. Driver acclimatization and test repeatability are included in future product scope, based on evidence and structured driver feedback.
 
-## First usable release direction\n\n**Selected:** a combined first release with a focused offline engineering workflow and basic live Assetto Corsa session monitoring/recording. The desktop application is the primary live interface; the browser interface supports suitable offline analysis. Both share the same engineering core. Advanced setup optimization, driver-acclimatization scoring, predictive recommendations, and sophisticated live alerts are deferred. This target remains subject to M1 feasibility checks and measurable acceptance criteria.\n\n## Repository contents
+## First usable release direction
+
+**Selected:** a combined first release with a focused offline engineering workflow and basic live Assetto Corsa session monitoring/recording. The desktop application is the primary live interface; the browser interface supports suitable offline analysis. Both share the same engineering core. Advanced setup optimization, driver-acclimatization scoring, predictive recommendations, and sophisticated live alerts are deferred. This target remains subject to M1 feasibility checks and measurable acceptance criteria.
+
+## Operating-system target
+
+Windows 10 is the initial development and test environment. Windows 10 and Windows 11 are both intended desktop support targets. Compatibility still needs to be established through testing; minimum supported builds and any OS-specific limitations remain open for M1.
+
+## Repository contents
 
 - README and product definition.
 - Requirements register.
