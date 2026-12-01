@@ -236,3 +236,42 @@ Add these tests to the M1 prototype gate:
 - verify restrictive CSP blocks unexpected remote scripts, frames, objects and connections;
 - verify a compromised/untrusted imported project cannot invoke native commands or escape its selected import/export scope;
 - inventory exact Rust crates, frontend packages, licenses, versions and known advisories before approving the prototype dependency set.
+
+
+## 14. Rust-first refinement — project-owner preference recorded
+
+The project owner approved proceeding with the disposable prototype and expressed a strong preference for implementing as much of ApexFoundry as practical in Rust because live race/session monitoring makes efficiency and predictable performance important. The architecture recommendation is therefore refined from a TypeScript-first engineering core to a **Rust-first shared engineering core**.
+
+### Revised proposed division
+
+- **Rust native core:** canonical domain logic, telemetry normalization and validation, channel/time alignment, lap and sector processing, vehicle/setup parsing, engineering calculations, optimization, data-quality/provenance rules and storage operations.
+- **Rust acquisition service:** original AC shared-memory and UDP adapters, independent receive/poll loops, timestamping, bounded queues, recording, lifecycle recovery and health reporting.
+- **Rust desktop host:** Tauri backend, process supervision, local permissions, IPC and native integration.
+- **Rust/WebAssembly shared core:** compile the same UI-independent Rust core to WebAssembly for browser-based offline analysis where the required APIs and performance are suitable.
+- **TypeScript UI:** desktop/browser presentation, charts, controls, navigation and accessibility. It must not duplicate authoritative engineering calculations.
+- **SQLite:** accessed through the Rust storage layer; UI code does not write directly to the database.
+
+### Why this is the preferred direction
+
+Rust allows native compiled code, explicit memory ownership and control over concurrency. It is a strong fit for continuous acquisition, bounded queues and data processing. The same Rust domain logic may also be compiled to WebAssembly, reducing the risk that browser and desktop calculations drift apart.
+
+This is not a claim that Rust is automatically faster than every alternative in every workload. Optimized C++ can be comparable, and modern JavaScript engines can be very fast for suitable workloads. The project will measure actual ApexFoundry workloads rather than choose based on language reputation.
+
+### WebAssembly constraints
+
+The browser build must be treated as a distinct runtime target, not assumed to behave identically to native Rust. It has different filesystem, threading, memory and browser API constraints. The prototype must verify:
+- identical deterministic fixture outputs between native Rust and Rust/WASM;
+- realistic large-session analysis latency and peak memory in both targets;
+- browser execution off the main UI thread for heavy work;
+- graceful behaviour where browser threading/shared-memory features are unavailable;
+- explicit import/export through user-selected files in the static browser application.
+
+The native desktop build remains authoritative for live capture and local recording. The browser build is initially an offline analysis target.
+
+### Revised prototype comparison
+
+The prototype must compare the Rust core compiled natively and to WebAssembly against a small TypeScript baseline on representative deterministic workloads. The TypeScript baseline is a benchmark reference only, not a commitment to maintain two production calculation engines. Record throughput, latency percentiles, peak memory, startup/initialization cost and UI responsiveness. If WebAssembly is unsuitable for a specific browser workload, the product may retain the same Rust logic in desktop and provide a documented browser fallback or defer that workflow; do not silently reimplement different engineering maths in TypeScript.
+
+### Decision status
+
+The project owner has approved testing the Rust-first direction in the disposable M1 prototype. This does **not** yet approve the final implementation stack or authorize full product implementation. Tauri 2, native Rust core/service, Rust/WASM browser core, TypeScript UI, SQLite and named-pipe IPC remain proposed until the prototype passes its acceptance gates.
