@@ -12,7 +12,7 @@
 | DEC-008 | 2026-12-01 | Software license | Adopt PolyForm Noncommercial License 1.0.0 for project-owned software, with the required notice `Copyright 2026 P1K5UP`. Commercial purposes require separate permission. |
 | DEC-009 | 2026-12-01 | Project model | ApexFoundry is intended to be free to access and source-available for permitted noncommercial purposes. It is not formally OSI open-source. Contribution governance remains open. |
 | DEC-010 | 2026-12-01 | First usable release | Target a combined first release: a useful offline engineering workflow plus basic live Assetto Corsa session monitoring and recording. Keep advanced optimization, driver acclimatization scoring, and sophisticated race-engineer recommendations for later stages. |
-| DEC-011 | 2026-12-01 | Operating systems | Windows 10 is the initial development and test environment; Windows 10 and Windows 11 are both intended desktop support targets. Compatibility must be verified on both rather than assumed. |
+| DEC-011 | 2026-12-01 | Operating systems | Windows 10 is the initial development and test environment; Windows 10 and Windows 11 are both intended desktop support targets. Compatibility must be verified on both rather than assumed. |\n| DEC-012 | 2026-12-01 | Telemetry recording | Default to automatic recording when driving is detected, while providing a future user setting to choose automatic, manual start, or prompt-before-recording modes. |
 
 ### Simulator target clarification
 The initial target is the original Assetto Corsa released in 2014. Assetto Corsa Competizione is not included in the initial simulator target. Support for other simulators would require a separately reviewed scope decision.
@@ -36,7 +36,7 @@ The first usable release will combine a focused offline engineering workflow wit
 
 This is a scope direction, not a promise that every data channel or workflow will be available. Exact acceptance criteria and feasibility depend on M1 investigation and testing. Advanced setup optimization, calibrated driver-acclimatization scoring, predictive engineering, and sophisticated live alerts/recommendations are deliberately deferred.
 
-### Free, source-available noncommercial project
+### Telemetry recording behaviour\nThe intended default is automatic recording once ApexFoundry reliably detects that the user is driving in an active Assetto Corsa session. A user preference must allow switching among automatic recording, manual start, and prompt-before-recording. The exact driving-detection conditions, transition handling, and safeguards against unintended or duplicate recordings must be established through M1 investigation and testing. Recording remains local by default.\n\n### Free, source-available noncommercial project
 The project is intended to be free to access and use for purposes permitted by PolyForm Noncommercial License 1.0.0. The license permits noncommercial use, modification, and redistribution subject to its terms, but does not permit commercial purposes without separate permission from the relevant rights holder. ApexFoundry is therefore source-available, not formally OSI open-source. The license covers only project-owned material expressly offered under it; third-party components and assets retain their own terms. Contribution governance and ownership records remain to be established.
 
 Changes to these positions must be recorded with their rationale and impact on requirements and architecture.
