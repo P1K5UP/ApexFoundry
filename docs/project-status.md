@@ -186,3 +186,14 @@ A read-only [Validate-AcUdpFields.ps1](../tools/probes/Validate-AcUdpFields.ps1)
 The parser offsets are grounded in the original protocol description and independent implementations but remain to be verified against controlled actions on the developer's installation. The next test is a 20-second controlled Practice capture: stationary/coasting briefly, throttle and acceleration with gear changes, then braking when safe. Small differences between UDP and shared-memory readings are expected because the two interfaces are not sampled atomically.
 
 No architecture choice has been made; both interfaces remain candidates.
+
+
+### UDP field validation and shared-memory comparison — preliminary PASS
+
+The developer completed a 20-second controlled capture using `Validate-AcUdpFields.ps1`: 2,329 valid 328-byte RTCarInfo packets, zero invalid packets and zero other packets. UDP channels responded plausibly: speed 0–132.63 km/h, throttle 0–1, brake 0–1, RPM 900–9,267, raw gear 1–4, and normalized track position 0.0654–0.1072. Mean UDP inter-arrival interval was 8.59 ms (range 0.88–62.58 ms).
+
+At 194 paired observations, mean absolute differences against nearby shared-memory reads were 0.014 km/h speed, 0.0002 throttle, 0.0001 brake, and 5.2 RPM; raw gear had zero mismatches. Maximum absolute differences were 0.126 km/h, 0.0119, 0.0163, and 157.8 RPM respectively.
+
+**Assessment:** preliminary PASS for plausible selected UDP field response and strong agreement of overlapping channels on this installation. These are near-time, non-atomic reads. Steering scale, full-lap position progression, lap/sector/session transitions, and long-duration packet reliability remain unvalidated.
+
+**Next:** run a full-lap validation of normalized track position and lap-time behavior, then build the UDP/shared-memory channel-coverage matrix before selecting an acquisition strategy.
