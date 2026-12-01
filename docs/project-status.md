@@ -521,3 +521,8 @@ Added [M1 Technology Decision Assessment](m1-technology-decision-assessment.md).
 ## M1 prototype plan
 
 Added [Disposable Technology Prototype Plan](m1-disposable-prototype-plan.md). It defines the minimum proof needed to accept or reject the proposed stack: Tauri/WebView2 shell, independent Rust companion, read-only shared-memory/UDP adapters, named-pipe IPC with explicit logon-SID ACL, SQLite capture/recovery, TypeScript desktop/browser parity, security tests and Windows 10 22H2/Windows 11 validation. The prototype uses deterministic replay and synthetic load; it does not require another driving session. It is not product implementation and remains subject to M1 approval.
+
+
+## Rust-first prototype direction approved
+
+The project owner approved the Rust-first direction for the disposable M1 prototype, prioritizing efficient live-session monitoring. The revised proposal puts simulator acquisition, data processing, vehicle/setup parsing, engineering calculations, optimization and storage access in Rust. The same UI-independent Rust core will be tested as a native desktop build and a WebAssembly browser build. TypeScript is primarily the UI/presentation layer. This is approval to test the direction, not final technology approval or authorization to begin full product implementation.
