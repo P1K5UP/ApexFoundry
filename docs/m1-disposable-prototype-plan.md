@@ -157,3 +157,10 @@ The owner verified on Windows 10 Home 22H2 (build 19045), AMD Ryzen 7 8745HX, Ru
 - Median benchmark times were recorded in GitHub issue #4. These are microbenchmark results only and do not establish end-to-end performance.
 
 The core build/parity gate is passed for the current prototype. The next active gate is owner verification of the Windows-only native acquisition spike, which independently reads shared memory and receives UDP packets through a bounded queue. No additional driving is required; run with AC2014 open in a stationary active session.
+
+
+### P2 — Native Rust AC acquisition spike: first successful run (2026-12-01)
+
+The owner executed the corrected Windows Rust acquisition binary for 30 seconds with AC2014 in an active session. The read-only physics mapping opened; the UDP handshake/subscription succeeded. Results: 3,001 shared-memory samples at 100.0 Hz, 3,001 distinct increasing packet IDs, zero missed 100 Hz slots, 3,455 valid RTCarInfo packets, zero malformed/other packets, 8.680 ms mean UDP receive interval, 29.792 ms maximum observed gap, and zero overflows in the 8,192-entry bounded queue. Elapsed capture time was 30.01 seconds.
+
+**Gate result: PASS for this tested installation and capture.** This is evidence that native Rust can concurrently poll AC2014 shared memory and receive its UDP stream at the prototype's target cadence. It is not a zero-loss guarantee, does not establish atomic snapshots or simulator timestamps, and does not test reconnect/restart recovery or Windows 11. The spike remains disposable; production adapter approval is still part of M1 architecture review.
