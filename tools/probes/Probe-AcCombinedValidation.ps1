@@ -88,7 +88,7 @@ try {
 
     $physMap=[ApexFoundry.AcCombinedProbe]::OpenFileMapping(0x0004,$false,"Local\acpmf_physics")
     if($physMap -eq [IntPtr]::Zero){throw "Cannot open read-only Local\acpmf_physics."}
-    $physView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($physMap,0x0004,0,0,[UIntPtr]::new([uint64]168))
+    $physView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($physMap,0x0004,0,0,[UIntPtr]::new([uint64]256))
     if($physView -eq [IntPtr]::Zero){throw "Cannot map physics shared memory read-only."}
 
     $graphMap=[ApexFoundry.AcCombinedProbe]::OpenFileMapping(0x0004,$false,"Local\acpmf_graphics")
@@ -141,7 +141,7 @@ try {
     Write-Host ""
 
     while($capture.Elapsed.TotalSeconds -lt $CaptureSeconds) {
-        $p=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,168)
+        $p=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,256)
         $g=[ApexFoundry.AcCombinedProbe]::CopyBytes($graphView,168)
         $physicsPacketId=Read-Int $p 0; $sampleCount++; $physicsIds[[string]$physicsPacketId]=$true
         if($null -ne $previousPhysicsId -and ([long]$physicsPacketId - [long]$previousPhysicsId) -le 0){$nonIncreasing++}
