@@ -65,7 +65,7 @@ The project owner ran the following successfully on the Windows development mach
 - `cargo build --release --locked`: passed.
 - Installed `wasm32-unknown-unknown` and built the release target successfully.
 
-These results confirm compilation and the current unit tests. They do not yet demonstrate execution parity or performance parity between native and WebAssembly.
+These results confirm compilation and the current unit tests. Native/WebAssembly execution parity for the deterministic aggregation benchmark was subsequently verified; see the benchmark results section below. The timings remain microbenchmark evidence only.
 
 ## Native and WebAssembly parity/throughput benchmark
 
