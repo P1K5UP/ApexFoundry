@@ -1,0 +1,83 @@
+# AC2014 Live Telemetry Channel-Coverage Matrix
+
+**Status:** M1 investigation artifact — preliminary, based on the developer's AC2014 test installation and the references below.
+
+**Test baseline:** original Assetto Corsa (2014), reported Steam Build ID 14923034 and AC version 1.16.4, Windows 10. Content Manager and CSP are present in the reported environment but are not assumed dependencies. Results cover one installation and do not establish compatibility across all cars, tracks, builds, or operating systems.
+
+## Evidence labels
+
+- **Validated:** directly read during a controlled test with plausible response. Marked **cross-checked** where compared with the overlapping channel from the other interface.
+- **Observed; interpretation open:** values were received, but units, semantics, range, boundary behaviour, or usefulness remain uncertain.
+- **Documented only:** present in historical protocol or structure references, but not yet exercised by an ApexFoundry probe.
+- **Not established:** current evidence does not establish whether the interface exposes the channel reliably or how to interpret it.
+
+A documented field is not automatically a supported ApexFoundry feature. Production use requires field-level validation, units, validity rules, provenance, and compatibility handling.
+
+## Channel coverage
+
+| Channel / information group | UDP remote telemetry | Windows shared memory | Current assessment |
+|---|---|---|---|
+| Connection and packet progression | Handshake response and continuous 328-byte RTCarInfo stream received; 29,936 valid packets in the 240-second capture | Physics and graphics packet IDs read; both advanced in all 150 observations of the 15-second sampler | **Both validated for basic availability/progression.** UDP loss, reordering and reconnect behaviour remain unmeasured. |
+| Vehicle speed | km/h parsed; cross-checked against shared memory | speedKmh read and repeatedly sampled | **Both validated and cross-checked.** Latest mean absolute difference 0.018 km/h. |
+| Throttle / accelerator | Parsed 0–1; cross-checked | gas read and repeatedly sampled | **Both validated and cross-checked.** Latest mean absolute difference 0.0003; occasional maximum difference 0.1200. |
+| Brake input | Parsed 0–1; cross-checked | brake read and repeatedly sampled | **Both validated and cross-checked.** Latest mean absolute difference 0.0001. |
+| Clutch input | Parsed, but remained fixed at 1.000 in the latest capture | Present in some shared-memory physics references; not read by our current probe | UDP **observed; interpretation open**. Shared-memory coverage documented only. |
+| Gear | Raw gear parsed; cross-checked | Encoded gear read and repeatedly sampled | **Both validated and cross-checked.** Zero raw-gear mismatches in 2,494 paired observations. Mapping: 0 reverse, 1 neutral, 2 first. |
+| Engine RPM | Parsed and cross-checked | rpms read and repeatedly sampled | **Both validated and cross-checked.** Latest mean absolute difference 2.9 RPM. |
+| Steering | steer parsed; values ranged from -238.545 to 250.000 in the latest capture | steerAngle documented but not read by our current probe | UDP **observed; units/scale open**. Shared memory documented only. |
+| Fuel quantity | Not listed in the historical RTCarInfo field layout | fuel read and changed plausibly during snapshots and repeated sampling | Shared memory **validated for basic read and dynamic response**. UDP fuel availability is not established by the documented RTCarInfo layout. |
+| ABS / traction-control state | ABS enabled/action and TC enabled/action flags documented | abs and tc fields documented in physics structure; exact semantics require care | **Documented only** on both. Do not equate similarly named fields without checking semantics. |
+| Pit state / limiter | In-pit and engine-limiter flags documented | Pit limiter and pit-lane state documented across physics/graphics structures | **Documented only** on both. |
+| Acceleration / G forces | Vertical, horizontal and frontal acceleration documented | Local acceleration vector accG[3] documented | **Documented only** on both; axes, sign conventions, units and alignment need validation. |
+| Velocity / vehicle orientation | Car coordinates and slope documented; velocity vector not established in the UDP summary used here | World velocity vector, heading, pitch and roll documented | Shared memory has broader documented motion/orientation coverage; neither set is validated by our probes. |
+| Wheel speed / rotation | Wheel angular speed for four wheels documented | Four-wheel angular speed documented | **Documented only** on both. |
+| Tyre slip / grip behaviour | Slip angle, contact-patch slip angle, slip ratio, tyre slip, ndSlip, load, Dy and Mz documented | Wheel slip and wheel load documented | UDP documents a wider set of tyre-force/slip-related fields; all require field-level validation and consistent wheel ordering/units. |
+| Tyre condition / temperature | Tyre dirt, camber, radius, loaded radius and suspension height documented; core temperature/pressure/wear not established in the protocol summary | Tyre wear, dirt, core temperature, pressure, camber and suspension travel documented | Shared memory has broader documented tyre-condition coverage. None has yet been validated by our probes. |
+| Suspension | Suspension height documented in UDP | Suspension travel documented in shared memory | Different measurements; do not treat as interchangeable. Both documented only. |
+| Aero / DRS | No direct aero load or DRS channel established in the RTCarInfo field list used here | DRS field documented; aero load not established | Shared memory DRS documented only. Aero load availability remains unestablished. |
+| Damage | Not established in the UDP field list used here | Car damage array documented | Shared memory documented only. |
+| Lap timing and lap count | Current, last, best lap time and lap count documented; current lap-time field parsed but produced very small boundary values (minimum 2 ms) | Graphics page documents current/last/best times, integer time values and completed laps | UDP full-lap timer reset behaviour **preliminarily observed** (two heuristic resets in latest capture), but field boundary semantics need investigation. Shared-memory lap transitions not yet validated. |
+| Track position / lap progression | Normalized track position parsed; two likely wraps observed in 240-second Spa capture | Normalized car position and car coordinates documented; not yet sampled by our probe | UDP **preliminary PASS for full-lap progression**. Shared memory documented only for these fields. |
+| Sector index / sector timing | Not established in the RTCarInfo summary used here; spot/lap events documented separately | Current sector index, last sector time and sector count documented; sector index read in snapshots | Shared memory sector field **read successfully**, but sector transitions and timing not validated. |
+| Session status / session type / race position | Handshake includes basic car/track identity; RTCarInfo includes in-pit state and lap count. Full session lifecycle not established | Graphics page documents simulator status, session type, position, time left, pit state and completed laps | Shared memory has broader documented session-state coverage. Status/session values were read in snapshots but lifecycle transitions are not validated. |
+| Static car / track metadata | Handshake response provides car and track identity (also contains driver identity; ApexFoundry should avoid collecting personal identity unless strictly necessary) | Static page documents AC/SM versions, car model, track, session/car counts, sector count and car capability values | Both have documented identity metadata; shared-memory AC/SM version, car model and track were read successfully. Avoid player-name fields. |
+| Car capability values | Not established in the RTCarInfo packet | Static page documents max torque, max power, max RPM, max fuel, suspension travel and tyre radius | Shared memory documented only; verify availability and units on representative cars. |
+| Lap / spot events | Separate SUBSCRIBE_SPOT event subscription documented | Graphics page exposes lap/sector state fields, but event semantics not established | UDP event route documented only; not yet tested. |
+| Track coordinates / map reconstruction | Car coordinates, normalized track position and slope documented | Car coordinates and normalized position documented | Both documented only. Coordinate frame, scale, handedness, origin and track-map alignment require validation. |
+
+## What the evidence says today
+
+1. **UDP is a viable live-stream candidate.** The handshake and continuous packet stream work on the test installation. Speed, throttle, brake, RPM and gear agree closely with nearby shared-memory reads.
+2. **Shared memory contributes channels not established in UDP RTCarInfo.** Fuel is the clearest example already read successfully. Its graphics and static pages also expose session, sector, lap and car-capability metadata.
+3. **The two interfaces are likely complementary.** Current evidence does not justify choosing UDP alone or shared memory alone. A combined adapter may be warranted, but only after remaining channel coverage and reliability are tested.
+4. **Documentation is not validation.** Most wheel, tyre, suspension, damage, orientation, session and car-capability fields remain untested.
+5. **Do not use anomalous values without guards.** Clutch is fixed at 1.000 in the latest capture; steering scale is unknown; lap-time samples include values near zero. These require validity and boundary rules before entering the canonical telemetry model.
+
+## Current confidence by interface
+
+| Interface | Confirmed on this installation | Important unresolved areas |
+|---|---|---|
+| UDP remote telemetry | Handshake, continuous 328-byte packet stream, packet progression, selected driver inputs, speed/RPM/gear cross-check, preliminary full-lap position/timer progression | Loss/reordering, reconnect, long-duration stability, semantics/units beyond the cross-checked subset, tyre/wheel fields, lap event semantics, anomalous clutch/steering/lap-time values |
+| Shared memory | Three mappings accessible; selected physics/graphics/static fields readable; repeated physics/graphics packet progression; selected dynamic values respond plausibly | Full structure/version validation, remaining physics/graphics/static channels, synchronization, session/lap/sector transitions, stale reads and recovery behaviour |
+
+## Next validation work
+
+Proceed in this order:
+
+1. **Targeted field-validation probe:** extend read-only diagnostics to sample a small, high-value subset of currently untested shared-memory channels (for example fuel, steering, G forces, wheel slip/load, tyre pressure/temperature/wear, suspension travel, damage and DRS/TC where present). Do not dump player identity fields.
+2. **UDP field semantics:** investigate clutch, steering scale and lap-time boundary behaviour. Compare with shared memory where a genuinely equivalent field exists; otherwise use controlled states and known units.
+3. **Session and lap lifecycle:** validate start, pause, replay, pit entry/exit, sector changes, completed-lap transitions, finish and simulator shutdown. Use shared-memory graphics and UDP spot events where available.
+4. **Sustained capture:** measure packet gaps, sequence/counter behaviour, timestamp jitter, disconnect/reconnect recovery and resource overhead during a longer representative session. Receiver packet rate is not the simulator's guaranteed internal update rate.
+5. **Architecture decision:** select UDP, shared memory, or a combined acquisition strategy only after these results and channel coverage have been reviewed.
+
+All probes remain investigation tools, not product implementation. They must be read-only, avoid collecting unnecessary personal identity, and keep private telemetry out of the public repository.
+
+## References
+
+- [Original AC UDP remote telemetry protocol reproduction, attributed to Kunos (2014)](https://docs.assetto.cn/en/networking/udp-remote-telemetry.html) — RTCarInfo and spot-event protocol fields; historical protocol, not a guarantee of current field validity.
+- [Original AC shared-memory reference (updated 25 April 2016)](https://www.assettocorsamods.net/threads/doc-shared-memory-reference.58/) — physics, graphics and static structure definitions and field names.
+- [Assetto Corsa Japan Labs shared-memory reference](https://labs.assettocorsa.jp/documents/reference/shared_memory) — alternate field/structure summary.
+- [CSP ecosystem sim_info.py](https://github.com/ac-custom-shaders-patch/acc-extension-apps/blob/master/apps/python/AccExtHelper/sim_info.py) — concrete _pack_=4 shared-memory reader reference; CSP ecosystem source, not a substitute for testing the base simulator.
+- [MacManley/assetto-corsa-udp](https://github.com/MacManley/assetto-corsa-udp) — contemporary independent UDP implementation reference; corroborative only.
+
+Third-party references are research inputs. Do not copy implementation code or assets without reviewing provenance and license.
