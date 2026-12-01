@@ -562,3 +562,31 @@ The probe deliberately makes no assumptions about pressure units, temperature un
 
 
 **PowerShell 5.1 compatibility correction:** The first published script contained Unicode dash characters in output labels. The probe has been revised to use ASCII-only text so Windows PowerShell 5.1 can parse the downloaded UTF-8-without-BOM script reliably. Use the latest version from the repository before running the test.
+
+
+### Tyre-channel behaviour capture — 120-second Practice test
+
+The developer ran `Probe-AcTyreChannelBehaviour.ps1` successfully. The read-only capture lasted 120,067.3 ms and collected 1,092 samples, all with distinct increasing physics packet IDs; there were zero non-increasing transitions and zero non-finite channel values.
+
+Observed per-wheel raw values:
+
+| Channel | Wheel 1 | Wheel 2 | Wheel 3 | Wheel 4 |
+|---|---:|---:|---:|---:|
+| Pressure first -> last | 32.145 -> 35.195 | 32.112 -> 38.156 | 33.713 -> 36.914 | 33.678 -> 37.914 |
+| Pressure min..max | 32.145..35.195 | 32.112..38.156 | 33.713..37.004 | 33.678..37.914 |
+| Core temperature first -> last | 15.308 -> 53.441 | 14.897 -> 90.456 | 34.917 -> 74.930 | 34.470 -> 87.422 |
+| Core temperature min..max | 15.308..53.441 | 14.897..90.456 | 34.917..76.045 | 34.470..87.422 |
+| Wear first -> last | 100.000 -> 99.719 | 100.000 -> 98.743 | 99.926 -> 99.358 | 99.895 -> 99.206 |
+| Wear min..max | 99.719..100.000 | 98.743..100.000 | 99.358..99.926 | 99.206..99.895 |
+
+**Preliminary interpretation:**
+- All four pressure channels changed continuously and increased over the capture. The values are plausible pressure-like telemetry, but the unit and calibration remain unverified. Do not present them as PSI, bar or kPa yet.
+- All four core-temperature channels changed substantially and showed per-wheel differences. This is strong evidence that the channel is live and responsive. Temperature units, thermal model, and relationship to surface/inner temperature remain unverified.
+- All four wear channels decreased from values near 100. This is consistent with a remaining-condition/remaining-wear percentage convention, but one short capture does not prove the scale or direction. Wheel 2 had the largest observed decrease (1.257 raw units); do not compare wear rates across wheels without accounting for load, cornering, wheel assignment and vehicle/setup.
+- The capture began with non-identical pressure, temperature and wear values, so it was not a clean cold-tyre baseline. No controlled stationary-vs-driving phase markers were recorded.
+
+**M1 status:** PASS for repeatable read access and observed dynamic response of pressure, core-temperature and wear arrays on this AC2014 build/car/capture. Semantic validation remains OPEN: units, scales, physical wheel ordering, initialization/reset behaviour, car-to-car differences and cross-build compatibility are not established. These values must not yet drive setup recommendations.
+
+The field names and four-element array ordering are consistent with the original-AC `SPageFilePhysics` layout documented by the Assetto Corsa Japan shared-memory reference and the CSP ecosystem's original-AC structure definition. Those references establish the field layout, not the physical units or calibration of this specific car/capture. Sources: https://labs.assettocorsa.jp/documents/reference/shared_memory and https://github.com/ac-custom-shaders-patch/acc-extension-apps/blob/master/apps/python/AccExtHelper/sim_info.py
+
+**Next validation:** establish wheel index mapping and confirm wear scale/direction using a controlled repeat capture with a fresh tyre set and a longer, uninterrupted stint. Record the car model, compound, track, session, and whether tyres were cold/warm at capture start. Keep the output to console summaries; do not upload telemetry files.
