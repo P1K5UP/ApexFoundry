@@ -53,7 +53,10 @@ This document defines the functional and quality requirements for the product. R
 | ANA-008 | Identify specific circuit locations and driving phases where measurable performance is lost or differs between laps, using available telemetry and clearly stated comparison assumptions. | Initial release target |
 | ANA-009 | Explain potential causes and improvement opportunities at identified weakness points, distinguishing measured observations, inferred explanations, and recommendations. | Initial release target |
 | ANA-010 | Quantify performance differences where the underlying data supports it, and communicate uncertainty, data quality, and confidence rather than presenting unsupported precision. | Must |
-| ANA-011 | Allow simple summaries and progressively detailed engineering views of the same analysis, including synchronized traces and relevant channel/corner context. | Initial release target |
+| ANA-011 | Allow simple summaries and progressively detailed engineering views of the same analysis, including synchronized traces and relevant channel/corner context. | Initial release target |\n| ANA-012 | Assess and disclose relevant differences in comparison conditions, including fuel, tyre state, weather, track temperature/state, traffic, setup, and track evolution where data is available. | Must |\n| ANA-013 | Adjust comparison confidence and flag or exclude materially non-comparable laps or segments when condition differences or data quality make a reliable comparison impossible. | Must |
+
+### Comparison validity and condition context
+Lap and segment comparisons must consider relevant conditions when data is available, including fuel load, tyre state, weather, track temperature and state, traffic, setup configuration, and track evolution. The system should distinguish known differences, unknown conditions, and assumptions. It must not silently treat materially different runs as equivalent. Where differences or missing context undermine reliability, it should flag the comparison, reduce its confidence, or exclude affected laps/segments from a particular analysis with an explanation. The absence of a channel must not be interpreted as proof that a condition was unchanged.
 
 ## Setup engineering
 
