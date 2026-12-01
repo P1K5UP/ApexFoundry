@@ -143,16 +143,25 @@ try {
     $diffStats=@{}; foreach($n in @("Speed difference kmh","Throttle difference","Brake difference","RPM difference Int32","RPM difference float reinterpretation","Shared RPM Int32","Shared RPM float reinterpretation","Shared snapshot minus UDP receive-processing ms")){$diffStats[$n]=New-Stats}
 
     $sampleCount=0; $physicsIds=@{}; $nonIncreasing=0; $previousPhysicsId=$null
+    $sampleIntervals=New-Stats; $iterationDurations=New-Stats; $lastSampleTick=$null
+    $missedScheduleSlots=0; $maxUdpDrainBatch=0
     $udpCount=0; $otherPackets=0; $invalidPackets=0; $intervals=New-Stats; $previousUdpTick=$null
     $compareCount=0; $gearMismatches=0
     $lapWraps=0; $lapResets=0; $previousPosition=$null; $previousLapTime=$null
     $stateTransitions=@{}; $previousState=$null; $pitLimiterActive=0
     $capture=[Diagnostics.Stopwatch]::StartNew()
+    $scheduleFrequency=[Diagnostics.Stopwatch]::Frequency
+    $intervalTicks=[long][Math]::Max(1,[Math]::Round(($SampleIntervalMilliseconds/1000.0)*$scheduleFrequency))
+    $nextDeadlineTick=[Diagnostics.Stopwatch]::GetTimestamp()
     Write-Host "Capture is live. Start from the pits, drive normally, complete laps, and return to the pits if practical."
     Write-Host "Avoid deliberate tyre abuse. The capture ends automatically."
     Write-Host ""
 
     while($capture.Elapsed.TotalSeconds -lt $CaptureSeconds) {
+        $sampleStartTick=[Diagnostics.Stopwatch]::GetTimestamp()
+        if($null -ne $lastSampleTick){Add-Value $sampleIntervals ((($sampleStartTick-$lastSampleTick)*1000.0)/$scheduleFrequency)}
+        $lastSampleTick=$sampleStartTick
+        $udpDrainBatch=0
         $p=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,256)
         $g=[ApexFoundry.AcCombinedProbe]::CopyBytes($graphView,168)
         $physicsPacketId=Read-Int $p 0; $sampleCount++; $physicsIds[[string]$physicsPacketId]=$true
@@ -196,7 +205,7 @@ try {
             if((Read-Int $packet 4) -ne 328){$invalidPackets++;continue}
             $tick=[Diagnostics.Stopwatch]::GetTimestamp()
             if($null -ne $previousUdpTick){Add-Value $intervals ((($tick-$previousUdpTick)*1000.0)/[Diagnostics.Stopwatch]::Frequency)}
-            $previousUdpTick=$tick; $udpCount++
+            $previousUdpTick=$tick; $udpCount++; $udpDrainBatch++
             $us=Read-Float $packet 8; $ut=Read-Float $packet 56; $ub=Read-Float $packet 60
             $uc=Read-Float $packet 64; $ur=Read-Float $packet 68; $ust=Read-Float $packet 72
             $ug=[double](Read-Int $packet 76)
@@ -215,6 +224,7 @@ try {
             $comparisonPacket=[pscustomobject]@{Speed=$us;Throttle=$ut;Brake=$ub;RPM=$ur;Gear=$ug;ReceiveTick=$tick}
         }
 
+        if($udpDrainBatch -gt $maxUdpDrainBatch){$maxUdpDrainBatch=$udpDrainBatch}
         if($null -ne $comparisonPacket) {
             # Refresh shared memory after draining UDP so the paired snapshot is taken immediately after the newest packet was dequeued. This is host processing-to-snapshot time, not network arrival time.
             $pCompare=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,256)
@@ -231,13 +241,31 @@ try {
             Add-Value $diffStats["RPM difference float reinterpretation"] ([Math]::Abs($comparisonPacket.RPM-$mrFloat))
             if($comparisonPacket.Gear -ne $mg){$gearMismatches++}; $compareCount++
         }
-        Start-Sleep -Milliseconds $SampleIntervalMilliseconds
+        # Fixed-rate scheduler: the requested interval is start-to-start, not an
+        # additional sleep after processing. Count and skip missed deadlines
+        # rather than running catch-up bursts that distort the capture.
+        $iterationEndTick=[Diagnostics.Stopwatch]::GetTimestamp()
+        Add-Value $iterationDurations ((($iterationEndTick-$sampleStartTick)*1000.0)/$scheduleFrequency)
+        $nextDeadlineTick += $intervalTicks
+        $nowTick=[Diagnostics.Stopwatch]::GetTimestamp()
+        if($nowTick -lt $nextDeadlineTick) {
+            $remainingMs=(($nextDeadlineTick-$nowTick)*1000.0)/$scheduleFrequency
+            if($remainingMs -ge 1.0){[System.Threading.Thread]::Sleep([int][Math]::Floor($remainingMs))}
+        } else {
+            $lateTicks=$nowTick-$nextDeadlineTick
+            $skipped=[long][Math]::Floor($lateTicks/[double]$intervalTicks)+1
+            $missedScheduleSlots += $skipped
+            $nextDeadlineTick += ($skipped*$intervalTicks)
+        }
     }
     $capture.Stop()
 
     Write-Host ""
     Write-Host "================ CAPTURE SUMMARY ================" -ForegroundColor Cyan
     Write-Host ("Elapsed: {0:N1}s; shared-memory samples: {1}; distinct physics packet IDs: {2}; non-increasing transitions: {3}" -f $capture.Elapsed.TotalSeconds,$sampleCount,$physicsIds.Count,$nonIncreasing)
+    Write-Host ("Requested sample interval: {0}ms; missed schedule slots: {1}; maximum UDP packets drained in one cycle: {2}" -f $SampleIntervalMilliseconds,$missedScheduleSlots,$maxUdpDrainBatch)
+    Show-Stats "Actual shared-memory sample interval ms" $sampleIntervals "N2"
+    Show-Stats "Probe iteration processing time ms" $iterationDurations "N2"
     Write-Host ("UDP RTCarInfo packets: {0}; other packets: {1}; malformed RTCarInfo packets: {2}" -f $udpCount,$otherPackets,$invalidPackets)
     Write-Host ("Pit-limiter-active shared-memory samples: {0} (indicator only; not a definitive pit-state detector)" -f $pitLimiterActive)
     Write-Host ("Observed normalized-position wraps: {0}; observed lap-time resets: {1} (heuristic counts)" -f $lapWraps,$lapResets)
