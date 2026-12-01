@@ -127,3 +127,8 @@ Do not invent numeric performance thresholds before the benchmark. Derive them f
 6. Keep Python for diagnostic scripts and data exploration unless benchmark evidence supports a production service role.
 
 This direction aims to minimise duplicated logic and dependencies while preserving a native, independently running capture process. It is not yet a formal architecture decision. The final ADR must include measured results, license review, Windows 10/11 test evidence and user approval.
+
+
+## Reassessment note — 2026-12-01
+
+The initial preference for C# as the first companion benchmark candidate is superseded by the more current [M1 Technology Decision Assessment](m1-technology-decision-assessment.md). Current Microsoft .NET 10 support documentation limits its Windows 10 support matrix to LTSC/Enterprise editions, which is not a clean fit for the project's broad Windows 10 compatibility target. The new leading candidate is Tauri 2 + Rust companion + shared TypeScript engineering core, SQLite-first storage and named-pipe IPC. This remains a recommendation pending a prototype and project-owner approval, not an accepted implementation decision.
