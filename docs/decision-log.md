@@ -10,7 +10,9 @@
 | DEC-006 | 2026-12-01 | Product scope | Includes future driver acclimatization, test repeatability, and a live race-engineer companion. |
 | DEC-007 | 2026-12-01 | Architecture | Adopt an interface-independent engineering core with desktop and browser interfaces as the intended product direction. Detailed architecture and delivery sequence remain open. |
 | DEC-008 | 2026-12-01 | Software license | Adopt PolyForm Noncommercial License 1.0.0 for project-owned software, with the required notice `Copyright 2026 P1K5UP`. Commercial purposes require separate permission. |
-| DEC-009 | 2026-12-01 | Project model | ApexFoundry is intended to be free to access and source-available for permitted noncommercial purposes. It is not formally OSI open-source. Contribution governance remains open. |\n| DEC-010 | 2026-12-01 | First usable release | Target a combined first release: a useful offline engineering workflow plus basic live Assetto Corsa session monitoring and recording. Keep advanced optimization, driver acclimatization scoring, and sophisticated race-engineer recommendations for later stages. |
+| DEC-009 | 2026-12-01 | Project model | ApexFoundry is intended to be free to access and source-available for permitted noncommercial purposes. It is not formally OSI open-source. Contribution governance remains open. |
+| DEC-010 | 2026-12-01 | First usable release | Target a combined first release: a useful offline engineering workflow plus basic live Assetto Corsa session monitoring and recording. Keep advanced optimization, driver acclimatization scoring, and sophisticated race-engineer recommendations for later stages. |
+| DEC-011 | 2026-12-01 | Operating systems | Windows 10 is the initial development and test environment; Windows 10 and Windows 11 are both intended desktop support targets. Compatibility must be verified on both rather than assumed. |
 
 ## Decision details
 
@@ -23,7 +25,15 @@ The intended desktop application is a first-class part of the product, with a li
 ### Shared engineering core and multiple interfaces
 ApexFoundry will be designed around a shared, interface-independent engineering core. A desktop application is intended to provide the dedicated live-session experience. A browser interface is also intended for suitable engineering workflows such as telemetry review, setup analysis, comparisons, reports, and project management. The exact split of features, communication boundaries, packaging, and release sequence are not yet decided. This direction does not authorize building two duplicated implementations.
 
-### First usable release scope\nThe first usable release will combine a focused offline engineering workflow with basic live Assetto Corsa session monitoring. The offline side should support importing vehicle/setup information and telemetry, reviewing laps and sectors, and comparing driving data. The live side should establish a reliable local connection, display a basic set of available session and vehicle measurements, and record sessions for later analysis. Both should use the shared engineering core and local-first data handling.\n\nThis is a scope direction, not a promise that every data channel or workflow will be available. Exact acceptance criteria and feasibility depend on M1 investigation and testing. Advanced setup optimization, calibrated driver-acclimatization scoring, predictive engineering, and sophisticated live alerts/recommendations are deliberately deferred.\n\n### Free, source-available noncommercial project
+### Windows compatibility
+Windows 10 is the initial development and hands-on test environment. Windows 10 and Windows 11 are both intended supported desktop operating systems. Compatibility must be tested on each OS, including the simulator connection, desktop packaging, permissions, data storage, and update behaviour where applicable. Minimum supported Windows builds remain to be established during M1.
+
+### First usable release scope
+The first usable release will combine a focused offline engineering workflow with basic live Assetto Corsa session monitoring. The offline side should support importing vehicle/setup information and telemetry, reviewing laps and sectors, and comparing driving data. The live side should establish a reliable local connection, display a basic set of available session and vehicle measurements, and record sessions for later analysis. Both should use the shared engineering core and local-first data handling.
+
+This is a scope direction, not a promise that every data channel or workflow will be available. Exact acceptance criteria and feasibility depend on M1 investigation and testing. Advanced setup optimization, calibrated driver-acclimatization scoring, predictive engineering, and sophisticated live alerts/recommendations are deliberately deferred.
+
+### Free, source-available noncommercial project
 The project is intended to be free to access and use for purposes permitted by PolyForm Noncommercial License 1.0.0. The license permits noncommercial use, modification, and redistribution subject to its terms, but does not permit commercial purposes without separate permission from the relevant rights holder. ApexFoundry is therefore source-available, not formally OSI open-source. The license covers only project-owned material expressly offered under it; third-party components and assets retain their own terms. Contribution governance and ownership records remain to be established.
 
 Changes to these positions must be recorded with their rationale and impact on requirements and architecture.
