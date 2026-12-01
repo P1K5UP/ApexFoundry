@@ -1,156 +1,191 @@
 # AC2014 Vehicle, Setup and Offline Telemetry Format Feasibility
 
-**Status:** Preliminary desk-research assessment; no application parser or importer is approved by this document.  
-**Scope:** Original Assetto Corsa (2014) only. ACC formats and interfaces are excluded.
+**Status:** M1 feasibility assessment complete; first-release support boundary defined. No parser/importer is yet implemented or declared production-compatible.  
+**Scope:** Original Assetto Corsa (2014) only. Assetto Corsa Competizione and other simulators are excluded.
 
-## Executive assessment
+## 1. Executive decision
 
-ApexFoundry can plan a useful first-release workflow around three distinct sources of information:
+ApexFoundry has a technically feasible, low-dependency path for a useful first release, provided support is capability-based rather than promising universal compatibility with every car, mod or logger.
 
-1. **Live simulator state:** the original AC shared-memory mappings and UDP remote-telemetry stream. Both have already been exercised on the project test installation. They overlap on several driving channels and complement one another in session metadata and channel coverage.
-2. **Vehicle physics/configuration:** readable car data files where an unpacked `data/` directory is available, plus a cautious, separately reviewed path for packed `data.acd` archives. Availability varies by car and mod.
-3. **Driver setup and historical telemetry:** user setup `.ini` files and third-party logger exports. Generic CSV is the most practical initial offline import target. MoTeC `.ld` is a valuable candidate, but it must not be promised until real files from the supported AC logger workflows are tested.
+The first-release direction is:
 
-The product must not require Content Manager, CSP, a third-party archive extractor, a paid telemetry tool, or a cloud service for its baseline workflow. Optional sources can add capabilities, but their absence must be reported clearly rather than treated as an error or silently guessed.
+1. **Vehicle physics:** read-only inspection of user-accessible, unpacked AC car `data/` directories. Parse a controlled subset of INI and text LUT structures; preserve and report unknown content rather than guessing.
+2. **Packed vehicle data:** detect `data.acd`, explain that physics data is packed, and report which capabilities cannot currently be inspected. Do not unpack, modify or repack it in the first release.
+3. **Setup definitions and saved setups:** treat `data/setup.ini` and user-saved setup `.ini` files as distinct schemas. Read and compare only; no automatic write-back to the game.
+4. **Offline telemetry:** make generic CSV the first import target, using explicit import profiles, a mapping preview and unit/timebase validation. CSV is a container, not one universal schema.
+5. **MoTeC i2 `.ld`:** defer first-release support until a real AC-generated ACTI/Telemetrick sample is available and the parser, channel metadata and timebases are validated.
+6. **Live telemetry:** retain original-AC shared memory and UDP as complementary live sources. Their feasibility is already demonstrated separately in the M1 simulator investigation; this report does not replace that evidence.
 
-## 1. Vehicle physics/configuration data
+This closes the M1 *feasibility and scope-definition* task. It does not claim that any file parser or offline importer has already passed implementation-level tests. Those are M3/M5 implementation acceptance gates.
 
-### 1.1 Unpacked car data
+## 2. Vehicle physics/configuration files
 
-Original AC car folders can contain a `data/` directory with INI and lookup-table files. Public technical references identify important examples:
+### 2.1 Unpacked `data/` directory
 
-| File | Typical engineering relevance | Initial parser stance |
+Original AC vehicle folders may contain a readable `data/` directory with INI configuration and lookup-table files. The exact manifest varies by car, mod, physics version and author. Common file families include:
+
+| File family | Typical content | First-release treatment |
 |---|---|---|
-| `car.ini` | Mass, dimensions, steering and vehicle-level values | High-priority candidate |
-| `engine.ini`, `power.lut` | Engine characteristics and torque/power curves | High-priority candidate |
-| `drivetrain.ini` | Gearbox, differential and drivetrain configuration | High-priority candidate |
-| `tyres.ini` and tyre LUTs | Tyre dimensions and model parameters | High-priority candidate; careful unit/model interpretation |
-| `suspensions.ini` | Suspension geometry, springs and dampers | High-priority candidate |
-| `brakes.ini` | Brake configuration and torque | High-priority candidate |
-| `aero.ini` and aero LUTs | Aerodynamic surfaces and coefficient curves | Candidate; model-specific structures |
-| `setup.ini` | Which setup controls exist and their UI ranges/steps | Separate setup-schema parser |
-| Other INI/LUT/RTO files | Electronics, fuel, damage, aero maps and other systems | Capability-driven, incremental support |
+| `car.ini` | Vehicle-level physical/configuration values | Priority parser candidate |
+| `engine.ini`, `power.lut` | Engine configuration and torque/power lookup data | Priority parser candidate |
+| `drivetrain.ini` | Gearbox, differential and drivetrain configuration | Priority parser candidate |
+| `tyres.ini` and referenced tyre LUTs | Tyre model parameters and lookup data | Priority parser candidate; unit/model semantics must be explicit |
+| `suspensions.ini` | Suspension geometry, springs, dampers and related parameters | Priority parser candidate |
+| `brakes.ini` | Brake configuration and torque-related values | Priority parser candidate |
+| `aero.ini` and referenced aero LUTs | Aerodynamic configuration and coefficient curves | Conditional parser candidate |
+| `data/setup.ini` | Available setup controls, ranges, steps and defaults where defined | Separate setup-schema parser |
+| Other INI/LUT/RTO files | Electronics, fuel, damage, assists and specialised models | Incremental, capability-driven support |
 
-These are examples, not a guaranteed manifest. Files and sections vary by vehicle, mod author, version and physics implementation. The parser must inventory files and sections actually present, preserve unknown sections, and distinguish absent, unsupported, malformed and unrecognised values.
+**Boundary:** this is a prioritised file-family list, not a promise that every named file or key exists on every car. A modded car is eligible when its data is accessible and its structures are recognised; there is no blanket guarantee that every mod is fully supported.
 
-References: [Assetto Corsa Japan Labs vehicle-data guide](https://labs.assettocorsa.jp/documents/tutorial/car_data_build) and [acd.py archive contents example](https://github.com/philippkosarev/acd.py).
+Parser rules:
+- Read only; never modify the source vehicle files.
+- Inventory actual files, sections, keys and referenced LUTs.
+- Preserve original key names, raw values and source paths.
+- Parse known structures and known LUT row formats; retain unknown sections/rows as unparsed source information.
+- Distinguish `missing`, `unsupported`, `unknown`, `invalid` and `validated`; never silently substitute zero or another car's value.
+- Record car folder identity, source file, source hash where appropriate, parser/schema version and interpretation provenance.
+- Do not turn a raw configuration value into an engineering quantity until its unit and meaning are supported by evidence.
 
-### 1.2 Packed `data.acd`
+The Assetto Corsa Japan Labs vehicle-data guide documents the principal files and describes `data.acd` as a packaged form of the data directory. It is a useful technical reference, not a guarantee of uniform mod structure: https://labs.assettocorsa.jp/documents/tutorial/car_data_build
 
-Many cars distribute physics data in a packed `data.acd` archive. Public third-party tooling demonstrates that archive contents can be listed, extracted and repacked. The same tool documents that many archives lack a signature and that decryption may depend on the archive's basename or parent directory. Renaming or moving an archive can therefore prevent a tool from opening it.
+### 2.2 INI and LUT feasibility
 
-Important licensing finding: the examined `acd.py` project is published under GPL-2.0. That is not a reason to copy its code or make it a dependency. Compatibility with ApexFoundry's selected PolyForm Noncommercial distribution model, dependency obligations, and the legal treatment of archive decoding must be reviewed before any reuse or implementation decision.
+INI-style configuration is suitable for a conventional section/key parser, but a production parser still needs to handle real-world variations: optional sections, repeated or indexed keys, comments, whitespace, numeric notation, missing references and encoding differences. It must not assume one fixed schema for all cars.
 
-**Recommended policy:**
-- First support user-accessible, already-unpacked `data/` directories with read-only parsing.
-- Detect `data.acd` and report that physics data is packed when no readable directory is available.
-- Do not modify, rename, extract into, or repack the user's game installation.
-- Do not distribute Kunos or mod-author vehicle data in the repository or application package.
-- Keep archive decoding as a separately gated feasibility item. If pursued, review applicable law, game/mod terms, and implementation provenance first; do not make it a first-release dependency.
-- Never claim a car is fully supported merely because its archive can be listed.
+Text LUTs are feasible as a separate parser for explicitly recognised row formats. Each parsed table must retain its source path and raw rows, validate numeric columns and ordering where required, and report unsupported shapes. Do not assume every file with a `.lut` extension has identical columns or semantics. RTO and other specialised formats remain out of the first-release commitment until representative examples are examined.
 
-### 1.3 Setup definitions versus saved setups
+### 2.3 Packed `data.acd`
 
-Two related but different file types must not be conflated:
+Some cars distribute physics data in a packed `data.acd` archive instead of an unpacked directory. Public tools demonstrate archive extraction, but implementation provenance and license compatibility matter. The examined `acd.py` project is GPL-2.0; it must not be copied into ApexFoundry or added as a default dependency without a separate license decision and legal review.
 
-- The car's physics `data/setup.ini` describes available setup controls and their ranges/steps/defaults (where defined).
-- A driver's saved setup is an `.ini` file stored under the user's Documents setup tree, commonly `Documents/Assetto Corsa/setups/<car>/<track>/`. The saved file contains selected values, not the complete authoritative definition of every control.
+**First-release decision:**
+- Detect the presence of `data.acd`.
+- If no readable `data/` directory exists, report vehicle physics data as packed/unavailable for the current parser.
+- Do not rename, move, extract, decrypt, modify or repack game archives.
+- Do not ship Kunos or mod-author physics files, extracted archives or third-party car data.
+- Keep any future archive-decoding work as a separately approved feasibility task, using independently reviewed implementation provenance and legal advice.
 
-Setup availability is car-specific. The same nominal setting can have different ranges, steps, units, defaults or availability across cars. Some setup controls may be absent or constrained. ApexFoundry must combine a saved setup with the matching car's setup definition where accessible, and must preserve unresolved values instead of applying generic assumptions.
+This is a scope and risk decision, not a conclusion that every form of archive inspection is unlawful. Legal review is required before changing it.
 
-**First-release boundary:** read, identify, compare and export setup files without writing into the simulator's installation. Any future write-back must be a separate explicit, backed-up, user-confirmed workflow and is not authorized by M1.
+## 3. Setup data
 
-Reference for the saved-setup location: [Assetto Corsa setup location overview](https://configuracion.patagoniasimracing.cl/en/setups/ac_original). This is secondary documentation; confirm against representative user files before implementation.
+There are two distinct inputs:
 
-## 2. Offline telemetry and logger formats
+1. **Car setup definition:** `content/cars/<car>/data/setup.ini` when available. It describes which controls the car exposes and may define ranges, steps, defaults and UI metadata.
+2. **User-saved setup:** commonly stored as `Documents/Assetto Corsa/setups/<car>/<track>/<name>.ini`. It records selected setup values and is not, by itself, the authoritative definition of every control.
 
-### 2.1 Original AC does not provide a native general-purpose telemetry export
+The folder identity is meaningful: car and track folders use simulator identifiers, not necessarily display names. A saved setup must be associated with the matching car and, where applicable, track. A `generic` setup folder may also exist.
 
-Current secondary format documentation reports that original AC does not itself write a telemetry log in the way ACC does. Community tools can add logging. Two examples identified in the research are ACTI and Telemetrick; reported outputs include MoTeC i2-compatible `.ld` files and CSV. Available channels depend on the logger and configuration, not just on the simulator.
+**First-release decision:** read-only import, identification, comparison and export of setup snapshots. Interpret a value against the matching car's setup definition where that definition is accessible. If the definition is missing or the value cannot be mapped confidently, show it as unresolved rather than inventing a unit, range or meaning. No write-back into the Assetto Corsa installation is included in the first release. Any future write-back requires a separate design, backup, explicit user confirmation and validation workflow.
 
-Reference: [Wild Telemetry — original Assetto Corsa format notes](https://wildtelemetry.app/en/formats/assetto-corsa). Its page explicitly notes that it has no public sample for its stated AC format verification, so its claims are discovery evidence, not proof of ApexFoundry compatibility.
+References:
+- https://configuracion.patagoniasimracing.cl/en/setups/ac_original
+- https://holymod.com/en/assetto-corsa/guias/assetto-corsa-setups-guide/
 
-### 2.2 Candidate import priority
+These are secondary references; parser implementation must be tested against representative user files.
 
-| Format | Value to ApexFoundry | Proposed status |
+## 4. Offline telemetry formats
+
+### 4.1 Native logging
+
+Original AC does not provide the same built-in general-purpose telemetry file export as ACC. Community logging applications add capture/export workflows. ACTI and Telemetrick are identified by current format documentation as examples; their channel availability and output schema depend on the logger and configuration, not merely on the simulator.
+
+Reference: https://wildtelemetry.app/en/formats/assetto-corsa
+
+That reference explicitly says it has no public sample for its stated AC format verification. It is discovery evidence only, not validation of ApexFoundry compatibility.
+
+### 4.2 Import decision matrix
+
+| Format | Feasibility | M1 decision |
 |---|---|---|
-| Generic CSV | Widely exportable, transparent, easy to inspect | **First offline-import candidate**, but require schema/header mapping and unit metadata |
-| MoTeC i2 `.ld` from ACTI/Telemetrick | Rich multi-channel logger workflow used by AC community | **Investigate next**; no compatibility promise until real samples parse correctly |
-| Logger-specific CSV | Useful where a logger exports its own channel set | Support through explicit import profiles after sample validation |
-| Native replay or other binary formats | May contain useful timing/position but add reverse-engineering and compatibility burden | Defer unless a first-release requirement depends on them |
+| Generic CSV | High; text-based and inspectable, but schemas vary | **First offline-import target**, with explicit profiles and preview |
+| ACTI/Telemetrick CSV | Plausible CSV profiles; actual headers, metadata and units still need samples | Add a named profile only after sample validation |
+| MoTeC i2 `.ld` | Technically plausible but binary, metadata-rich and potentially multi-rate | **Defer** until a real AC-generated sample and license/dependency review |
+| Native replay / undocumented binary | Additional reverse-engineering and version burden | Defer |
+| CSP-specific or logger-specific private formats | Optional and implementation-dependent | Defer unless a defined requirement justifies them |
 
-A CSV extension alone is not a schema. Files can differ in delimiter, decimal separator, encoding, metadata/header rows, units, channel names, sampling intervals, missing-value conventions and time bases. Import profiles must identify the source/logger where possible and show a channel-mapping preview before accepting data.
+A CSV extension does not define a schema. Files can vary in encoding, delimiter, decimal separator, metadata/header rows, units, channel names, sampling intervals, missing-value conventions and timebase. The first importer must:
+- identify or ask the user to select a source profile;
+- inspect the file safely before import;
+- show a preview of detected columns, units, timebase and proposed channel mappings;
+- preserve original column names and raw values;
+- require explicit confirmation for uncertain mappings;
+- retain unknown columns without treating them as validated engineering channels;
+- reject malformed, oversized or ambiguous files with a useful explanation;
+- never silently guess units or resample data during import.
 
-MoTeC `.ld` is a binary format with channel metadata and potentially different sample rates. A robust importer must preserve each channel's own sampling/timebase where present; it must not blindly assume one global sample interval or silently resample the source. Resampling and synchronization belong in a later, explicit analysis layer.
+For `.ld`, channels may have their own sampling rates/timebases. A future importer must preserve those source characteristics and provenance. Alignment/resampling belongs in a separate analysis operation with a declared method and uncertainty, not in an invisible import conversion.
 
-### 2.3 Required sample corpus
+### 4.3 Sample requirements move to implementation gates
 
-Before marking any offline format supported, obtain small, lawful, representative samples with provenance recorded:
+No private or proprietary sample is required to close this M1 *feasibility* decision. Before a format profile is declared implemented/supported, M3/M5 work must obtain small, lawful representative fixtures:
+- unpacked Kunos vehicle data covering the initial parser subset;
+- at least one modded-car data directory with permission to inspect;
+- one matching `data/setup.ini` and saved setup `.ini` pair;
+- one real AC-compatible logger CSV;
+- one ACTI/Telemetrick `.ld` only if MoTeC support is reconsidered.
 
-- one generic CSV export from an AC-compatible logger;
-- one ACTI or Telemetrick MoTeC `.ld` file, if available;
-- where practical, CSV from a second logger to expose dialect differences;
-- at least two car/track combinations if the logger's channel set or metadata is vehicle-dependent.
+Fixtures remain private unless redistribution permission is clear. Public tests should use synthetic/minimal fixtures or files explicitly licensed for redistribution. Do not upload entire game installations, mod collections or full private telemetry sessions.
 
-Samples should be private project test fixtures unless redistribution rights are clear. Do not commit the user's full telemetry, driver identity, account details, or proprietary car data to the public repository. Prefer synthetic/minimal fixtures for public parser tests after the schema is understood.
+## 5. Live telemetry boundary
 
-## 3. Live telemetry implications
+The live acquisition feasibility is tracked in the AC2014 channel matrix and M1 investigation, not re-opened here. The tested original-AC shared-memory mappings and UDP RTCarInfo stream remain complementary candidates. No third-party logger is required for the initial live capture path.
 
-The project has already validated on the reported AC2014 installation:
-- access to all three original-AC shared-memory mappings;
-- dynamic shared-memory physics and graphics values;
-- a working UDP handshake and sustained RTCarInfo stream;
-- cross-source agreement for speed, throttle, brake, RPM representation and gear in most paired observations;
-- lap/sector progression and a sustained UDP capture without malformed packets or observed receive gaps above the chosen 250 ms reporting threshold.
+The initial collector must minimise identity data. In particular, driver-name fields in protocol metadata are not needed for the initial engineering workflow and should not be read, persisted or displayed by default.
 
-The unified 180-second PowerShell probe did **not** sustain its requested 50 Hz shared-memory polling target. That is a limitation of the current probe/collection loop and its processing overhead, not evidence that AC cannot provide useful higher-rate data. The separate 10 Hz fixed-rate sampler passed on the test machine. Product acquisition therefore needs a more efficient, decoupled design and measured acceptance criteria; do not carry the probe's implementation directly into production.
+## 6. Capability, provenance and quality contract
 
-The UDP handshake response structure documented in the historical protocol includes both car and driver name fields. ApexFoundry does not need driver identity for its initial engineering workflow. The collector should avoid reading, persisting or displaying driver-name fields unless a separately justified, explicit user feature requires them. This reinforces the local-first and data-minimisation requirements.
-
-Protocol reference: [Kunos original-AC UDP remote telemetry document reproduction](https://docs.assetto.cn/en/networking/udp-remote-telemetry.html).
-
-## 4. Recommended capability and provenance model
-
-Every discovered vehicle parameter or telemetry channel should carry, at minimum:
-
-- stable internal identifier and human-readable label;
-- source file/interface and original field/section/key;
-- raw value and raw representation;
-- normalized value only when unit and conversion are supported;
-- unit and conversion provenance;
-- availability state: `available_validated`, `available_unverified`, `missing`, `unsupported`, `invalid`, or `unknown`;
-- applicable car, simulator build, logger/profile and session context;
-- timestamp/timebase information for telemetry;
+Every vehicle parameter, setup value and telemetry channel exposed to analysis must retain:
+- stable internal identifier and display label;
+- source interface/file, section/key/column and original raw representation;
+- raw value and normalized value separately;
+- unit and conversion provenance, or an explicit unknown-unit state;
+- availability/validation state: `available_validated`, `available_unverified`, `missing`, `unsupported`, `invalid` or `unknown`;
+- applicable car identity, simulator build, logger/profile and session context;
+- timestamp/timebase for telemetry;
 - quality flags and reason when a value is rejected or withheld from calculations.
 
-Do not convert unknown values into zero, infer missing controls from another car, or present raw tyre/dynamics fields as calibrated physical measurements. Calculations must declare which validated inputs they require and refuse or lower confidence when those inputs are absent or invalid.
+Unknown values must not become zero. A missing parameter must not be borrowed from another car. A parser recognising a file is not the same as validating every field in it. Calculations and recommendations must declare their required inputs and refuse, exclude or lower confidence when those inputs are absent, invalid or unverified.
 
-## 5. M1 decisions recommended by this report
+## 7. First-release support boundary
 
-1. **Approve read-only unpacked-data parsing as the first vehicle-data path.**
-2. **Treat packed `data.acd` decoding as optional and unresolved**, gated by legal/licensing review and independent implementation feasibility.
-3. **Treat car setup definitions and user-saved setup files as separate schemas** linked by car identity and provenance.
-4. **Prioritize generic CSV import as the first offline format**, with explicit import profiles and channel mapping.
-5. **Keep MoTeC `.ld` as the next candidate**, conditional on obtaining and validating a real AC-generated sample.
-6. **Keep shared memory and UDP as complementary live sources**; do not choose one exclusively based on current evidence.
-7. **Minimise identity data**; driver names are not required for the initial product workflow.
-8. **Make capability and data-quality states first-class**, so unavailable or uncertain data cannot silently feed setup recommendations.
+**Included as the planned baseline**
+- Read-only discovery and parsing of accessible, unpacked AC car `data/` files for a controlled, documented subset of INI and text LUT structures.
+- Capability report showing which files/parameters were recognised, missing, unknown or unsupported.
+- Read-only parsing of car setup definitions and user-saved setup snapshots as separate, linked schemas.
+- Generic CSV import framework with explicit profiles, mapping preview, raw preservation and unit/timebase validation.
+- Original AC live shared-memory and UDP acquisition as separately specified in the simulator interface design.
 
-These are technical recommendations for the M1 architecture review, not final product approvals or legal conclusions.
+**Detected but not decoded in the first release**
+- Packed `data.acd` when no unpacked `data/` directory is available.
 
-## 6. Open evidence required before M1 closure
+**Deferred / not promised**
+- Universal support for every Kunos or modded car.
+- ACD decryption/extraction/repacking.
+- MoTeC `.ld` import until real AC samples and parser validation exist.
+- Arbitrary undocumented replay/binary formats.
+- CSP-only data and logger-specific formats without representative fixtures.
+- Automatic setup write-back into the simulator installation.
 
-- Inspect representative unpacked Kunos and modded `data/` directories, including differences in section/key structure and LUT references.
-- Inspect representative `data/setup.ini` and saved setup `.ini` files and map the schema differences.
-- Obtain and inspect at least one real AC logger CSV and one real ACTI/Telemetrick `.ld` sample before committing to format support.
-- Review archive-decoding legal and license implications; do not adopt GPL-2.0 tooling by default.
-- Define the first-release vehicle capability subset and explicit unsupported states.
-- Carry these findings into the architecture decision record, canonical data model, verification plan and implementation backlog.
+This boundary preserves a useful first release without depending on paid tools, cloud services, Content Manager, CSP or unreviewed archive tooling.
+
+## 8. M1 workstream outcome and follow-up
+
+**M1 feasibility outcome: COMPLETE.** The feasible baseline, unsupported/deferred formats, sample-dependent claims, privacy rules and implementation gates are now defined. The lack of real CSV/LD and representative vehicle-file fixtures is explicitly carried forward as an implementation acceptance dependency; it does not block the feasibility decision because no compatibility claim is being made.
+
+Follow-up implementation work remains gated by M1 architecture approval:
+- **M3:** vehicle INI/LUT inventory, parser fixtures, setup-definition and saved-setup parsing, capability report.
+- **M5:** generic CSV importer, validated source profiles and import preview.
+- **Future decision:** reconsider MoTeC `.ld` only when a lawful real AC-generated sample is available and dependency/provenance review is complete.
+- **Separate legal gate:** any ACD decoding or reuse of third-party extraction code.
 
 ## References
 
-- [Assetto Corsa Japan Labs — vehicle data folder and principal physics files](https://labs.assettocorsa.jp/documents/tutorial/car_data_build)
-- [philippkosarev/acd.py — ACD contents, filename/path behaviour and GPL-2.0 license](https://github.com/philippkosarev/acd.py)
-- [Assetto Corsa setup location overview](https://configuracion.patagoniasimracing.cl/en/setups/ac_original)
-- [Wild Telemetry — original AC logger formats and limitations](https://wildtelemetry.app/en/formats/assetto-corsa)
-- [Kunos original-AC UDP remote telemetry protocol reproduction](https://docs.assetto.cn/en/networking/udp-remote-telemetry.html)
+- Assetto Corsa Japan Labs — vehicle data folder and principal physics files: https://labs.assettocorsa.jp/documents/tutorial/car_data_build
+- Assetto Corsa Japan Labs — glossary (ACD, LUT and related file terminology): https://labs.assettocorsa.jp/documents/guide/glossary
+- `acd.py` — public ACD tooling; GPL-2.0 project, reviewed as a risk reference only: https://github.com/philippkosarev/acd.py
+- Original AC setup-location overview: https://configuracion.patagoniasimracing.cl/en/setups/ac_original
+- Assetto Corsa setup guide: https://holymod.com/en/assetto-corsa/guias/assetto-corsa-setups-guide/
+- Wild Telemetry — original AC logger formats and sample limitations: https://wildtelemetry.app/en/formats/assetto-corsa
+- Kunos original-AC UDP remote telemetry protocol reproduction: https://docs.assetto.cn/en/networking/udp-remote-telemetry.html
