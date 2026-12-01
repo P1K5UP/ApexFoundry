@@ -98,3 +98,34 @@ This confirms mapping availability on the reported developer test installation o
 ## Next work
 
 M0 product definition and exit criteria have been approved. M0 review issue #1 is closed. M1 is now the active stage, tracked in [M1 issue #4](https://github.com/P1K5UP/ApexFoundry/issues/4) and governed by the [M1 technical investigation plan](m1-technical-investigation.md). Investigate original Assetto Corsa interfaces and data availability, vehicle configuration access, telemetry timing and sampling, local bridge options, shared-core packaging, Windows 10/11 compatibility, and performance/reliability measurement. Establish executable acceptance tests and numeric thresholds from measured simulator behaviour and representative hardware rather than guessing them in advance. No application implementation or simulator integration has started.
+
+
+### Original AC shared-memory field snapshot — PRELIMINARY PASS
+
+The developer ran the read-only `Read-AcSharedMemory.ps1` diagnostic three times: once stationary in the pits, once while driving, and once later while back at low speed. All three snapshots completed successfully without reported script errors.
+
+Observed values:
+
+| Field | Stationary pits | Driving | Later, low speed |
+|---|---:|---:|---:|
+| Physics packet ID | 2279 | 12081 | 18144 |
+| Throttle | 0 | 0 | 0 |
+| Brake | 0 | 0 | 0 |
+| Fuel | 30.00000 | 29.42027 | 29.31527 |
+| Raw gear value | 1 | 5 | 4 |
+| RPM | 900 | 6134 | 1113 |
+| Speed (km/h) | 0.000319 | 179.7153 | 10.48999 |
+| Graphics packet ID | 1495 | 8213 | 12017 |
+| Simulator status | 2 | 2 | 2 |
+| Session type | 0 | 0 | 0 |
+| Current time | 0:07:740 | 0:37:143 | 0:55:338 |
+| Completed laps | 0 | 0 | 0 |
+| Current sector index | 0 | 0 | 1 |
+
+All snapshots reported shared-memory version 1.7, Assetto Corsa version 1.16.4, one session, one car, car model `gt4_bmw_m4`, and track `tmm_lausitzring`.
+
+The packet IDs advanced across snapshots, and fuel, RPM, raw gear, speed, and sector index changed plausibly with the reported simulator states. The gear field is a raw encoded value, not a display gear number; under the documented convention (0 reverse, 1 neutral, 2 first), raw values 5 and 4 correspond to fourth and third gear respectively.
+
+**Assessment:** preliminary pass for successful read-only access and plausible field interpretation on this specific installation (reported Steam Build ID 14923034; AC version 1.16.4). This does not yet prove every offset, the complete structures, exact sample rates, timestamps, channel quality, or behaviour across other builds/cars. The game timer values are simulator session times, not wall-clock timestamps, and must not be used to calculate acquisition rates.
+
+**Next validation:** run a short repeated sampler with wall-clock timestamps and packet IDs to measure observed update behaviour and data freshness; cross-check fields against controlled simulator actions (including throttle and brake application, gear changes, and session transitions). Continue to treat shared memory as a candidate acquisition path, not an approved final architecture.
