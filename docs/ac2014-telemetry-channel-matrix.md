@@ -285,3 +285,21 @@ The entries above preserve the chronological history of the investigation. This 
 **Important:** the corrected RPM result supersedes the earlier “RPM unresolved” diagnosis in the chronological sections above. The representation is accepted for the tested build; cross-car/build generalization and asynchronous instantaneous differences remain limitations. The Indianapolis wheel-array cross-check remains supportive, not conclusive. Wear semantics remain open because captures showed different directions of change.
 
 No setup optimization, tyre-life prediction or calibrated driver metric may use raw-only channels until their units, validity and confidence are established. Every unknown channel must remain explicitly unknown in ApexFoundry's data model.
+
+
+## Fixed-rate probe scheduler validation — PASS
+
+A 60-second run of the corrected combined probe produced 600 shared-memory samples and 600 distinct increasing physics packet IDs. The 100 ms start-to-start target yielded an observed interval of 90.63–111.36 ms (mean 100.01 ms), with zero missed scheduler slots. Iteration processing time was 9.83–78.74 ms (mean 19.47 ms); maximum UDP drain batch was 19 packets. The probe parsed 7,645 valid UDP RTCarInfo packets with no malformed/other packets. UDP inter-arrival averaged 7.83 ms.
+
+| Measure | Result |
+|---|---:|
+| Shared-memory sample count | 600 / 60 s |
+| Actual interval mean | 100.01 ms |
+| Actual interval range | 90.63–111.36 ms |
+| Missed scheduler slots | 0 |
+| Iteration processing mean / max | 19.47 / 78.74 ms |
+| Maximum UDP drain batch | 19 packets |
+| UDP packet count | 7,645 |
+| UDP inter-arrival mean | 7.83 ms |
+
+**Assessment:** the 10 Hz fixed-rate polling scheduler passes on the tested machine/session. This is the probe's requested polling cadence, not the simulator's internal physics update rate. A single run does not guarantee worst-case performance on all systems. Keep jitter, processing duration, missed-slot and queue-drain counters available. No further capture is needed solely for this scheduler check.
