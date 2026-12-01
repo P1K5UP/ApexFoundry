@@ -117,7 +117,7 @@ try {
 
     $physMap=[ApexFoundry.AcCombinedProbe]::OpenFileMapping(0x0004,$false,"Local\acpmf_physics")
     if($physMap -eq [IntPtr]::Zero){throw "Cannot open read-only Local\acpmf_physics."}
-    $physView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($physMap,0x0004,0,0,[UIntPtr]::new([uint64]600))
+    $physView=[ApexFoundry.AcCombinedProbe]::MapViewOfFile($physMap,0x0004,0,0,[UIntPtr]::new([uint64]580))
     if($physView -eq [IntPtr]::Zero){throw "Cannot map physics shared memory read-only."}
 
     $graphMap=[ApexFoundry.AcCombinedProbe]::OpenFileMapping(0x0004,$false,"Local\acpmf_graphics")
@@ -184,7 +184,7 @@ try {
         if($null -ne $lastSampleTick){Add-Value $sampleIntervals ((($sampleStartTick-$lastSampleTick)*1000.0)/$scheduleFrequency)}
         $lastSampleTick=$sampleStartTick
         $udpDrainBatch=0
-        $p=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,600)
+        $p=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,580)
         $g=[ApexFoundry.AcCombinedProbe]::CopyBytes($graphView,168)
         $physicsPacketId=Read-Int $p 0; $sampleCount++; $physicsIds[[string]$physicsPacketId]=$true
         if($null -ne $previousPhysicsId -and ([long]$physicsPacketId - [long]$previousPhysicsId) -le 0){$nonIncreasing++}
@@ -293,7 +293,7 @@ try {
         if($udpDrainBatch -gt $maxUdpDrainBatch){$maxUdpDrainBatch=$udpDrainBatch}
         if($null -ne $comparisonPacket) {
             # Refresh shared memory after draining UDP so the paired snapshot is taken immediately after the newest packet was dequeued. This is host processing-to-snapshot time, not network arrival time.
-            $pCompare=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,600)
+            $pCompare=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,580)
             $sharedSnapshotTick=[Diagnostics.Stopwatch]::GetTimestamp()
             $ms=Read-Float $pCompare 28; $mt=Read-Float $pCompare 4; $mb=Read-Float $pCompare 8
             $mrInt=[double](Read-Int $pCompare 20); $mrFloat=Read-Float $pCompare 20; $mg=[double](Read-Int $pCompare 16)
