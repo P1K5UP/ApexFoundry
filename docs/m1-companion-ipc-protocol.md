@@ -33,7 +33,7 @@ All integers are unsigned little-endian. A frame is:
 
 | Offset | Size | Field | Rule |
 |---:|---:|---|---|
-| 0 | 4 | payload_length | Number of bytes after this prefix; must be between 12 and 4,096 |
+| 0 | 4 | payload_length | Number of bytes after this prefix; must be between 8 and 4,096 |
 | 4 | 2 | protocol_version | Must equal 1 |
 | 6 | 2 | message_type | Defined request/response identifier |
 | 8 | 4 | request_id | Correlates response with request; nonzero |
