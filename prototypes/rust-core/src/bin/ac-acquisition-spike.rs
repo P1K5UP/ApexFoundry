@@ -142,7 +142,10 @@ fn handshake(socket: &UdpSocket) -> io::Result<()> {
         match socket.recv_from(&mut response) {
             Ok((size, _)) if size > 0 => return Ok(()),
             Ok(_) => {}
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock || error.kind() == io::ErrorKind::TimedOut => {}
+            Err(error)
+                if error.kind() == io::ErrorKind::WouldBlock
+                    || error.kind() == io::ErrorKind::TimedOut
+                    || error.kind() == io::ErrorKind::ConnectionReset => {}
             Err(error) => return Err(error),
         }
     }
@@ -183,7 +186,14 @@ fn run_udp(tx: SyncSender<Event>, stop: Arc<AtomicBool>, start: Instant, overflo
                 let valid = size == 328 && buffer[0] == b'a';
                 enqueue(&tx, Event::Udp { ns: start.elapsed().as_nanos(), valid_rtcarinfo: valid }, &overflows);
             }
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock || error.kind() == io::ErrorKind::TimedOut => {}
+            Err(error)
+                if error.kind() == io::ErrorKind::WouldBlock
+                    || error.kind() == io::ErrorKind::TimedOut
+                    || error.kind() == io::ErrorKind::ConnectionReset => {
+                // Windows may surface an ICMP port-unreachable response as
+                // WSAECONNRESET while AC is not listening. Keep the receiver
+                // alive until the capture deadline; this is not a valid packet.
+            }
             Err(error) => {
                 enqueue(&tx, Event::Status(format!("UDP receive error: {error}")), &overflows);
                 break;
@@ -269,7 +279,11 @@ pub fn run() {
             }
             Ok(Event::Status(message)) => status_messages.push(message),
             Err(mpsc::RecvTimeoutError::Timeout) => {}
-            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                // Keep the requested capture window even if both acquisition
+                // workers have exited, so elapsed time and failure state are honest.
+                thread::sleep(Duration::from_millis(100));
+            },
         }
     }
 
