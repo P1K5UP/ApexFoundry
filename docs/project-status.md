@@ -332,3 +332,19 @@ Observed:
 **Result:** PASS for read access and dynamic response on the tested AC2014 build/capture. Units, calibration, wheel ordering, wear scale, and cross-car/build compatibility remain open. No setup recommendations may be based on these values yet.
 
 Next: controlled fresh-tyre baseline and longer stint to validate wear direction/scale, with car, compound, track and initial tyre state recorded.
+
+
+### Fresh-tyre five-minute validation — completed
+
+A 300-second read-only capture produced 2,731 samples and 2,731 distinct increasing physics packet IDs, with no non-increasing transitions or non-finite values.
+
+All four wheels began at pressure 31.882, core temperature approximately 12.02 and wear 100.000. At the end:
+- Pressure: 35.883, 40.126, 37.811, 39.719.
+- Core temperature: 62.042, 115.078, 86.132, 109.987.
+- Wear: 98.646, 97.679, 98.916, 98.692.
+
+**Finding:** wear now has strong evidence for a remaining-condition indicator: all wheels begin at 100.000 and decrease during driving. Provisionally classify it as a 0-100-style remaining-condition value, not physical tread depth. Exact normalization, nonlinearity, reset/repair behaviour and cross-car/compound compatibility remain open. Do not extrapolate tyre life linearly.
+
+Pressure and temperature show clear per-wheel response, but units remain unverified. The temperature values are raw simulator values and must not yet be labelled Celsius.
+
+**Next M1 task:** investigate physical wheel index mapping and validate the wear convention on a second car/compound when practical. No immediate repeat on this same car is needed.
