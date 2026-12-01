@@ -39,6 +39,17 @@ This document defines the functional and quality requirements for the product. R
 | CIR-004 | Support lap, sector, and corner comparisons. | Must |
 | CIR-005 | Account for differing conditions and invalid comparison segments where data permits. | Should |
 
+## Offline session analysis
+
+| ID | Requirement | Priority |
+|---|---|---|
+| ANA-001 | Provide a session overview showing recorded laps, lap and sector times, available session conditions, and useful reference laps. | Initial release target |
+| ANA-002 | Allow users to compare any two or more selected laps where the recorded data supports comparison. | Initial release target |
+| ANA-003 | Provide automatic comparison against the session's best valid lap as the default reference where a suitable best lap exists. | Initial release target |
+| ANA-004 | Allow the user to change the comparison reference and select specific laps rather than being limited to the automatic reference. | Initial release target |
+| ANA-005 | Provide progressively deeper analysis, from session summary to synchronized telemetry traces and channel/corner exploration, without overwhelming the default view. | Initial release target |
+| ANA-006 | Clearly identify unavailable channels, invalid laps, incomplete samples, and comparison limitations rather than implying unsupported precision. | Must |
+
 ## Setup engineering
 
 | ID | Requirement | Priority |
