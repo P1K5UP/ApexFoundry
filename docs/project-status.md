@@ -545,3 +545,8 @@ Issue #5 is closed as completed. Real sample fixtures are carried into M3/M5 imp
 ## M1 Rust acquisition prototype — first successful Windows run
 
 The corrected native Rust spike was verified for 30 seconds against AC2014 on the Windows 10 development machine: 3,001 shared-memory samples at 100.0 Hz, no missed schedule slots or non-increasing packet IDs, 3,455 valid UDP RTCarInfo packets, no malformed packets, and no bounded-queue overflows. Both acquisition paths operated concurrently. This supports the Rust-first native acquisition direction for the tested environment; reconnect recovery, packet-loss guarantees, atomic snapshots and Windows 11 compatibility remain unverified. The spike is not production code. See the [disposable prototype plan](m1-disposable-prototype-plan.md) and [Rust prototype README](../prototypes/rust-core/README.md).
+
+
+## P1 companion named-pipe smoke test — first Windows pass
+
+The owner built and ran the release companion service and smoke client in separate terminals on Windows 10. The client received a READY health response (protocol v1, companion 0.1.0), confirmed simulator disconnected and capture inactive, received NotImplemented for capture start/stop, and completed an acknowledged shutdown. The service acknowledged shutdown and exited. This passes the same-logon-session happy-path transport smoke test only. Cross-logon/local-user denial, practical remote-client rejection, malformed/slow-client resilience, process supervision and Tauri integration remain open. See [the disposable prototype plan](m1-disposable-prototype-plan.md) and [IPC protocol](m1-companion-ipc-protocol.md).
