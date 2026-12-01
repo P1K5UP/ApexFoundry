@@ -119,3 +119,28 @@ A prototype pass does not by itself authorize a public release. M1 still require
 - Dependency/license inventory.
 - Updated ADR-0002 recommendation with accept/change/reject outcome.
 - M1 closure review and proposed M2 issue list.
+
+
+## 8. Rust-first core and cross-target benchmark requirements
+
+The project owner has approved a Rust-first direction for the disposable prototype. The prototype must now demonstrate one UI-independent Rust workspace with separate native and WebAssembly build targets.
+
+Minimum modules to prove:
+- domain types and schema/version contracts;
+- channel capability, validity and provenance rules;
+- telemetry packet/value normalization and time alignment;
+- deterministic lap/sector and comparison calculations;
+- a representative compute-heavy analysis fixture;
+- storage-facing data contracts (database access remains native-only).
+
+Build the same calculation modules for:
+1. native Windows execution used by the desktop application and companion;
+2. WebAssembly execution used by the static browser analysis interface.
+
+A small TypeScript implementation may be used as a benchmark baseline, but it is not the intended second production calculation engine.
+
+Measure native Rust, Rust/WASM and TypeScript baseline using identical deterministic fixtures. Record median and tail latency, throughput, peak memory, initialization time and UI responsiveness. Browser heavy work must run in a Web Worker or equivalent worker context, never block the main UI thread. Test browser behaviour without cross-origin isolation; do not make shared-memory WebAssembly threads a first-release prerequisite.
+
+The prototype must verify exact or explicitly tolerance-bounded parity between native and WebAssembly outputs. If the browser target cannot meet acceptable performance or compatibility, keep the desktop fully Rust-based and narrow/defer browser workflows rather than creating divergent TypeScript engineering calculations.
+
+The acquisition and recording path must remain in native Rust and run independently of UI rendering. Use bounded queues with explicit overflow/backpressure metrics; no unbounded buffering and no silent sample loss.
