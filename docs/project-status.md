@@ -500,3 +500,8 @@ Added:
 The verification plan maps the current evidence and open gates across parsers, live adapters, lifecycle, imports, storage, performance, Windows compatibility, security, privacy and licensing. It records that Windows 11 validation and representative real logger samples remain pending. It also confirms no additional on-track capture is currently required.
 
 The backlog translates approved requirements into proposed work packages for M2–M6 and cross-cutting release gates. These are planning identifiers, not GitHub issues yet. Detailed issues should be created when M1 is approved and each task is ready to start.
+
+
+## Architecture direction formalised
+
+[ADR-0001 — Shared Engineering Core and Local-First Architecture](decisions/ADR-0001-shared-core-local-first.md) records the already-approved product direction: one shared engineering core, first-class desktop application, browser interface, local simulator companion and local-first data handling. It deliberately does not choose the programming language, desktop shell, IPC protocol, database or production sampling cadence; those remain M1 technical decisions.
