@@ -540,3 +540,8 @@ The M1 feasibility workstream is complete and its scope is fixed in [the format 
 - **Live acquisition:** shared memory and UDP remain complementary; see the AC2014 telemetry channel matrix.
 
 Issue #5 is closed as completed. Real sample fixtures are carried into M3/M5 implementation acceptance criteria; they are not being misrepresented as already tested parser compatibility. No more driving tests are required for this workstream.
+
+
+## M1 Rust acquisition prototype — first successful Windows run
+
+The corrected native Rust spike was verified for 30 seconds against AC2014 on the Windows 10 development machine: 3,001 shared-memory samples at 100.0 Hz, no missed schedule slots or non-increasing packet IDs, 3,455 valid UDP RTCarInfo packets, no malformed packets, and no bounded-queue overflows. Both acquisition paths operated concurrently. This supports the Rust-first native acquisition direction for the tested environment; reconnect recovery, packet-loss guarantees, atomic snapshots and Windows 11 compatibility remain unverified. The spike is not production code. See the [disposable prototype plan](m1-disposable-prototype-plan.md) and [Rust prototype README](../prototypes/rust-core/README.md).
