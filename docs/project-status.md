@@ -516,3 +516,8 @@ The backlog translates approved requirements into proposed work packages for M2â
 Added [M1 Technology Decision Assessment](m1-technology-decision-assessment.md). The leading recommendation is now Tauri 2 + a separate Rust local companion + shared TypeScript engineering core + SQLite-first local storage + Windows named-pipe IPC. The browser interface remains static/offline for the first release; live simulator capture is a desktop workflow. This recommendation replaces the earlier C#-first preference, based partly on the current .NET 10 Windows 10 support matrix. It is not yet approved: a disposable prototype and project-owner review are still required.
 
 **Windows support note:** Windows 10 reached end of general support on 14 October 2025. ApexFoundry can target compatibility with Windows 10 22H2, but cannot make an unsupported OS secure. Windows 11 should be the primary supported platform; Windows 10 support needs an explicit caveat and version boundary.
+
+
+## M1 prototype plan
+
+Added [Disposable Technology Prototype Plan](m1-disposable-prototype-plan.md). It defines the minimum proof needed to accept or reject the proposed stack: Tauri/WebView2 shell, independent Rust companion, read-only shared-memory/UDP adapters, named-pipe IPC with explicit logon-SID ACL, SQLite capture/recovery, TypeScript desktop/browser parity, security tests and Windows 10 22H2/Windows 11 validation. The prototype uses deterministic replay and synthetic load; it does not require another driving session. It is not product implementation and remains subject to M1 approval.
