@@ -490,3 +490,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcVelocityConsisten
 Remain stationary briefly, accelerate to a steady speed, then slow/brake safely during the capture. Share the console output only.
 
 **Purpose:** test the unit/conversion hypothesis and internal consistency of two independently exposed speed representations. A close match supports the hypothesis on this capture; it does not establish coordinate axes, sign conventions, or cross-car/build validity. The shared-memory snapshot is not guaranteed atomic. This test precedes wheel angular-speed/radius analysis because it provides a simpler independent check with fewer assumptions.
+
+
+
+### Velocity-vector consistency test — preliminary PASS
+
+The developer ran the read-only `Probe-AcVelocityConsistency.ps1` for 30 seconds during AC2014 Practice.
+
+- Samples compared: 479; elapsed: 30,037.4 ms; non-finite samples skipped: 0.
+- Shared-memory `speedKmh`: 0.001–173.490 km/h; mean 78.867 km/h.
+- Velocity-vector magnitude converted using ×3.6: 0.000–173.490 km/h; mean 78.866 km/h.
+- Absolute difference: 0.0010 km/h mean; 0.0956 km/h maximum.
+- Samples at or above 5 km/h: 369.
+
+**Assessment:** strong preliminary PASS for the hypothesis that velocityX/Y/Z are expressed in metres per second and that their Euclidean magnitude converts to the independently exposed `speedKmh` field using ×3.6. The close agreement across stationary and moving samples provides a useful internal consistency check for the shared-memory field interpretation on this capture.
+
+**Limits:** the reads are snapshots, not an atomic simulator transaction. This does not establish coordinate-axis orientation, sign conventions, individual component semantics, or compatibility across cars and game builds. It validates the magnitude/unit relationship on the tested installation only.
+
+**Next:** investigate wheel angular speed against vehicle speed and effective tyre radius. Treat the result as an empirical consistency check, accounting for tyre slip, wheel spin/lock, loaded radius, and the fact that shared-memory samples are not atomic. Do not infer a universal tyre radius from a single transient sample.
