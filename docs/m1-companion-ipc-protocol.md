@@ -56,6 +56,13 @@ Protocol version 1 message types:
 | 9 | Host → companion | SessionStatusRequest | Empty |
 | 10 | Companion → host | SessionStatusResponse | simulator connection/capture state |
 
+Protocol v1 response body encodings used by the current prototype are:
+
+- `HealthResponse`: one byte service state (`1` = ready), two-byte little-endian UTF-8 version-string length, then that many UTF-8 bytes.
+- `SessionStatusResponse`: two bytes; simulator-connected (`0` = disconnected, `1` = connected), then capture-active (`0` = inactive, `1` = active). The current P1 service reports `[0, 0]` because simulator acquisition is not yet integrated into this process.
+- `StartCaptureResponse` and `StopCaptureResponse`: one-byte status (`1` = NotImplemented). No recorder exists in this stage.
+- `ShutdownResponse`: empty body.
+
 Unknown message types, unsupported protocol versions, invalid lengths, zero request IDs, truncated frames and trailing bytes where a message body is defined as empty must be rejected. A malformed client must not terminate the companion process. Close the offending connection and continue accepting a legitimate host connection.
 
 P1 must implement health/version, shutdown and a truthful disconnected/idle session status. Capture requests may return a defined `NotImplemented` status until the capture coordinator is integrated; they must never report success without a running recorder.
