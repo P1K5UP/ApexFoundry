@@ -140,7 +140,7 @@ try {
     $names=@("Pressure W1","Pressure W2","Pressure W3","Pressure W4","Wear W1","Wear W2","Wear W3","Wear W4","CoreTemp W1","CoreTemp W2","CoreTemp W3","CoreTemp W4")
     $stats=@{}; foreach($n in $names){$stats[$n]=New-Stats}
     $udpStats=@{}; foreach($n in @("UDP speed kmh","UDP throttle","UDP brake","UDP clutch","UDP steering raw","UDP RPM","UDP gear raw","UDP lap time ms","UDP normalized position")){$udpStats[$n]=New-Stats}
-    $diffStats=@{}; foreach($n in @("Speed difference kmh","Throttle difference","Brake difference","RPM difference Int32","RPM difference float reinterpretation","Shared RPM Int32","Shared RPM float reinterpretation","UDP arrival minus shared snapshot ms")){$diffStats[$n]=New-Stats}
+    $diffStats=@{}; foreach($n in @("Speed difference kmh","Throttle difference","Brake difference","RPM difference Int32","RPM difference float reinterpretation","Shared RPM Int32","Shared RPM float reinterpretation","Shared snapshot minus UDP receive-processing ms")){$diffStats[$n]=New-Stats}
 
     $sampleCount=0; $physicsIds=@{}; $nonIncreasing=0; $previousPhysicsId=$null
     $udpCount=0; $otherPackets=0; $invalidPackets=0; $intervals=New-Stats; $previousUdpTick=$null
@@ -154,7 +154,6 @@ try {
 
     while($capture.Elapsed.TotalSeconds -lt $CaptureSeconds) {
         $p=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,256)
-        $sharedSampleTick=[Diagnostics.Stopwatch]::GetTimestamp()
         $g=[ApexFoundry.AcCombinedProbe]::CopyBytes($graphView,168)
         $physicsPacketId=Read-Int $p 0; $sampleCount++; $physicsIds[[string]$physicsPacketId]=$true
         if($null -ne $previousPhysicsId -and ([long]$physicsPacketId - [long]$previousPhysicsId) -le 0){$nonIncreasing++}
@@ -213,15 +212,18 @@ try {
             $previousLapTime=$ult
             # Compare the newest packet drained in this sampling interval with
             # this shared-memory snapshot; retain all packets for UDP statistics.
-            $comparisonPacket=[pscustomobject]@{Speed=$us;Throttle=$ut;Brake=$ub;RPM=$ur;Gear=$ug;ArrivalTick=$tick}
+            $comparisonPacket=[pscustomobject]@{Speed=$us;Throttle=$ut;Brake=$ub;RPM=$ur;Gear=$ug;ReceiveTick=$tick}
         }
 
         if($null -ne $comparisonPacket) {
-            $ms=Read-Float $p 28; $mt=Read-Float $p 4; $mb=Read-Float $p 8
-            $mrInt=[double](Read-Int $p 20); $mrFloat=Read-Float $p 20; $mg=[double](Read-Int $p 16)
+            # Refresh shared memory after draining UDP so the paired snapshot is taken immediately after the newest packet was dequeued. This is host processing-to-snapshot time, not network arrival time.
+            $pCompare=[ApexFoundry.AcCombinedProbe]::CopyBytes($physView,256)
+            $sharedSnapshotTick=[Diagnostics.Stopwatch]::GetTimestamp()
+            $ms=Read-Float $pCompare 28; $mt=Read-Float $pCompare 4; $mb=Read-Float $pCompare 8
+            $mrInt=[double](Read-Int $pCompare 20); $mrFloat=Read-Float $pCompare 20; $mg=[double](Read-Int $pCompare 16)
             Add-Value $diffStats["Shared RPM Int32"] $mrInt
             Add-Value $diffStats["Shared RPM float reinterpretation"] $mrFloat
-            Add-Value $diffStats["UDP arrival minus shared snapshot ms"] ((($comparisonPacket.ArrivalTick-$sharedSampleTick)*1000.0)/[Diagnostics.Stopwatch]::Frequency)
+            Add-Value $diffStats["Shared snapshot minus UDP receive-processing ms"] ((($sharedSnapshotTick-$comparisonPacket.ReceiveTick)*1000.0)/[Diagnostics.Stopwatch]::Frequency)
             Add-Value $diffStats["Speed difference kmh"] ([Math]::Abs($comparisonPacket.Speed-$ms))
             Add-Value $diffStats["Throttle difference"] ([Math]::Abs($comparisonPacket.Throttle-$mt))
             Add-Value $diffStats["Brake difference"] ([Math]::Abs($comparisonPacket.Brake-$mb))
@@ -252,7 +254,7 @@ try {
     Write-Host ""
     Write-Host "[UDP VS SHARED-MEMORY ABSOLUTE DIFFERENCES]"
     Write-Host ("Paired packet observations: {0}; gear mismatches: {1}" -f $compareCount,$gearMismatches)
-    foreach($n in @("Speed difference kmh","Throttle difference","Brake difference","Shared RPM Int32","Shared RPM float reinterpretation","RPM difference Int32","RPM difference float reinterpretation","UDP arrival minus shared snapshot ms")){Show-Stats $n $diffStats[$n]}
+    foreach($n in @("Speed difference kmh","Throttle difference","Brake difference","Shared RPM Int32","Shared RPM float reinterpretation","RPM difference Int32","RPM difference float reinterpretation","Shared snapshot minus UDP receive-processing ms")){Show-Stats $n $diffStats[$n]}
     Write-Host ""
     Write-Host "[TYRE CHANNELS - raw units/scales not assumed]"
     foreach($n in @("Pressure W1","Pressure W2","Pressure W3","Pressure W4","CoreTemp W1","CoreTemp W2","CoreTemp W3","CoreTemp W4","Wear W1","Wear W2","Wear W3","Wear W4")){Show-Stats $n $stats[$n]}
