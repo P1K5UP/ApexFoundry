@@ -65,8 +65,20 @@ function Show-Stats([string]$n,[hashtable]$s,[string]$fmt="N3") {
     if($s.Count -eq 0){Write-Host ("{0}: no samples" -f $n);return}
     Write-Host ("{0}: first {1}; last {2}; min {3}; max {4}; mean {5}; distinct(0.01) {6}" -f $n,$s.First.ToString($fmt),$s.Last.ToString($fmt),$s.Min.ToString($fmt),$s.Max.ToString($fmt),($s.Sum/$s.Count).ToString($fmt),$s.Distinct.Count)
 }
-function Read-Float([byte[]]$b,[int]$o) { return [double][BitConverter]::ToSingle($b,$o) }
-function Read-Int([byte[]]$b,[int]$o) { return [int][BitConverter]::ToInt32($b,$o) }
+function Read-Float([byte[]]$b,[int]$o) {
+    if ($null -eq $b) { throw "Read-Float received a null byte array at offset $o." }
+    if ($o -lt 0 -or ($o + 4) -gt $b.Length) {
+        throw "Read-Float bounds failure: offset=$o, required=4 bytes, available=$($b.Length)."
+    }
+    return [double][BitConverter]::ToSingle($b,$o)
+}
+function Read-Int([byte[]]$b,[int]$o) {
+    if ($null -eq $b) { throw "Read-Int received a null byte array at offset $o." }
+    if ($o -lt 0 -or ($o + 4) -gt $b.Length) {
+        throw "Read-Int bounds failure: offset=$o, required=4 bytes, available=$($b.Length)."
+    }
+    return [int][BitConverter]::ToInt32($b,$o)
+}
 function New-Handshake([int]$op) {
     $b=New-Object byte[] 12
     [Array]::Copy([BitConverter]::GetBytes([int]1),0,$b,0,4)
@@ -173,14 +185,14 @@ try {
                 $remote=New-Object System.Net.IPEndPoint ([System.Net.IPAddress]::Any,0)
                 $packet=$udp.Receive([ref]$remote)
                 if($packet.Length -ne 328 -or [char]$packet[0] -ne 'a'){$otherPackets++;continue}
-                if([BitConverter]::ToInt32($packet,4) -ne 328){$invalidPackets++;continue}
+                if($packet.Length -lt 8){$invalidPackets++;continue}; if((Read-Int $packet 4) -ne 328){$invalidPackets++;continue}
                 $received=$true
                 $tick=[Diagnostics.Stopwatch]::GetTimestamp()
                 if($null -ne $previousUdpTick){Add-Value $intervals ((($tick-$previousUdpTick)*1000.0)/[Diagnostics.Stopwatch]::Frequency)}
                 $previousUdpTick=$tick; $udpCount++
                 $us=Read-Float $packet 8; $ut=Read-Float $packet 56; $ub=Read-Float $packet 60
                 $uc=Read-Float $packet 64; $ur=Read-Float $packet 68; $ust=Read-Float $packet 72
-                $ug=[double][BitConverter]::ToInt32($packet,76)
+                $ug=[double](Read-Int $packet 76)
                 $ult=[double][BitConverter]::ToUInt32($packet,40); $upos=Read-Float $packet 308
                 Add-Value $udpStats["UDP speed kmh"] $us; Add-Value $udpStats["UDP throttle"] $ut
                 Add-Value $udpStats["UDP brake"] $ub; Add-Value $udpStats["UDP clutch"] $uc
@@ -240,6 +252,7 @@ catch {
     Write-Host ""
     Write-Host "DIAGNOSTIC ERROR DETAILS" -ForegroundColor Red
     Write-Host ("Message: " + $_.Exception.Message)
+    if ($_.Exception.InnerException) { Write-Host ("Inner exception: " + $_.Exception.InnerException.Message) }
     Write-Host ("Script line: " + $_.InvocationInfo.ScriptLineNumber)
     Write-Host ("Command: " + $_.InvocationInfo.Line)
     Write-Host ("Position: " + $_.InvocationInfo.PositionMessage)
