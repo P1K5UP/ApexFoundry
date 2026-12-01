@@ -33,6 +33,7 @@
 - Apply an explicit pipe security descriptor restricted to the current logon SID; reject remote clients and do not rely on Windows default pipe ACLs.
 - Verify malformed clients cannot crash or pin the service, and verify unauthorized clients are rejected.
 - Keep native process and pipe operations outside the WebView; frontend receives only narrow typed Tauri commands.
+- The transport-independent frame codec is implemented in `prototypes/rust-core/src/companion_protocol.rs`; its unit tests must pass before adding the Windows transport and process supervisor.
 
 ### P2 — Simulator adapter proof
 - Open original AC shared-memory mappings read-only with explicit mapping-size and offset checks.
