@@ -386,3 +386,12 @@ All four pressure and core-temperature channels changed dynamically. Wear began 
 The 60-second instrumented capture on RSS Formula RSS Supreme / Autodrom Most collected 450 distinct increasing shared-memory physics packet IDs and 7,398 valid UDP packets. Shared-memory RPM as Int32 (offset 20) averaged 7,085.618 RPM; UDP RPM averaged 7,044.348 RPM; mean absolute difference was 51.528 RPM (maximum 1,100.343). Reinterpreting the same shared-memory bytes as float yielded 0.000 throughout and a mean difference of 7,087.485 RPM. This supports Int32 as the correct shared-memory representation and indicates the earlier large mismatch was due to comparison/pairing logic.
 
 The previous timing statistic was not a true network arrival measurement: it timestamped packet processing after dequeue, while the shared-memory snapshot had already been taken. The combined probe has been revised to drain UDP first and refresh shared memory before comparing. One short confirmation capture is needed to validate the corrected pairing path; no additional extended driving session is requested.
+
+
+### Corrected RPM pairing confirmation — completed
+
+A 60-second read-only capture with the revised UDP-first/shared-memory-refresh sequence collected 462 distinct increasing shared-memory physics packet IDs and 7,436 valid UDP packets, with no malformed packets. Shared-memory RPM as Int32 averaged 7,272.078 RPM; UDP RPM averaged 7,254.026 RPM. Mean absolute difference was 55.462 RPM (maximum 872.432). The same bytes interpreted as float remained 0.000 throughout. Mean absolute differences were 0.319 km/h for speed, 0.004 for throttle and 0.002 for brake; 5 gear mismatches occurred across 462 pairs.
+
+**Result:** PASS for the shared-memory RPM Int32 representation and preliminary cross-source agreement on this AC2014 build/car/session. The prior multi-thousand-RPM discrepancy is no longer reproduced with the corrected pairing path. The observed mean difference is not a universal accuracy guarantee; instantaneous outliers and asynchronous, non-atomic sampling remain limitations.
+
+The probe collected about 7.7 shared-memory samples per second despite its nominal 100 ms target. UDP inter-arrival averaged 8.05 ms. The reported 10.602–66.602 ms timing statistic is a host-side processing/order measure, not a simulator timestamp or definitive packet-age measurement. Acquisition cadence and timestamp semantics remain an M1 design consideration. No further repeat capture is required solely for RPM representation.
