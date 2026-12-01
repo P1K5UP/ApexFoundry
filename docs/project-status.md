@@ -138,3 +138,20 @@ The developer ran the read-only `Sample-AcSharedMemory.ps1` probe successfully d
 Both packet IDs therefore changed between every pair of observations at the probe's approximately 10 Hz cadence during this capture. This supports the feasibility of repeated read-only sampling on the tested installation. It does not establish AC's internal update frequency, prove that every simulator update was captured, measure packet loss between observations, establish physics/graphics synchronization, or validate every field offset and meaning. The CSV has not yet been inspected, so detailed throttle/brake response remains unverified.
 
 The generated CSV is private session-derived telemetry and was not committed to the public repository. Next step: inspect the CSV locally for timestamp progression, packet-ID deltas, duplicate/stale observations, and channel behaviour, then perform any targeted controlled-state test still needed.
+
+
+### Repeated shared-memory CSV inspection — preliminary PASS
+
+The developer supplied the CSV from the 15-second read-only sampler. All 150 rows were inspected locally; the CSV itself was not added to the public repository.
+
+Observed results:
+- 150 samples spanning 14,883.8 ms between the first and last sample timestamps; mean interval 99.9 ms (the console's overall capture measurement was 14,908.1 ms, with a reported 100.1 ms average).
+- 150 unique physics packet IDs and 150 unique graphics packet IDs. Both packet IDs increased on every observed row transition; no non-increasing packet-ID transitions were found.
+- Physics packet-ID increments between observations averaged 33.3 (range 24–42); graphics increments averaged 25.4 (range 16–32). These are observed counter deltas at the sampler cadence, not verified simulator update rates.
+- Throttle varied from 0 to 0.54295; brake varied from 0 to 0.4409748. Throttle was nonzero in 93 rows and brake in 41 rows.
+- Speed varied from approximately 0 to 80.19 km/h; RPM from 900 to 9,191; raw gear values observed were 1, 2, and 3. Fuel decreased from 30.00000 to 29.92887.
+- StatusRaw, SessionRaw, CompletedLaps, and CurrentSectorIndex remained constant throughout this capture (2, 0, 0, and 0 respectively).
+
+**Assessment:** preliminary PASS for repeated read-only sampling, packet-counter progression, and response of selected dynamic fields to the captured driving activity on this installation. The throttle/brake response is now demonstrated in this sample, unlike the earlier three snapshots where both were zero.
+
+**Limitations:** this single capture does not establish AC's internal update rates, prove that all simulator updates were observed, quantify lost updates between samples, prove physics/graphics synchronization, or independently validate every field offset, scale, and meaning. The CSV's fixed session/status fields do not test session transitions or lap/sector changes. The raw gear values remain encoded (0 reverse, 1 neutral, 2 first, etc.), not display gear numbers. Keep the CSV private and out of the public repository.
