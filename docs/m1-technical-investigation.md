@@ -1,0 +1,118 @@
+# M1 — Technical Architecture and Investigation Plan
+
+## Purpose
+
+M1 converts the approved product definition into a technically verified architecture and an executable development plan. It does not authorize implementation of product features. The output must identify what the original Assetto Corsa (2014) actually exposes, what can be accessed reliably and permissibly, and how ApexFoundry can capture and analyse it without compromising simulator performance or user privacy.
+
+## Baseline test environment
+
+- Operating system: Windows 10 (developer environment); Windows 11 is also a required desktop compatibility target.
+- Simulator: original Assetto Corsa (2014), Steam App ID 244210.
+- Reported Steam Build ID: 14923034.
+- Reported Content Manager: 0.8.2895.40668 (x86).
+- Reported Custom Shaders Patch: 0.3.1.
+- Content Manager and CSP are optional test-environment components, not assumed dependencies.
+- Baseline tests must distinguish original simulator interfaces from optional extension capabilities.
+
+These environment details are developer-reported and should be rechecked when tests are run. Record exact OS build, simulator build, car, track, session type, settings, and relevant extension versions with each test.
+
+## Investigation workstreams
+
+### M1.1 — Simulator interfaces and live telemetry
+
+Identify and test original AC interfaces for:
+- physics and driver-input telemetry;
+- graphics, lap, sector, and track-position information;
+- static/session metadata;
+- session start, pause, transition, finish, and shutdown detection;
+- supported polling or event mechanisms, sampling behaviour, timestamps, units, and coordinate systems.
+
+For each channel, record its name, meaning, unit, source interface, update rate or observed sampling behaviour, validity conditions, and whether it is directly measured, simulator-calculated, or derived by ApexFoundry. Do not assume a channel exists merely because a third-party tool displays a similarly named value.
+
+Compare original AC interfaces with optional CSP-provided capabilities. Optional features must be detected and isolated so their absence does not break baseline operation.
+
+### M1.2 — Vehicle and setup data access
+
+Inventory representative Kunos and modded vehicle data:
+- unpacked configuration files and formats;
+- packed archives and their access constraints;
+- setup definitions and available setup values;
+- LUT and other referenced data files;
+- units, ranges, defaults, inheritance, and missing/optional parameters.
+
+Determine what can be parsed without modifying game files or redistributing proprietary content. Record legal/technical uncertainties. Define a capability model that represents supported, unsupported, missing, and unknown parameters explicitly.
+
+### M1.3 — Offline telemetry and import formats
+
+Survey real files produced by AC and commonly used telemetry tools, including files the developer can lawfully provide. Establish a small representative test corpus with provenance and permission recorded. Identify candidate formats, metadata, channel naming, timestamps, units, lap boundaries, and known limitations.
+
+Do not promise compatibility with a format until a real sample has been parsed and validated. Preserve original source samples and metadata separately from normalized and derived representations.
+
+### M1.4 — Local companion and desktop architecture
+
+Compare viable Windows desktop and local bridge approaches against:
+- access to simulator interfaces;
+- reliability and failure recovery;
+- resource overhead and sampling latency;
+- Windows 10 and Windows 11 support;
+- packaging and update complexity;
+- security of local IPC/network endpoints;
+- maintainability, testability, and licensing;
+- fit with the shared engineering core and browser interface.
+
+Candidate implementation languages and frameworks are options to benchmark, not decisions already made. Do not choose solely by familiarity or theoretical performance.
+
+### M1.5 — Shared core, storage, and browser boundary
+
+Define boundaries between:
+- simulator acquisition and local companion;
+- canonical vehicle/session/telemetry models;
+- analysis and engineering calculations;
+- local persistence and import/export;
+- desktop live interface;
+- browser-based offline analysis.
+
+Identify which components can run in-browser, which require local native access, and how both interfaces consume the same validated models and calculations. Design for local-first operation without mandatory accounts, cloud services, or paid infrastructure.
+
+### M1.6 — Verification, performance, and data integrity
+
+Create a repeatable benchmark and test protocol before setting numeric thresholds. Measure:
+- sample loss, duplication, ordering, and timestamp integrity;
+- channel update rates and jitter;
+- session-boundary detection and interrupted-session recovery;
+- CPU, memory, disk, and simulator frame-time impact;
+- sustained capture duration and file integrity;
+- behaviour under load and during simultaneous live review;
+- Windows 10/11 differences.
+
+Set acceptance thresholds from observed baseline data, representative hardware, and product needs. Do not invent arbitrary performance targets before measurement. Capture must take priority over live analysis.
+
+### M1.7 — Security, privacy, and licensing review
+
+Document local interfaces, permissions, imported-file threat surfaces, data locations, retention/deletion, and dependency licenses. Verify that proposed simulator access and any handling of game/mod data are compatible with applicable terms and permissions. No proprietary game or mod files are to be committed to the public repository.
+
+## Required M1 deliverables
+
+1. **Simulator interface report:** tested interfaces, channel inventory, units, sampling, timing, limitations, and reproducible test evidence.
+2. **Vehicle-data feasibility report:** supported file inventory, parser feasibility, capability-model proposal, and unresolved access/licensing constraints.
+3. **Telemetry format report:** candidate offline formats and validated sample corpus.
+4. **Architecture decision record:** desktop/local bridge, shared core, browser boundary, storage, IPC, and packaging choices with alternatives and trade-offs.
+5. **Data model specification:** canonical session, vehicle, track, lap, channel, sample, provenance, and data-quality structures.
+6. **Verification plan:** test matrix for Windows 10/11, representative cars/tracks/sessions, capture integrity, performance, and failure recovery.
+7. **Implementation backlog:** sequenced tasks linked to requirement IDs, with acceptance tests and dependencies.
+8. **M1 review checkpoint:** explicit decision on feasibility, risks, scope adjustments, and approval before implementation starts.
+
+## Exit criteria
+
+M1 is complete only when:
+- required first-release workflows have a feasible, evidence-backed technical design;
+- simulator interfaces and channel availability have been demonstrated on the recorded AC baseline;
+- unknown or inaccessible data is clearly separated from supported capabilities;
+- desktop, browser, local bridge, shared-core, and storage responsibilities are documented;
+- Windows 10/11 compatibility strategy and test matrix are defined;
+- capture reliability and performance tests have measurable, evidence-derived acceptance thresholds;
+- data formats, provenance, privacy, security, and licensing constraints are addressed;
+- implementation tasks are traceable to approved requirements and have testable acceptance criteria;
+- the user approves the architecture and M1 exit review.
+
+**Implementation remains out of scope until the M1 exit review is approved.**
