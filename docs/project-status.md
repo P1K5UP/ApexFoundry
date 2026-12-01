@@ -22,6 +22,9 @@ The selected workflow is layered: start with a session overview of laps, sectors
 ## Comparison and weakness-analysis direction
 Track-distance alignment is the primary comparison method when reliable track-position data is available; time-based analysis remains supported. Analysis should identify specific circuit locations or driving phases where performance differs, quantify deltas where supported, and explain potential causes and improvement opportunities. Measured observations, inferred explanations, and recommendations must be clearly distinguished, with data limitations and uncertainty communicated. Simple summaries and deeper engineering views should expose the same underlying evidence.
 
+## Comparison validity and condition context
+Lap and segment comparisons must account for relevant conditions wherever data is available, including fuel load, tyre state, weather, track temperature/state, traffic, setup configuration, and track evolution. Known differences, unknown context, and assumptions must be distinguished. Missing data must not be treated as evidence that conditions were equal. Material differences or insufficient data should reduce confidence, trigger a clear warning, or exclude affected comparisons where necessary, with an explanation. Trustworthy conclusions take priority over apparently precise results.
+
 ## Telemetry recording preference
 The selected default is automatic telemetry recording when driving is detected in an active Assetto Corsa session. A future user setting must offer all three modes: automatic recording, manual start, and prompt-before-recording. The exact driving-detection logic and safeguards remain for M1 investigation.
 
