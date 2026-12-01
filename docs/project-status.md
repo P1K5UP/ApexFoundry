@@ -1,6 +1,6 @@
 # Project Status
 
-**Current stage:** M0 — Product definition  
+**Current stage:** M1 — Technical architecture and investigation  
 **Implementation:** Not started  
 **Repository:** https://github.com/P1K5UP/ApexFoundry
 
@@ -88,4 +88,4 @@ The Steam installation reports **App ID 244210** and **Build ID 14923034** for A
 
 ## Next work
 
-Continue M0 product definition and requirements review using the selected combined first-release scope. The initial simulator test reference is now recorded as Steam App ID 244210 / Build ID 14923034. Next, define measurable acceptance criteria and complete any remaining environment details where useful. Then begin M1 with evidence-based investigation of original Assetto Corsa data interfaces, vehicle data access, and bridge technology. No application code or simulator integration has been started.
+M0 product definition and exit criteria have been approved. M0 review issue #1 is closed. M1 is now the active stage: investigate original Assetto Corsa interfaces and data availability, vehicle configuration access, telemetry timing and sampling, local bridge options, shared-core packaging, Windows 10/11 compatibility, and performance/reliability measurement. Establish executable acceptance tests and numeric thresholds from measured simulator behaviour and representative hardware rather than guessing them in advance. No application implementation or simulator integration has started.
