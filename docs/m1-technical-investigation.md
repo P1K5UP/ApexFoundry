@@ -706,3 +706,41 @@ A further 60-second read-only capture was completed with the revised UDP-first/s
 - All four pressure, core-temperature and wear channels varied during the capture. Raw units and wear semantics remain unresolved; the wear values again increased slightly from 99.500, reinforcing that no universal direction/scale should be assumed.
 
 **Assessment:** PASS for the shared-memory RPM Int32 interpretation and preliminary cross-source RPM agreement on this car/build/session. The previous multi-thousand-RPM discrepancy is no longer reproduced with the corrected comparison path. Treat 55 RPM mean absolute difference as the observed result for this capture, not a universal accuracy guarantee. Transient maximum differences, 5 gear mismatches and non-atomic sampling remain documented limitations. The RPM representation question can be closed for the tested AC2014 build; broader car/build compatibility remains part of capability validation. Do not request another capture solely to repeat this comparison.
+
+
+## M1 closure register — evidence gaps and closure rules
+
+This register supersedes earlier provisional “next test” notes where later captures have resolved the same question. Historical entries are retained as an audit trail; current status is governed by this register and the latest channel matrix.
+
+### Closed for the tested AC2014 installation
+
+- **Shared-memory availability:** all three named mappings open read-only.
+- **Shared-memory progression:** physics and graphics packet IDs advanced during repeated captures; no non-increasing IDs were observed in the reported probes.
+- **UDP availability and packet framing:** local handshake succeeds; continuous 328-byte RTCarInfo packets are received and parsed without malformed packets in the latest captures.
+- **Core overlapping channels:** speed, throttle, brake, gear and RPM have been compared across UDP and shared memory. Speed, throttle and brake show close agreement. Gear is mostly consistent, with occasional mismatches under asynchronous sampling. RPM is an Int32 at shared-memory offset 20; the corrected pairing capture yielded 55.462 RPM mean absolute difference and 872.432 RPM maximum. This closes the representation question for the tested build, not a universal accuracy guarantee.
+- **Tyre channel dynamic response:** four per-wheel pressure and core-temperature fields change during driving. Their units/scales remain unknown.
+
+### Open evidence gaps — do not silently infer values
+
+1. **Acquisition cadence and freshness:** the combined probe achieved 462 samples in 60 seconds (~7.7 Hz) despite a nominal 100 ms target. Diagnose why the sampler misses its target, distinguish simulator update cadence from probe scheduling, and measure queue backlog, packet drops/reordering, and capture overhead. UDP receive inter-arrival (~8 ms) is not itself proof of physics update rate. Host-side processing timestamps are not simulator timestamps.
+2. **Session and event lifecycle:** validate raw graphics status/session/lap/sector transitions across stationary pits, driving, pause, session change, finish, return-to-pits and simulator shutdown. Existing wrap/reset counts are heuristics, not event truth. Define state transitions only where supported by evidence.
+3. **Steering:** UDP and shared-memory steering values differ in scale. Establish units, sign, range, normalization, and relation to driver steering input before deriving steering angles or comparing traces.
+4. **Coordinate and dynamics conventions:** validate velocity vector units and axes, heading/pitch/roll conventions, acceleration/G axes and signs, and whether values are vehicle- or world-relative. The velocity magnitude ×3.6 consistency is strong for the tested capture; axes and sign conventions remain open.
+5. **Wheel channels:** reference-derived index order is FL/FR/RL/RR, but physical cross-check remains supportive rather than conclusive. Validate wheel slip, angular speed, load, camber and suspension-travel units/semantics and zero/invalid conditions. Effective-radius estimates are not calibrated tyre dimensions.
+6. **Tyre state:** pressure and core-temperature units/scales, temperature location/meaning, wear direction/scale/reset behaviour and cross-car/compound compatibility remain open. Conflicting wear direction across captures prohibits a universal remaining-life interpretation. Do not calculate tyre life or setup recommendations from raw wear yet.
+7. **Fuel and vehicle state:** establish fuel units/precision, gear encoding and validity, pit limiter semantics, ABS/TC fields and other flags. Do not treat numeric fields as Boolean without confirming encoding.
+8. **UDP reliability and lifecycle:** quantify packet loss/reordering, malformed packet handling, timeout/reconnect, simulator restart, port conflicts and subscription cleanup during longer and interrupted sessions.
+9. **Windows and optional components:** verify the chosen acquisition path on Windows 10 and Windows 11; prove baseline operation without Content Manager/CSP and separately document optional CSP capabilities.
+10. **Vehicle/setup data and offline telemetry:** complete representative lawful file-format inventory and sample-based parser feasibility. Unknown, encrypted, missing or mod-specific data must be represented as unsupported/unknown, not guessed.
+11. **Architecture and performance:** benchmark candidate local bridge languages/runtimes and shared-core boundaries; define local IPC security, bounded queues, backpressure, storage integrity, recovery, CPU/memory/disk/frame-time impact and packaging.
+
+### Closure method
+
+- First fix the probes so they measure what they claim: monotonic timestamps, explicit sample/dequeue order, bounded non-blocking reads, counters for missed target intervals/queue backlog/errors, and no ambiguous “arrival” labels.
+- Then run a compact, controlled test matrix that targets multiple independent questions per session. Each capture records AC build, OS build, car, track, session, compound, setup state and test actions. Do not ask for repeat captures when the existing evidence already answers the question.
+- Use reference evidence to guide hypotheses, not as a substitute for tests. Cross-check at least two representative cars for channel capability, and distinguish baseline AC from optional CSP data.
+- For every channel, record source offset/type, units, scale, coordinate/sign convention, validity conditions, observed range, sample behaviour, confidence, car/build coverage and known confounders. Unknown stays unknown.
+- Define measurable acceptance criteria from the baseline before architecture approval. Capture integrity takes priority over live UI refresh; slow analysis rather than silently dropping samples.
+- No production parser or engineering calculation may consume an unvalidated channel as if it were calibrated. Preserve raw values, source, timestamp basis and quality flags in the canonical model.
+
+M1 is not ready for approval until all required first-release data paths have either passed these checks or been explicitly scoped out with a documented fallback, and the architecture decision record, data model, verification plan, legal/licensing review and implementation backlog are complete.
