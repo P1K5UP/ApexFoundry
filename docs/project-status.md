@@ -432,3 +432,12 @@ Cross-source mean absolute differences in this capture: speed 0.114 km/h, thrott
 The combined probe's 10 Hz scheduler is validated: 600 samples in 60 seconds, 100.01 ms mean interval, zero missed schedule slots. Do not repeat that test.
 
 The next diagnostic is [`Probe-AcDynamicsConvention.ps1`](https://github.com/P1K5UP/ApexFoundry/blob/main/tools/probes/Probe-AcDynamicsConvention.ps1), with its protocol in [`docs/ac2014-steering-dynamics-validation.md`](https://github.com/P1K5UP/ApexFoundry/blob/main/docs/ac2014-steering-dynamics-validation.md). It tests steering/yaw sign, heading-rate consistency and lateral/longitudinal acceleration conventions in one 60-second capture. Use the already-tested RSS Formula RSS Supreme / Autodrom Most setup; no setup or compound changes are required.
+
+
+## On-track validation plan — consolidated
+
+The remaining practical simulator checks are now consolidated into one tool: [`Probe-AcUnifiedValidation.ps1`](../tools/probes/Probe-AcUnifiedValidation.ps1), documented in [`ac2014-unified-validation-protocol.md`](ac2014-unified-validation-protocol.md).
+
+**Plan:** one 180-second run on the already-tested RSS Formula RSS Supreme / Autodrom Most Practice setup. It combines steering/dynamics relationships, all previously sampled tyre/wheel channels, vehicle-state fields, session/lap transitions, UDP timing/gaps and UDP/shared-memory comparisons. It targets 50 Hz shared-memory sampling and reports timing/missed slots. It does not save telemetry data.
+
+A second 60-second run is conditional only if Run 1 exposes a specific restart/reinitialization issue. If Run 1 is clean, no second run is required. After the unified capture, the project will stop routine on-track testing and finish M1 through desk research, file-format investigation, compatibility and architecture/performance work. Existing standalone probe results will not be repeated.
