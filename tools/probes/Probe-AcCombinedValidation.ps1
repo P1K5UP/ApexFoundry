@@ -237,7 +237,13 @@ try {
     Write-Host "No telemetry payloads were saved; no simulator memory was modified."
 }
 catch {
-    Write-Error $_
+    Write-Host ""
+    Write-Host "DIAGNOSTIC ERROR DETAILS" -ForegroundColor Red
+    Write-Host ("Message: " + $_.Exception.Message)
+    Write-Host ("Script line: " + $_.InvocationInfo.ScriptLineNumber)
+    Write-Host ("Command: " + $_.InvocationInfo.Line)
+    Write-Host ("Position: " + $_.InvocationInfo.PositionMessage)
+    Write-Host ("Stack: " + $_.ScriptStackTrace)
     Write-Host "Diagnostic stopped. No simulator memory was modified."
     exit 1
 }
