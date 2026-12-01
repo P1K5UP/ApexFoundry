@@ -158,6 +158,49 @@ pub fn summarize(samples: &[Sample]) -> Result<ChannelSummary, CoreError> {
     })
 }
 
+
+/// Executes the deterministic prototype workload through the real aggregation
+/// path. This narrow C ABI is for native/WASM parity and throughput experiments
+/// only; it is not a product API. Returns NaN for zero-sized workloads.
+#[no_mangle]
+pub extern "C" fn apexfoundry_core_run_benchmark(
+    sample_count: u32,
+    iterations: u32,
+) -> f64 {
+    if sample_count == 0 || iterations == 0 {
+        return f64::NAN;
+    }
+
+    let samples: Vec<Sample> = (0..sample_count)
+        .map(|index| {
+            let value = 80.0 + ((index % 1_000) as f64 * 0.125);
+            Sample {
+                monotonic_ns: (index as u64) * 8_000_000,
+                source_id: 1,
+                source_field_id: 1,
+                source_sequence: Some(index as u64),
+                raw_value: value,
+                normalized_value: Some(value),
+                unit: Unit::KilometerPerHour,
+                quality_flags: if index % 97 == 0 {
+                    quality::REJECTED_FROM_CALCULATION
+                } else {
+                    quality::NONE
+                },
+            }
+        })
+        .collect();
+
+    let mut checksum = 0.0_f64;
+    for _ in 0..iterations {
+        let Ok(summary) = summarize(std::hint::black_box(&samples)) else {
+            return f64::NAN;
+        };
+        checksum += std::hint::black_box(summary.mean);
+    }
+    std::hint::black_box(checksum)
+}
+
 /// A stable C ABI version probe for native and WebAssembly build experiments.
 #[no_mangle]
 pub extern "C" fn apexfoundry_core_contract_version() -> u32 {
