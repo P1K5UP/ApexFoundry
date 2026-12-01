@@ -824,3 +824,8 @@ The consolidated read-only probe was run on 'rss_formula_rss_supreme' at 'rt_aut
 The run provides strong practical evidence for heading-rate/yaw-rate and lateral-acceleration relationships, plus continuous shared-memory/UDP operation during the capture. The crash/gravel event does not invalidate the entire run. The longitudinal acceleration check and steering calibration remain limited; extreme wheel-slip samples require robust rejection. The 50 Hz probe target was missed substantially, so performance must be improved in architecture (separate acquisition/UDP draining, bounded queues, lower-overhead sampling) rather than asking the driver to repeat the run.
 
 This completes the planned on-track validation for M1. **No second on-track run is requested.** Startup/reinitialization and in-process UDP recovery can be designed and verified through focused software tests later; they are not grounds for another driving session at this stage.
+
+
+## Next M1 work package — vehicle/setup and offline telemetry formats
+
+With the unified on-track validation complete, the next task is desk-based format inventory under [Issue #5](https://github.com/P1K5UP/ApexFoundry/issues/5). Establish which AC2014 vehicle/setup and offline telemetry data can be read reliably and lawfully, including capability variation, packed/binary boundaries, provenance and validation requirements. This work informs the first-release support matrix and architecture decision record. No further driving capture is required.
