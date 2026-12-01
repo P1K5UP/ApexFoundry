@@ -112,6 +112,8 @@ Advanced optimization, automated setup recommendations, calibrated driver-acclim
 | CMP-005 | Identify trends and present relevant information without distracting the driver. | Future |
 | CMP-006 | Distinguish live measurements, inferred values, and recommendations. | Must |
 | CMP-007 | Continue to function privately and locally by default. | Must |
+| CMP-008 | Provide distinct simple, driver-focused and in-depth engineer views of live session information, with the level of detail selectable without changing what telemetry is captured or retained. | Initial release target |
+| CMP-009 | Provide an engineer-workstation layout suitable for a second monitor, alongside a compact view designed for quick reading and minimal driver distraction. | Should |
 
 ## Platform and interface architecture
 
