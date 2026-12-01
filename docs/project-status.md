@@ -244,3 +244,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Probe-AcPhysicsChannels.p
 ```
 
 Share the console output only. The documented offsets and units remain provisional until the test results are reviewed.
+
+
+### Additional shared-memory physics channels — preliminary PASS
+
+The developer ran the read-only `Probe-AcPhysicsChannels.ps1` for 20 seconds in AC2014 Practice: 297 samples, 297 distinct physics packet IDs, and zero non-increasing transitions. The probe returned varying steering, velocity, acceleration, orientation, four-wheel slip/load/pressure/angular speed/camber/suspension travel, tyre wear, and core-temperature values. Tyre dirt, DRS, tyres-out, pit limiter, and damage remained zero; TC and ABS each remained at 0.120.
+
+This is a preliminary PASS for repeated reads and observed variation on the tested installation, not full semantic/unit validation or cross-car compatibility. In particular, TC/ABS 0.120 must not be interpreted as Boolean flags; constant fields need controlled tests. The telemetry channel matrix now distinguishes these newly observed channels from fully validated channels.
+
+**Next:** targeted controlled validation of units, wheel ordering, tyre/suspension response and assist semantics; investigate UDP clutch/steering/lap-time boundaries; then test session lifecycle and sustained capture. No acquisition architecture is selected yet.
