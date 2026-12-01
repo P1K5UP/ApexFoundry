@@ -217,7 +217,7 @@ try {
 
         if($null -ne $comparisonPacket) {
             $ms=Read-Float $p 28; $mt=Read-Float $p 4; $mb=Read-Float $p 8
-            $mr=Read-Float $p 20; $mg=[double](Read-Int $p 16)
+            $mr=[double](Read-Int $p 20); $mg=[double](Read-Int $p 16)
             Add-Value $diffStats["Speed difference kmh"] ([Math]::Abs($comparisonPacket.Speed-$ms))
             Add-Value $diffStats["Throttle difference"] ([Math]::Abs($comparisonPacket.Throttle-$mt))
             Add-Value $diffStats["Brake difference"] ([Math]::Abs($comparisonPacket.Brake-$mb))
