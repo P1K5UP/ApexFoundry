@@ -159,6 +159,14 @@ The owner verified on Windows 10 Home 22H2 (build 19045), AMD Ryzen 7 8745HX, Ru
 The core build/parity gate is passed for the current prototype. The next active gate is owner verification of the Windows-only native acquisition spike, which independently reads shared memory and receives UDP packets through a bounded queue. No additional driving is required; run with AC2014 open in a stationary active session.
 
 
+### P0 — Tauri desktop shell: partial pass (2026-12-01)
+
+The owner pulled the repository version of the Tauri 2 shell, completed the frontend production build after the Vite 8 minifier correction, completed the Rust host check, and launched `npm run tauri dev` on Windows 10 Home 22H2. The ApexFoundry window opened, remained running, and basic frontend interaction (including the current theme control) worked.
+
+**Gate result: PARTIAL PASS.** This verifies the basic Tauri/WebView2 development launch on this Windows 10 environment. It does not close all P0 criteria: clean close/restart, missing-WebView2 handling, packaged installation, Windows 11, and final application identity remain untested. The generated UI is explicitly a disposable scaffold and is not accepted as the product interface. The product desktop application is intended to be a live Assetto Corsa race-engineer workstation; its workflow and information hierarchy must be designed around live session engineering, not a generic dashboard. UI polish is deferred until the functional architecture and workflows are established.
+
+The development run emitted Windows `EBUSY` file-watcher warnings for locked Rust build artefacts while compiling, but the build completed and the application launched. Treat these as development watcher warnings unless they cause reproducible reload or shutdown failures; do not misclassify them as compilation failures.
+
 ### P2 — Native Rust AC acquisition spike: first successful run (2026-12-01)
 
 The owner executed the corrected Windows Rust acquisition binary for 30 seconds with AC2014 in an active session. The read-only physics mapping opened; the UDP handshake/subscription succeeded. Results: 3,001 shared-memory samples at 100.0 Hz, 3,001 distinct increasing packet IDs, zero missed 100 Hz slots, 3,455 valid RTCarInfo packets, zero malformed/other packets, 8.680 ms mean UDP receive interval, 29.792 ms maximum observed gap, and zero overflows in the 8,192-entry bounded queue. Elapsed capture time was 30.01 seconds.
