@@ -145,3 +145,18 @@ No samples fell below the 5.0 m/s speed threshold and no non-finite values were 
 Added `tools/probes/Probe-AcTyreChannelBehaviour.ps1` to investigate the per-wheel shared-memory pressure, core-temperature and wear channels. The 120-second read-only probe reports first/last/min/max/mean/net change and distinct-value counts for each channel and wheel, plus packet-ID progression. It writes no files.
 
 The test is intended to establish observed behaviour and response during a short pit-to-driving-to-pit sequence. It does not assume units, wear scale/direction or physical wheel ordering. Short captures may not resolve wear progression. Results are pending; no tyre-channel semantic classification is upgraded until the developer's output is reviewed.
+
+
+## Tyre-channel behaviour — capture reviewed
+
+The 120-second read-only probe returned 1,092 samples and 1,092 distinct increasing physics packet IDs; zero non-increasing transitions and zero non-finite values.
+
+| Channel | Observed first-to-last change (Wheel 1..4) | Preliminary result |
+|---|---|---|
+| Pressure | +3.051, +6.045, +3.201, +4.236 | All four channels dynamic; units unverified |
+| Core temperature | +38.132, +75.559, +40.013, +52.952 | Strong dynamic response; units/thermal semantics unverified |
+| Wear | -0.281, -1.257, -0.568, -0.688 | All four decrease from near 100; likely remaining-condition convention, not yet proven |
+
+**Status:** PASS for read access and dynamic response in this tested AC2014 capture. Do not yet label pressure units, temperature units, wear scale/direction, or physical wheel ordering. No setup recommendation should depend on these fields until their semantics are validated.
+
+**Next:** controlled fresh-tyre baseline and longer stint to validate wear direction/scale; record car, compound, track, session and initial tyre state.
