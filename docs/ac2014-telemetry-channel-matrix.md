@@ -323,3 +323,21 @@ The single consolidated probe [`Probe-AcUnifiedValidation.ps1`](../tools/probes/
 - UDP packet timing/gaps, malformed packet counts and shared-memory cross-checks.
 
 One 180-second capture is planned on the existing RSS Formula RSS Supreme / Autodrom Most setup. A second 60-second capture is conditional only if the first identifies a concrete restart/reinitialization issue. The probe does not claim that receive gaps prove network packet loss or that statistical correlation proves field calibration. All ambiguous channels remain raw-only. After this capture, no routine on-track testing is planned.
+
+
+## Unified on-track validation — Run 1 (180 seconds)
+
+Capture: RSS Formula RSS Supreme / Autodrom Most; driver reported one crash and gravel contact.
+
+- Shared memory: 6,486 samples / 6,486 distinct increasing physics packet IDs; no non-increasing transitions.
+- 50 Hz target **not met**: mean interval 27.75 ms, range 6.88–113.99 ms, 2,514 missed slots, mean iteration 11.61 ms. Earlier 10 Hz scheduler validation remains separate and passed. Treat this 50 Hz probe as an instrumentation/performance limitation to address in architecture, not a reason to repeat the drive.
+- UDP: 22,129 valid RTCarInfo packets, no malformed/other packets, no host receive gap >250 ms, max observed gap 76.70 ms. This does not prove zero packet loss.
+- UDP/shared memory: 6,150 pairs; mean absolute differences speed 0.107 km/h, throttle 0.002, brake 0.001, RPM 17.276; 25 gear mismatches, plausibly associated with asynchronous gear transitions.
+- Session progression: graphics states covered laps 1–3 and sectors 0–2; two normalized-position wraps and two lap-time resets, heuristic only.
+- Steering input vs local yaw rate: r=-0.661 (n=4,604), useful but not calibration.
+- Heading rate vs local yaw rate: r=-0.984, slope -0.968 (n=6,441), strong inverse-sign relationship.
+- Velocity-derived lateral acceleration vs accG X: r=0.977, slope 0.959 (n=6,441), strong relationship under the candidate local-frame calculation.
+- Velocity-derived longitudinal acceleration vs accG Z: r=0.632; raw-only.
+- 'TyresOut' reached 4, consistent with reported gravel contact but not timestamped. Wheel-slip W2 reached 1,085,077, an implausible outlier that must be rejected/flagged by validity filtering. Crash and gravel may explain some transient extremes but cannot be identified from these aggregate statistics.
+
+**Decision:** Run 1 is sufficient to close planned on-track validation. No second run is requested. Keep longitudinal acceleration calibration and steering scale/ratio unresolved; keep tyre and wheel channels raw until validity/semantics filters exist. Improve the 50 Hz acquisition design through software architecture and profiling rather than another drive.
