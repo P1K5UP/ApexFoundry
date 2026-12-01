@@ -24,7 +24,7 @@ This document defines the functional and quality requirements for the product. R
 | TEL-005 | Synchronize channels for analysis by time and, where possible, track distance. | Should |
 | TEL-006 | Capture useful session context where available, including car, track, session, lap, conditions, and stint information. | Should |
 | TEL-007 | Keep recorded telemetry local by default. | Must |
-| TEL-008 | Measure the companion's performance overhead and data-capture reliability. | Must |
+| TEL-008 | Measure the companion's performance overhead and data-capture reliability. | Must |\n| TEL-009 | Provide a user-configurable session-recording start mode: automatic, manual, or prompt; automatic is the initial default. | Must |
 
 ## Circuit and performance analysis
 
@@ -59,7 +59,7 @@ The first usable release is planned to include a focused offline engineering wor
 - Shared application foundation: PLT-001 through PLT-005.
 - Basic live companion: CMP-001, CMP-002, and a limited form of CMP-003.
 
-The initial live display is limited to verified available session and vehicle measurements. It must not imply that unavailable data is present. Recording must preserve timestamps, units, provenance, and local-first storage.
+The initial live display is limited to verified available session and vehicle measurements. It must not imply that unavailable data is present. Recording must preserve timestamps, units, provenance, and local-first storage. The initial recording mode defaults to automatic session recording when driving is detected; users must be able to change the mode to manual start or a prompt before recording. Exact detection conditions and safeguards will be defined and tested during M1.
 
 Advanced optimization, automated setup recommendations, calibrated driver-acclimatization scores, predictive engineering, and sophisticated live alerts are explicitly outside the first usable release.
 
