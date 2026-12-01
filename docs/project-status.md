@@ -4,6 +4,10 @@
 **Implementation:** Not started  
 **Repository:** https://github.com/P1K5UP/ApexFoundry
 
+**M1 progress snapshot (2026-12-01):** On-track telemetry investigation is complete; no further driving capture is currently planned. Vehicle/setup and offline telemetry format feasibility, system architecture, canonical data model, technology options, verification plan and proposed implementation backlog are now documented. ADR-0001 records the accepted shared-core/local-first product architecture direction. The remaining M1 work is to resolve the technology/storage/IPC choices, obtain or scope representative offline-format samples, complete the Windows 10/11 and capture-performance strategy, and prepare the final M1 review.
+
+**Current M1 documents:** [Technical investigation](m1-technical-investigation.md) · [Vehicle and telemetry format feasibility](ac2014-vehicle-and-telemetry-format-feasibility.md) · [Architecture proposal](m1-architecture-proposal.md) · [Data model](m1-data-model-specification.md) · [Technology options and benchmark plan](m1-technology-options-and-benchmark-plan.md) · [Verification plan](m1-verification-and-acceptance-plan.md) · [Implementation backlog](m1-implementation-backlog.md) · [ADR-0001](decisions/ADR-0001-shared-core-local-first.md)
+
 ## Product definition
 
 ApexFoundry is a free-to-access, source-available racing-simulator engineering platform for permitted noncommercial use, initially targeting original Assetto Corsa (2014 / AC2014), not Assetto Corsa Competizione. Its mission is to make professional-grade racing engineering tools accessible without a purchase cost while restricting commercial use of project-owned software.
