@@ -1,86 +1,54 @@
-# Project Charter
-
-## Project
-
-**Name:** ApexFoundry  
-**Domain:** Racing simulation engineering and data analysis  
-**Initial simulator:** Assetto Corsa (original)
+# ApexFoundry — Product Definition
 
 ## Purpose
 
-ApexFoundry is an engineering platform for analysing simulated vehicle behaviour and developing setup changes from vehicle data, telemetry, driver feedback, and repeatable testing.
+ApexFoundry is a racing-simulator engineering application for analysing the relationship between vehicle setup, vehicle behaviour, circuit characteristics, and driver performance.
 
-The system is intended to bring structured race-engineering methods into a driver-facing tool. It will connect observations from the simulator with engineering calculations and clearly identified levels of evidence.
+The first supported simulator is the original Assetto Corsa. The application is intended to support both Kunos vehicles and third-party cars where their data can be read and used appropriately.
 
-## Product capabilities
+## Product areas
 
-### Vehicle data
+### Vehicle intelligence
+A vehicle data system reads available configuration and setup information and builds a capability profile for each car. Parameters are not assumed to exist universally. The system records units, source, parsing status, and limitations. Original physics files are treated as source data and are not modified.
 
-The application will inspect available vehicle configuration and setup data, identify supported parameters, and build a capability profile for each car. Kunos and modded vehicles are in scope. Support is determined by the data actually exposed by each vehicle and by applicable technical and legal constraints.
+### Circuit intelligence
+Circuit analysis represents the route and the driver's progress around it. Planned visualizations include recorded racing line, speed, braking, throttle, steering, sector boundaries, and lap deltas. Recorded driver paths, estimated reference paths, and validated optimized paths must be visually distinguishable.
 
-Original vehicle physics files must remain unchanged.
+### Telemetry and session analysis
+Telemetry processing aligns available channels over time and distance. It supports lap and sector comparison, corner analysis, driver-input analysis, and examination of vehicle response. Data quality, missing channels, timing, and session conditions affect what conclusions can be drawn.
 
-### Telemetry and session capture
+### Setup engineering and optimization
+Setup analysis combines configuration data, simplified physical models, mathematical calculations, telemetry, and simulator testing. The system should explain why a change is suggested and identify its assumptions and expected effects. Optimization is iterative: candidate changes are tested, measured, and refined. No calculation can guarantee a faster lap in every condition.
 
-A local companion application is planned to connect to Assetto Corsa sessions. Its intended role is to acquire available live telemetry and session information, associate it with the active vehicle, circuit, setup, and stint, and retain useful records for later analysis.
+### Driver acclimatization and repeatability
+A future driver model will assess how familiar a driver appears to be with a circuit and how consistently they can reproduce a test. Potential inputs include racing-line variation, braking-point consistency, speed traces, corner execution, lap and sector variation, and structured driver feedback.
 
-The capture scope may include lap and sector timing, vehicle state, driver inputs, tyre and suspension channels, powertrain and aerodynamic indicators, environmental conditions, session events, and setup context. Actual availability varies by simulator interface, car, and channel. The companion must record channel availability and data quality rather than imply that missing values were measured.
+Circuit familiarity and test repeatability are related but distinct. A familiarity measure should describe evidence of learning and coverage of the circuit; repeatability should describe the consistency of comparable runs. Neither should be reduced to lap time alone. Traffic, fuel, tyre state, weather, track evolution, setup changes, and other confounding factors must be accounted for where data is available.
 
-File-based telemetry import is also within the product scope where formats and permissions allow it.
+### Live race-engineer companion
+A local companion application is intended to connect to an active Assetto Corsa session. It will collect useful live session and telemetry data available through supported and permitted interfaces. Its planned role is similar to a race engineer's workstation: show vehicle and session state, driver inputs, tyre and fuel information where available, sectors, lap comparisons, trends, and relevant alerts or recommendations.
 
-### Driver feedback
+The companion must identify unavailable channels and distinguish direct observations from inferred values and engineering recommendations. Live monitoring must be tested for timing accuracy, reliability, performance overhead, and driver distraction.
 
-Driver observations should be recorded against a specific session, lap, sector, corner, vehicle, and setup where possible. Structured feedback may include entry, mid-corner, and exit balance; understeer and oversteer; braking and traction behaviour; stability; and confidence in the observation.
+## Product constraints
 
-Feedback is contextual evidence. It must not be treated as a direct sensor measurement or as a substitute for telemetry.
+- Local-first processing and storage; no remote upload by default.
+- Free to use, with recurring costs kept as close to zero as practical.
+- No account requirement planned for the initial version.
+- No optional tracking, advertising, or analytics planned for the initial version.
+- Capability-based support for cars, data files, and telemetry channels.
+- No modification of original game physics files.
+- Respect game terms, mod permissions, software licenses, and third-party intellectual property.
+- Do not claim affiliation with Assetto Corsa, Kunos Simulazioni, or 505 Games.
 
-### Engineering analysis and setup development
+## Interface design
 
-ApexFoundry will combine:
-- parsed vehicle and setup data;
-- measured telemetry;
-- structured driver feedback;
-- mathematical and simplified physical models;
-- comparisons between controlled test runs.
+ApexFoundry uses graphite, white, and orange. Dark mode uses graphite backgrounds with light text; light mode uses white backgrounds with graphite text. Orange is reserved for accents and important states. The interface follows the operating-system theme by default and offers an in-app override. Both themes require deliberate contrast and accessibility design.
 
-The system will generate explanations and candidate setup changes. Recommendations must identify assumptions, limitations, and supporting evidence. Simulator testing remains necessary to validate predicted effects.
+## Intended technical shape
 
-### Driver and test confidence
+The product is expected to have a browser-based engineering interface and a local companion process for simulator integration. The exact frontend structure, bridge language, communication protocol, storage model, and dependencies remain subject to architecture work and benchmarking.
 
-A confidence model is planned to assess how repeatable and trustworthy the evidence behind an analysis is. Inputs may include lap-to-lap consistency, repeatability of controlled setup tests, stability of vehicle response, similarity of test conditions, telemetry quality, and consistency of driver feedback.
+## Non-goals
 
-Confidence is not a driver rating and must not be reduced to lap time alone. Driver familiarity, test repeatability, data quality, and model confidence are separate concepts and should be represented separately where useful.
-
-### Circuit analysis
-
-Circuit tools are intended to display recorded driving lines and overlays for speed, braking, throttle, steering, and performance deltas. Estimated ideal lines and model-derived results must be visually distinguished from recorded and validated data.
-
-## Operating principles
-
-- **Evidence classification:** distinguish measured, parsed, derived, estimated, and predicted information.
-- **Capability awareness:** only calculate from parameters and channels that are available and understood.
-- **Repeatability:** preserve test context and compare like with like.
-- **Explainability:** expose units, assumptions, data quality, and limitations.
-- **Non-destructive operation:** do not alter original game or vehicle physics files.
-- **Local-first privacy:** keep user data on the user's device by default.
-- **Cost control:** keep the product free to use and minimize recurring infrastructure costs.
-
-## Initial boundaries
-
-The initial simulator target is the original Assetto Corsa. Other simulators and platforms are outside the initial release scope.
-
-Access to packed game data, undocumented interfaces, and third-party mod content requires separate technical and legal assessment. No extraction or redistribution method is assumed to be permissible.
-
-The project does not guarantee compatibility with every mod, data format, telemetry channel, or simulator version.
-
-## User experience
-
-The visual identity uses graphite, white, and orange. The dark theme uses graphite surfaces and light text; the light theme uses white surfaces and graphite text. Orange is the accent in both themes. The operating-system appearance is the default, with an in-app override. Both themes must be designed for contrast, readability, and accessibility.
-
-## Data protection
-
-Local processing and storage are the default design goals. Remote accounts, telemetry uploads, analytics, advertising, and optional tracking are not planned for the initial version. Any future remote capability requires a defined purpose, explicit user control, security assessment, and privacy review.
-
-## Project completion criteria
-
-A release must provide reliable data handling, traceable engineering calculations, documented limitations, repeatable validation, appropriate privacy and security controls, and a completed review of third-party rights and applicable legal obligations. No release may imply that model predictions are guaranteed outcomes.
+ApexFoundry is not a substitute for simulator testing, a guarantee of lap-time gains, a tool for modifying or redistributing proprietary game content, or a system that assumes subjective driver feedback can be inferred from telemetry alone.
