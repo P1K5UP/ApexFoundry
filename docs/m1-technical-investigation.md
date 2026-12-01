@@ -829,3 +829,18 @@ This completes the planned on-track validation for M1. **No second on-track run 
 ## Next M1 work package — vehicle/setup and offline telemetry formats
 
 With the unified on-track validation complete, the next task is desk-based format inventory under [Issue #5](https://github.com/P1K5UP/ApexFoundry/issues/5). Establish which AC2014 vehicle/setup and offline telemetry data can be read reliably and lawfully, including capability variation, packed/binary boundaries, provenance and validation requirements. This work informs the first-release support matrix and architecture decision record. No further driving capture is required.
+
+
+## Current investigation checkpoint — vehicle and offline telemetry formats
+
+The desk-research assessment is recorded in [docs/ac2014-vehicle-and-telemetry-format-feasibility.md](ac2014-vehicle-and-telemetry-format-feasibility.md).
+
+Current recommendation is to begin with read-only parsing of unpacked car data directories and a capability-aware model; treat packed `data.acd` decoding as optional and unresolved pending legal/licensing review. The examined third-party `acd.py` project is GPL-2.0, so it is not approved as a dependency or code source under the project's current licensing model. Car `data/setup.ini` definitions and user-saved setup files are distinct schemas and must be parsed separately.
+
+Generic CSV is the first offline-import candidate. MoTeC `.ld` is a valuable next candidate, but neither format is approved as supported until representative files from actual AC logger workflows have been inspected and validated. The original game is reported not to provide a native general-purpose telemetry export; logger availability and channels depend on third-party tooling. Avoid making any logger a mandatory dependency.
+
+The live acquisition direction remains complementary shared memory plus UDP. The 180-second unified probe did not sustain 50 Hz polling, so its collection loop is not a production design. The 10 Hz fixed-rate sampler did pass on the test machine; final capture cadence and performance targets must be established through an efficient, decoupled acquisition design and measured acceptance tests. Do not interpret this probe limitation as a need for more driving tests.
+
+The historical UDP handshake response includes a driver-name field. The initial ApexFoundry workflow does not require driver identity; acquisition should minimise or omit identity fields by default.
+
+**Next M1 tasks:** define the vehicle-data capability subset; create the architecture decision record; define canonical data models and provenance; specify Windows 10/11 verification, capture reliability, failure recovery and security; then produce the traceable implementation backlog. No product implementation or additional on-track capture is authorised before M1 approval.
