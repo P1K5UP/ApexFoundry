@@ -555,3 +555,8 @@ The owner built and ran the release companion service and smoke client in separa
 ## P1 malformed IPC client recovery — pass
 
 The owner sent a deliberately invalid zero-length frame prefix using `companion-malformed-client`. The service logged the invalid frame length and continued running. A subsequent valid smoke client completed the full health/session/capture-status/shutdown exchange, after which the service acknowledged shutdown and exited. This passes the tested malformed-connection isolation/recovery scenario; slow-client/flood resilience and cross-logon/remote access denial remain unverified.
+
+
+## P1 Tauri companion supervision — implementation committed, verification pending
+
+The disposable desktop host now has typed companion start/status/shutdown commands, direct child-process launch (no shell), protocol-v1 health/version handshake, process-exit detection on status refresh, bounded graceful shutdown with forced termination fallback, and host-exit cleanup. The prototype frontend polls health every three seconds. Development executable resolution is documented; packaged resource handling is not implemented. This code has been committed to `m1/rust-core-prototype` but has not yet been built or run by the owner. The next verification is one consolidated lifecycle test: build companion, run desktop, start/check/stop/restart, close desktop with companion active, confirm process exit, then relaunch. Cross-logon ACL denial remains unverified and is explicitly not a pass. No simulator capture or product UI implementation is included.
