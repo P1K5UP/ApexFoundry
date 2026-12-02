@@ -91,7 +91,7 @@ M1 can close without pretending every future release test has passed, provided t
 - [ ] Owner accepts desktop dependency lockfiles/license inventory as an M2 build-foundation task, with no unreviewed dependencies.
 - [ ] Owner accepts Windows 11 and packaging/WebView2 verification as M2/first-release gates; no compatibility claim before evidence.
 - [ ] Owner accepts real CSV/LD sample validation as M5 work and no compatibility claim before evidence.
-- [ ] M2 backlog is reconciled against requirements, dependencies, tests and definition of done.
+- [x] M2 backlog baseline reconciled against requirements, dependencies, acceptance outcomes and carry-forward risks in `docs/m1-implementation-backlog.md`; individual GitHub issues are to be created after M1 approval.
 - [ ] Final M1 exit approval is recorded in GitHub.
 
 **Until the owner approves this disposition, M1 remains open.**
