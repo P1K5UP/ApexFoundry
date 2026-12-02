@@ -33,6 +33,11 @@ name = "sqlite-multichannel-benchmark"
 path = "src/bin/sqlite-multichannel-benchmark.rs"
 required-features = ["sqlite-storage-spike"]
 
+[[bin]]
+name = "sqlite-queue-benchmark"
+path = "src/bin/sqlite-queue-benchmark.rs"
+required-features = ["sqlite-storage-spike"]
+
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # SQLite itself is public domain; rusqlite and its bundled build dependencies
 # must be recorded in the M1 dependency/license inventory before acceptance.
