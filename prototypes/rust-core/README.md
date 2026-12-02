@@ -296,6 +296,24 @@ Optional positional arguments are database path, frame count and batch size in f
 
 The synthetic channels are workload shapes only, not claims about validated Assetto Corsa channel units or semantics. This direct synchronous-writer harness does **not** measure acquisition-queue/backpressure or process memory; those require a separate bounded-queue and resource-observation experiment. Record hardware, workload arguments and the full output for each owner run.
 
+### Owner-verified 12-channel concurrent benchmark — Windows 10 (2026-12-02)
+
+The project owner ran the default synthetic multi-channel workload:
+
+- 25,000 frames × 12 channels = 300,000 expected observations.
+- Batch size: 250 frames (3,000 rows per transaction).
+- Rows committed: 300,000 / 300,000.
+- Persistent concurrent reader: 237 queries; 284,400 rows observed across its bounded recent-window queries.
+- Elapsed write phase: 0.430 seconds; reported throughput: 697,095 rows/second.
+- Write-commit latency: p50 3,640 µs; p95 11,272 µs; p99 13,681 µs.
+- Read-query latency: p50 280 µs; p95 421 µs; p99 484 µs.
+- Database size after WAL checkpoint: 23,875,584 bytes.
+- `PRAGMA integrity_check`: `ok`.
+
+**Interpretation:** this run demonstrates full committed-row preservation and concurrent indexed reads for the tested synthetic 12-channel workload on the owner's Windows 10 machine. Reader rows observed are a count across bounded, overlapping queries, not a unique-row coverage target. The benchmark is a short in-memory-generated write workload; it does not measure acquisition queue/backpressure, peak process memory, sustained long-duration ingestion, or disk-full/corruption behaviour. The result is a feasibility datapoint, not a production performance guarantee.
+
+The first run emitted one compiler warning for unnecessary parentheses; the source was cleaned up in a follow-up commit. The warning did not affect the completed benchmark result.
+
 ### Graceful close/reopen verification
 
 The opt-in `sqlite-graceful-reopen` binary creates a fresh synthetic database, writes and completes a 10,000-sample session, closes the SQLite connection, reopens the database, and verifies the completed state, sample count and `PRAGMA integrity_check`. It refuses to overwrite an existing database.
