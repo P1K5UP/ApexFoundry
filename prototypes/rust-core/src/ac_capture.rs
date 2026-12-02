@@ -10,7 +10,6 @@ const PHYSICS_BYTES: usize = 580;
 const POLL_INTERVAL: Duration = Duration::from_millis(10);
 const UDP_SERVER: &str = "127.0.0.1:9996";
 
-const SOURCE_NOT_STARTED: u8 = 0;
 const SOURCE_CONNECTING: u8 = 1;
 const SOURCE_ACTIVE: u8 = 2;
 const SOURCE_UNAVAILABLE: u8 = 3;
@@ -31,6 +30,8 @@ pub struct CaptureSnapshot {
     pub latest_gear_raw: i32,
     pub latest_rpm: i32,
     pub latest_speed_kmh: f32,
+    pub latest_physics_elapsed_ns: u64,
+    pub latest_udp_elapsed_ns: u64,
 }
 
 struct Metrics {
@@ -45,6 +46,8 @@ struct Metrics {
     latest_gear_raw: AtomicU32,
     latest_rpm: AtomicU32,
     latest_speed_kmh: AtomicU32,
+    latest_physics_elapsed_ns: AtomicU64,
+    latest_udp_elapsed_ns: AtomicU64,
 }
 
 impl Metrics {
@@ -61,6 +64,8 @@ impl Metrics {
             latest_gear_raw: AtomicU32::new(0),
             latest_rpm: AtomicU32::new(0),
             latest_speed_kmh: AtomicU32::new(0.0f32.to_bits()),
+            latest_physics_elapsed_ns: AtomicU64::new(0),
+            latest_udp_elapsed_ns: AtomicU64::new(0),
         }
     }
 
@@ -79,6 +84,8 @@ impl Metrics {
             latest_gear_raw: self.latest_gear_raw.load(Ordering::Relaxed) as i32,
             latest_rpm: self.latest_rpm.load(Ordering::Relaxed) as i32,
             latest_speed_kmh: f32::from_bits(self.latest_speed_kmh.load(Ordering::Relaxed)),
+            latest_physics_elapsed_ns: self.latest_physics_elapsed_ns.load(Ordering::Relaxed),
+            latest_udp_elapsed_ns: self.latest_udp_elapsed_ns.load(Ordering::Relaxed),
         }
     }
 }
@@ -109,12 +116,13 @@ impl CaptureController {
         let id = self.next_id;
         self.next_id = self.next_id.saturating_add(1);
         let stop = Arc::new(AtomicBool::new(false));
+        let capture_start = Instant::now();
         let metrics = Arc::new(Metrics::new());
 
         let physics = {
             let stop = Arc::clone(&stop);
             let metrics = Arc::clone(&metrics);
-            thread::spawn(move || run_physics(stop, metrics))
+            thread::spawn(move || run_physics(stop, metrics, capture_start))
         };
         let udp = {
             let stop = Arc::clone(&stop);
@@ -150,7 +158,7 @@ impl Drop for CaptureController {
 }
 
 #[cfg(windows)]
-fn run_physics(stop: Arc<AtomicBool>, metrics: Arc<Metrics>) {
+fn run_physics(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Instant) {
     use std::ffi::c_void;
     use std::io;
     use std::ptr;
@@ -202,6 +210,7 @@ fn run_physics(stop: Arc<AtomicBool>, metrics: Arc<Metrics>) {
     while !stop.load(Ordering::Relaxed) {
         let bytes = mapping.first_fields();
         metrics.physics_samples.fetch_add(1, Ordering::Relaxed);
+        metrics.latest_physics_elapsed_ns.store(capture_start.elapsed().as_nanos().min(u64::MAX as u128) as u64, Ordering::Relaxed);
         metrics.latest_throttle.store(u32::from_le_bytes(bytes[4..8].try_into().unwrap()), Ordering::Relaxed);
         metrics.latest_brake.store(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), Ordering::Relaxed);
         metrics.latest_gear_raw.store(i32::from_le_bytes(bytes[16..20].try_into().unwrap()) as u32, Ordering::Relaxed);
@@ -221,7 +230,7 @@ fn run_physics(stop: Arc<AtomicBool>, metrics: Arc<Metrics>) {
 }
 
 #[cfg(not(windows))]
-fn run_physics(_stop: Arc<AtomicBool>, metrics: Arc<Metrics>) {
+fn run_physics(_stop: Arc<AtomicBool>, metrics: Arc<Metrics>, _capture_start: Instant) {
     metrics.physics_state.store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
 }
 
@@ -278,10 +287,12 @@ fn run_udp(stop: Arc<AtomicBool>, metrics: Arc<Metrics>) {
     }
     metrics.udp_state.store(SOURCE_ACTIVE, Ordering::Relaxed);
 
+    let udp_start = Instant::now();
     let mut buffer = [0u8; 2048];
     while !stop.load(Ordering::Relaxed) {
         match socket.recv_from(&mut buffer) {
             Ok((size, _)) => {
+                metrics.latest_udp_elapsed_ns.store(udp_start.elapsed().as_nanos().min(u64::MAX as u128) as u64, Ordering::Relaxed);
                 if size == 328 && buffer[0] == b'a' {
                     metrics.udp_valid_packets.fetch_add(1, Ordering::Relaxed);
                 } else {
