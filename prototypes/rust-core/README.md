@@ -296,6 +296,21 @@ Optional positional arguments are database path, frame count and batch size in f
 
 The synthetic channels are workload shapes only, not claims about validated Assetto Corsa channel units or semantics. This direct synchronous-writer harness does **not** measure acquisition-queue/backpressure or process memory; those require a separate bounded-queue and resource-observation experiment. Record hardware, workload arguments and the full output for each owner run.
 
+### Owner-verified repeated 12-channel benchmark — Windows 10 (2026-12-02)
+
+The owner repeated the identical default workload using a fresh database:
+
+- 25,000 frames × 12 channels; 300,000 / 300,000 rows committed.
+- Batch size: 250 frames (3,000 rows per transaction).
+- Concurrent reader: 246 queries; 295,200 rows observed across bounded recent-window queries.
+- Write phase: 0.427 seconds; 702,120 rows/second.
+- Write-commit latency p50/p95/p99: 3,646 / 11,554 / 12,979 µs.
+- Read-query latency p50/p95/p99: 277 / 434 / 474 µs.
+- Database after WAL checkpoint: 23,875,584 bytes.
+- `PRAGMA integrity_check`: `ok`.
+
+Compared with the first run, write throughput differed by less than 1%; database size was identical. Read/write latency percentiles were also close. This is encouraging repeatability across two runs, not a statistically robust performance characterization. Both runs use the same machine, software build and synthetic workload.
+
 ### Owner-verified 12-channel concurrent benchmark — Windows 10 (2026-12-02)
 
 The project owner ran the default synthetic multi-channel workload:
