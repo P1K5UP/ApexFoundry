@@ -4,7 +4,7 @@ use apexfoundry_core_prototype::storage_spike::{
 };
 use std::env;
 use std::path::PathBuf;
-use std::time::Instant;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
@@ -16,7 +16,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let mut writer = open_database(&database)?;
-    create_session(&writer, "synthetic-benchmark", "2026-12-02T00:00:00Z")?;
+    let run_id = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis();
+    let session_id = format!("synthetic-{run_id}");
+    create_session(&writer, &session_id, "2026-12-02T00:00:00Z")?;
     let started = Instant::now();
     let mut inserted = 0_u64;
     let mut query_count = 0_u64;
@@ -38,14 +40,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             })
             .collect();
-        let receipt = write_batch(&mut writer, "synthetic-benchmark", &batch)?;
+        let receipt = write_batch(&mut writer, &session_id, &batch)?;
         inserted += receipt.inserted as u64;
 
         // Separate read-only connection models a live analysis reader.
         let reader = open_reader(&database)?;
         let from = inserted.saturating_sub(10_000) * 8_000_000;
         let to = inserted * 8_000_000;
-        let rows = read_time_range(&reader, "synthetic-benchmark", from, to, 500)?;
+        let rows = read_time_range(&reader, &session_id, from, to, 500)?;
         query_count += 1;
         if rows.is_empty() {
             return Err("concurrent-reader query unexpectedly returned no rows".into());
@@ -54,7 +56,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let elapsed = started.elapsed();
-    let count = count_samples(&writer, "synthetic-benchmark")?;
+    let count = count_samples(&writer, &session_id)?;
     let integrity = integrity_check(&writer)?;
     mark_completed(&writer, "synthetic-benchmark")?;
     writer.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")?;
@@ -62,6 +64,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("SQLite storage prototype (synthetic data only)");
     println!("database: {}", database.display());
+    println!("session: {session_id}");
     println!("samples requested: {sample_count}");
     println!("samples committed: {count}");
     println!("batch size: {batch_size}");
