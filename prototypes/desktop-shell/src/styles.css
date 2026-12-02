@@ -101,3 +101,24 @@ h1 { font-size: 28px; letter-spacing: -.8px; margin: 8px 0 6px; }
 .action-button.danger { border-color:#9c4a4a; color:#d98a8a; }
 .action-button:disabled { opacity:.5; cursor:wait; }
 @media (max-width:900px) { .companion-panel { align-items:flex-start; flex-direction:column; } }
+
+
+.capture-panel { border:1px solid var(--border); background:var(--panel); border-radius:5px; padding:20px; }
+.capture-header { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.capture-state { color:var(--orange); font-size:12px; font-weight:800; letter-spacing:1px; }
+.capture-header p { color:var(--muted); font-size:12px; margin:7px 0 0; line-height:1.5; }
+.capture-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.source-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:20px; }
+.source-card { border:1px solid var(--border); background:var(--panel-2); border-radius:4px; padding:14px; min-width:0; }
+.source-state { font-size:13px; font-weight:750; color:var(--orange); margin:13px 0 4px; letter-spacing:.4px; }
+.source-card small { color:var(--muted); font-size:10px; }
+.source-foot { border-top:1px solid var(--border); padding-top:9px; margin-top:12px; color:var(--muted); font-size:10px; }
+.capture-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.capture-metrics > div { background:var(--panel-2); border:1px solid var(--border); border-radius:4px; padding:13px; min-width:0; }
+.capture-metrics small { display:block; color:var(--muted); font-size:8px; letter-spacing:.8px; }
+.capture-metrics strong { display:block; margin-top:9px; font-size:20px; font-weight:700; overflow-wrap:anywhere; }
+.capture-inputs { display:flex; flex-wrap:wrap; gap:18px; margin-top:15px; color:var(--muted); font-size:10px; }
+.capture-inputs strong { color:var(--text); font-weight:650; }
+.capture-note { border-top:1px solid var(--border); margin-top:15px; padding-top:12px; color:var(--muted); font-size:10px; line-height:1.5; }
+@media (max-width:800px) { .capture-header { align-items:flex-start; flex-direction:column; } .capture-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:520px) { .source-grid { grid-template-columns:1fr; } .capture-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
