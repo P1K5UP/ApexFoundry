@@ -87,7 +87,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Reopen after forced process termination. SQLite should roll back the
     // uncommitted batch while preserving the earlier committed batch.
     let mut recovered = open_database(&database)?;
-    let integrity = integrity_check(&recovered)?;
     let samples_after_crash = count_samples(&recovered, session_id)?;
     let state_before_reconciliation = session_state(&recovered, session_id)?;
     let reconciled = reconcile_interrupted_sessions(&mut recovered)?;
@@ -97,6 +96,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         [session_id],
         |row| row.get(0),
     )?;
+    let integrity = integrity_check(&recovered)?;
 
     println!("SQLite forced-termination recovery test (synthetic data only)");
     println!("database: {}", database.display());
