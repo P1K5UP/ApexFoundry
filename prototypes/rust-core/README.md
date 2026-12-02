@@ -405,3 +405,19 @@ Arguments are database path, frame count and batch size in frames. Defaults are 
 The queued-memory figure is an estimate of sample-buffer payload at the observed queue high-water mark. It excludes allocator overhead, channel bookkeeping, the batch currently being written, SQLite page cache/WAL buffers, thread stacks and the rest of the process. It is not process working-set or peak-RSS measurement. The synthetic producer runs as fast as it can generate batches; this is a queue saturation/stress test, not a model of the exact AC acquisition cadence. It does not measure live simulator capture or prove production losslessness.
 
 Use a new database filename for every run; the harness refuses to overwrite an existing file. Record full output and the machine/build context. A successful run must commit and read back every expected row and return `integrity_check: ok`.
+
+### Controlled slow-writer queue saturation test
+
+The `sqlite-queue-benchmark` accepts an optional fourth argument, `writer_delay_ms`, which sleeps in the dedicated writer thread before each batch transaction. This is a deterministic stress control for verifying that a slower consumer causes producer backpressure rather than silent sample loss. It is not a simulation of a particular disk or filesystem.
+
+Run with a **new database filename**. Example: 25,000 frames × 12 channels, 250 frames per batch, and a 10 ms artificial delay per batch:
+
+```powershell
+cargo fmt --check
+cargo test --locked --features sqlite-storage-spike
+cargo run --release --locked --features sqlite-storage-spike --bin sqlite-queue-benchmark -- .\\apexfoundry-queue-slow-writer.sqlite 25000 250 10
+```
+
+The optional delay is bounded to 0–60,000 ms; omitted or zero means no artificial delay. The benchmark reports the delay, full-queue retries, producer wait, committed/read-back rows and integrity. The outstanding high-water count includes batches waiting in the bounded channel plus a batch already received by the writer; therefore it can be one greater than the channel's eight waiting-batch capacity. Its memory estimate uses this outstanding count and remains only an estimate of sample-buffer payload, not process working-set memory.
+
+Acceptance for this stress case: all expected rows are committed and read back, zero batches/samples are dropped, queue occupancy remains bounded by the eight waiting slots plus at most one in-flight writer batch, producer backpressure is observed when the writer is deliberately slowed, and `PRAGMA integrity_check` returns `ok`. This validates the prototype's blocking backpressure behaviour for the tested workload; it is not a power-loss, disk-full, corruption, or production performance guarantee.
