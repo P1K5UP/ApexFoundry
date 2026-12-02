@@ -369,3 +369,21 @@ The project owner ran `sqlite-crash-recovery` against a fresh synthetic database
 ### Sustained reader/writer benchmark update
 
 The benchmark executable now keeps one read-only SQLite connection open in a dedicated reader thread while the main thread commits batches. The reader polls the latest committed timestamp and queries a bounded recent time range. It reports the number of reader queries and rows observed, and fails the run if the reader did not observe data. This replaces the earlier interleaved-reader-only measurement for subsequent runs. The 2026-12-02 initial result above remains explicitly labelled as the earlier baseline and must not be presented as a sustained concurrency result.
+
+
+### Owner-verified extended 12-channel workload — Windows 10 (2026-12-02)
+
+The owner ran the same synthetic 12-channel benchmark at ten times the default frame count, using a fresh database and a batch size of 250 frames:
+
+- 250,000 frames × 12 channels = 3,000,000 expected observations; all 3,000,000 committed.
+- Batch size: 250 frames (3,000 rows per transaction).
+- Persistent concurrent reader: 2,643 queries; 3,171,600 rows observed across bounded, potentially overlapping recent-window queries.
+- Elapsed write phase: 4.490 seconds; reported throughput: 668,201 rows/second.
+- Write-commit latency p50/p95/p99: 3,862 / 11,556 / 12,278 µs.
+- Read-query latency p50/p95/p99: 277 / 425 / 554 µs.
+- Database after WAL checkpoint: 249,565,184 bytes.
+- `PRAGMA integrity_check`: `ok`.
+
+**Interpretation:** all expected observations were committed and the database passed its integrity check. Throughput was approximately 4.1% lower than the two default-workload runs (697,095 and 702,120 rows/s), while p95 read latency remained below 0.5 ms and p95 commit latency was about 11.6 ms. The database grew to approximately 238 MiB for 3 million observations. This is a useful longer-duration workload datapoint, not a production guarantee.
+
+The repeated default run and this extended run still use a direct synchronous writer. Queue/backpressure and peak memory are explicitly unmeasured; a dedicated bounded acquisition-to-storage worker experiment remains required. The reader's observed-row count is cumulative across potentially overlapping queries, not a unique-row count.
