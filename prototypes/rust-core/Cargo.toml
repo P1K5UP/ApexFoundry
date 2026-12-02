@@ -9,6 +9,15 @@ description = "Disposable M1 Rust core experiment for ApexFoundry"
 [lib]
 crate-type = ["rlib", "cdylib"]
 
+[features]
+default = []
+sqlite-storage-spike = []
+
+[[bin]]
+name = "sqlite-storage-spike"
+path = "src/bin/sqlite-storage-spike.rs"
+required-features = ["sqlite-storage-spike"]
+
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # SQLite itself is public domain; rusqlite and its bundled build dependencies
 # must be recorded in the M1 dependency/license inventory before acceptance.
