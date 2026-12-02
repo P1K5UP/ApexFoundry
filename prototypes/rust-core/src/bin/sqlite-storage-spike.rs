@@ -58,7 +58,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let elapsed = started.elapsed();
     let count = count_samples(&writer, &session_id)?;
     let integrity = integrity_check(&writer)?;
-    mark_completed(&writer, "synthetic-benchmark")?;
+    mark_completed(&writer, &session_id)?;
     writer.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")?;
     let bytes = std::fs::metadata(&database)?.len();
 
