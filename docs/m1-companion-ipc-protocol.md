@@ -59,13 +59,16 @@ Protocol version 1 message types:
 Protocol v1 response body encodings used by the current prototype are:
 
 - `HealthResponse`: one byte service state (`1` = ready), two-byte little-endian UTF-8 version-string length, then that many UTF-8 bytes.
-- `SessionStatusResponse`: two bytes; simulator-connected (`0` = disconnected, `1` = connected), then capture-active (`0` = inactive, `1` = active). The current P1 service reports `[0, 0]` because simulator acquisition is not yet integrated into this process.
-- `StartCaptureResponse` and `StopCaptureResponse`: one-byte status (`1` = NotImplemented). No recorder exists in this stage.
-- `ShutdownResponse`: empty body.
+- `SessionStatusResponse`: fixed 63-byte body: capture-running (u8), physics-source state (u8), UDP-source state (u8), capture ID (u64 LE), physics sample count (u64 LE), missed physics schedule slots (u64 LE), valid UDP RTCarInfo packet count (u64 LE), other/malformed UDP packet count (u64 LE), latest throttle (f32 LE), brake (f32 LE), raw gear (i32 LE), RPM (i32 LE), and speed km/h (f32 LE). Source states: 0 not started, 1 connecting, 2 active, 3 unavailable, 4 error. When stopped, the response is all zeroes.
+- `StartCaptureResponse`: 9-byte body: result code (u8; 0 accepted, 1 already active) followed by capture ID (u64 LE). Start is asynchronous: source states may initially be connecting and can later become unavailable independently.
+- `StopCaptureResponse`: 9-byte body: result code (u8; 0 stopped, 1 was not active) followed by the capture ID that was stopped (u64 LE).
+- `ShutdownResponse`: empty body. The service stops and joins any active acquisition workers before acknowledging shutdown.
+
+The current disposable service implements an in-memory, read-only capture coordinator. It polls the physics mapping at a 100 Hz target and subscribes to the local AC2014 UDP stream in independent workers. It reports source health and aggregate counters, but does not persist telemetry payloads. A source may be unavailable while the other is active; status must be interpreted per source. No automatic capture resume is performed.
 
 Unknown message types, unsupported protocol versions, invalid lengths, zero request IDs, truncated frames and trailing bytes where a message body is defined as empty must be rejected. A malformed client must not terminate the companion process. Close the offending connection and continue accepting a legitimate host connection.
 
-P1 must implement health/version, shutdown and a truthful disconnected/idle session status. Capture requests may return a defined `NotImplemented` status until the capture coordinator is integrated; they must never report success without a running recorder.
+This prototype's capture-active flag means the in-memory acquisition session has been requested and its workers are supervised; it does not mean durable recording is occurring or that both source transports are healthy.
 
 ## 4. Resource limits and connection behaviour
 
