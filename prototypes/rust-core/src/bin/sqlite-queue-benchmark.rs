@@ -155,7 +155,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let started = Instant::now();
             let receipt = write_batch(&mut connection, &writer_session, &batch)
                 .map_err(|error| error.to_string())?;
-            committed_rows += receipt.sample_count as u64;
+            committed_rows += receipt.inserted as u64;
             commit_latencies.push(started.elapsed().as_micros() as u64);
         }
 
