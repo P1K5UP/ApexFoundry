@@ -144,7 +144,7 @@ function renderCapture(status: CaptureStatus): void {
   captureStopButton.disabled = !companionReady || !status.running;
 }
 async function refreshCapture(): Promise<void> {
-  if (!companionReady || captureButtons.some((button) => button.disabled && !button.dataset.busy)) return;
+  if (!companionReady || captureButtons.some((button) => button.dataset.busy)) return;
   try {
     const status = await invoke<CaptureStatus>("capture_status");
     renderCapture(status);
