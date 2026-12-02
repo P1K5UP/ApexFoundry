@@ -565,3 +565,6 @@ The disposable desktop host now has typed companion start/status/shutdown comman
 ## P1 Tauri companion supervision — initial owner verification
 
 The owner successfully launched the Tauri desktop host, confirmed the frontend rendered, started the companion through the UI and stopped it without an apparent error. This is an initial partial pass for interactive process launch/stop on the Windows 10 development machine. Restart, live status/health accuracy and host-exit cleanup still need confirmation before the lifecycle gate can close. Non-fatal Windows file-watcher EBUSY warnings appeared for locked generated build artifacts; Cargo nevertheless completed and launched the desktop executable. Cross-logon ACL denial, slow-client/flood resilience, remote-client rejection, crash-orphan behaviour, Windows 11 and packaged install remain open. See [the disposable prototype plan](m1-disposable-prototype-plan.md).
+
+
+The owner also closed the desktop normally while the companion was running and confirmed `Get-Process companion-service -ErrorAction SilentlyContinue` returned no process. Normal host-exit companion cleanup therefore passes on the tested Windows 10 machine. Abrupt host-crash cleanup remains unverified.
