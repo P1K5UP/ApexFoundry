@@ -124,11 +124,51 @@ pub fn mark_session_incomplete(connection: &Connection, session_id: &str) -> rus
     Ok(changed == 1)
 }
 
+/// Mark sessions left in the recording state by an interrupted process as incomplete.
+/// Call once during single-writer startup, after opening the database.
+pub fn reconcile_interrupted_sessions(connection: &mut Connection) -> rusqlite::Result<Vec<String>> {
+    let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let session_ids = {
+        let mut statement = tx.prepare(
+            "SELECT session_id FROM sessions WHERE state='recording' ORDER BY started_utc, session_id"
+        )?;
+        let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
+    };
+    for session_id in &session_ids {
+        tx.execute(
+            "UPDATE sessions SET state='incomplete' WHERE session_id=?1 AND state='recording'",
+            [session_id],
+        )?;
+        tx.execute(
+            "INSERT INTO integrity_events(session_id, event_type, detail)
+             VALUES (?1, 'startup_reconciliation', 'Session was still recording when the database was reopened')",
+            [session_id],
+        )?;
+    }
+    tx.commit()?;
+    Ok(session_ids)
+}
+
 pub fn write_batch(
     connection: &mut Connection,
     session_id: &str,
     samples: &[StoredSample],
 ) -> rusqlite::Result<BatchReceipt> {
+    write_batch_with_precommit_hook(connection, session_id, samples, || {})
+}
+
+/// Crash-test seam: invokes before_commit after rows are staged but before commit.
+/// Production callers should use write_batch.
+pub fn write_batch_with_precommit_hook<F>(
+    connection: &mut Connection,
+    session_id: &str,
+    samples: &[StoredSample],
+    before_commit: F,
+) -> rusqlite::Result<BatchReceipt>
+where
+    F: FnOnce(),
+{
     if samples.is_empty() {
         return Err(rusqlite::Error::InvalidParameterName("empty batch".into()));
     }
@@ -173,6 +213,7 @@ pub fn write_batch(
             ])?;
         }
     }
+    before_commit();
     tx.commit()?;
     Ok(BatchReceipt {
         batch_id,
