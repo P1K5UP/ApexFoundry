@@ -169,32 +169,39 @@ cargo test --locked
 ```
 
 
-## Windows named-pipe transport smoke test (P1)
+## Windows companion live-acquisition smoke test
 
-Build all prototype binaries on Windows:
+On the Windows development machine, pull the current prototype branch and run from `prototypes/rust-core`:
 
 ```powershell
+cargo fmt
 cargo test --locked
 cargo build --release --locked --bins
 ```
 
+For the primary live-source test, open AC2014 and enter an active session. Remaining stationary in the pits is sufficient; no driving is required.
+
 Open two PowerShell terminals in `prototypes/rust-core`.
 
-Terminal 1 — start the companion service (it waits for one local client):
+Terminal 1 — start the companion service:
 
 ```powershell
 cargo run --release --locked --bin companion-service
 ```
 
-Terminal 2 — connect and exercise the protocol:
+Terminal 2 — exercise the complete capture lifecycle:
 
 ```powershell
 cargo run --release --locked --bin companion-smoke-client
 ```
 
-The smoke client checks the health response and protocol version, confirms the service reports simulator disconnected and capture inactive, verifies start/stop capture are explicitly NotImplemented, and sends a shutdown request. The service should acknowledge shutdown and exit.
+The smoke client checks health and idle status, starts capture, waits two seconds for the source workers, checks active status and counters, stops, starts again with a new capture ID, stops again, and requests orderly service shutdown. With AC2014 active, expected source state is `2` for both physics and UDP, with increasing physics samples and valid UDP packets. Source-state values are: `0` not started, `1` connecting, `2` active, `3` unavailable, `4` error. If a source does not reach state 2, report the exact output; do not infer that the whole capture is healthy from the other source.
 
-The pipe DACL is constructed from the current process token's logon SID and is protected; the pipe rejects remote clients. These are implementation claims to be inspected and tested, not yet a completed security verdict. Do not treat the smoke test as proof that another local user/logon session is denied. Negative access tests, malformed/slow-client resilience, and host process supervision remain required before P1 can pass.
+An optional inactive-session check can be performed with AC2014 closed. Capture lifecycle should still start and stop cleanly, while source health reports unavailable or remains connecting during the short smoke window.
+
+This is an in-memory acquisition proof only. It does not write telemetry files, provide durable recording, or modify simulator memory. The capture-active flag indicates that acquisition workers are supervised, not that telemetry is safely recorded.
+
+The pipe DACL is constructed from the current process token's logon SID and is protected; the pipe rejects remote clients. These are implementation claims to be inspected and tested, not a completed security verdict. Cross-logon denial, practical remote rejection, slow-client/flood resilience and crash-orphan behaviour remain open.
 
 ### Malformed-frame recovery check
 
