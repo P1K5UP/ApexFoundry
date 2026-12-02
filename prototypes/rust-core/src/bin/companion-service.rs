@@ -354,7 +354,7 @@ mod windows_service {
             }
             MessageType::SessionStatusRequest => {
                 let snapshot = capture.snapshot();
-                let mut body = Vec::with_capacity(63);
+                let mut body = Vec::with_capacity(79);
                 body.push(u8::from(snapshot.running));
                 body.push(snapshot.physics_state);
                 body.push(snapshot.udp_state);
@@ -368,6 +368,8 @@ mod windows_service {
                 body.extend_from_slice(&snapshot.latest_gear_raw.to_le_bytes());
                 body.extend_from_slice(&snapshot.latest_rpm.to_le_bytes());
                 body.extend_from_slice(&snapshot.latest_speed_kmh.to_le_bytes());
+                body.extend_from_slice(&snapshot.latest_physics_elapsed_ns.to_le_bytes());
+                body.extend_from_slice(&snapshot.latest_udp_elapsed_ns.to_le_bytes());
                 (MessageType::SessionStatusResponse, body, false)
             }
             MessageType::StartCaptureRequest => {
