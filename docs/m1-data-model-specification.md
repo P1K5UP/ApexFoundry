@@ -1,6 +1,6 @@
 # M1 — Canonical Data Model Specification (Draft)
 
-**Status:** Logical model for architecture review; storage schema and implementation types are not selected.  
+**Status:** Proposed logical contract for M1 owner approval. SQLite is the selected initial persistence candidate; the v1 SQLite schema in the disposable prototype is experimental and is not yet the approved product schema.  
 **Principle:** preserve source evidence, make uncertainty explicit, and never let missing or unverified values masquerade as measured facts.
 
 ## 1. Model rules
@@ -209,24 +209,19 @@ Each capture process records a mapping between monotonic time and UTC at startup
 
 This table is a conservative policy, not a declaration that all listed values are production-ready.
 
-## 6. Storage implications
+## 6. Storage implications and M1 decision
 
-The logical model does not prescribe a physical database. The architecture comparison should test:
-- embedded relational storage for projects, metadata, indexes, definitions and analysis records;
-- append-only chunked sample storage for high-rate raw telemetry;
-- a hybrid design with explicit transaction and recovery boundaries.
+SQLite is selected as the initial local persistence candidate under ADR-0002, based on the Windows 10 disposable prototype. The prototype schema v1 demonstrates sessions, atomic sample batches, raw float-bit preservation, optional normalized values, units, quality flags and integrity events. It is not the final product schema.
 
-The selected design must support schema migrations, interrupted-write detection, checksums, efficient lap/channel range reads, project export/import and local deletion. Public GitHub must contain schemas and synthetic fixtures only, never private user telemetry.
+The product storage implementation must preserve the logical distinctions above and support schema migrations, interrupted-write detection, integrity checks, efficient lap/channel range reads, project export/import and local deletion. The current evidence does not establish power-loss durability, disk-full/corruption recovery, process memory limits or production backup/restore behaviour; those remain implementation/release acceptance tests. Public GitHub must contain schemas and synthetic fixtures only, never private user telemetry.
 
-## 7. Decisions still open
+## 7. Remaining contract decisions for M2 design
 
-- physical storage format and database;
-- binary versus columnar/chunked raw sample representation;
-- exact canonical unit registry and channel identifiers;
-- timestamp precision and persistence encoding;
-- project packaging/export format;
-- migration/versioning policy details;
-- data retention defaults and deletion UX;
-- minimum validated channel set for the first release.
+- finalize canonical channel identifiers and unit registry with explicit validated/provisional/raw-only states;
+- define timestamp precision, monotonic-to-UTC mapping and serialization boundaries;
+- finalize project package/export format and migration compatibility policy;
+- specify retention defaults and deletion semantics;
+- approve the minimum validated channel set for first release;
+- map each logical entity and field to versioned serialization, storage and test contracts.
 
-These are inputs to the formal M1 architecture decision record, not implementation decisions.
+The logical entities and invariants in this document are the M1 architecture baseline proposed for owner approval. Detailed physical schema, serialization and migrations are M2 design/implementation work, not permission to treat the experimental SQLite schema as production-ready.
