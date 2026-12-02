@@ -1,6 +1,6 @@
 # M1 — Proposed Implementation Backlog
 
-**Status:** Sequencing proposal only. These tasks are not authorized to start until M1 architecture and scope are approved.  
+**Status:** Proposed M2/M3+ sequencing baseline, pending final M1 exit approval. ADR-0002 architecture direction is owner-approved; product implementation begins only after the M1 exit decision.  
 **Traceability:** requirement identifiers refer to `docs/requirements.md`.
 
 ## Delivery rules
@@ -15,14 +15,22 @@
 
 | Proposed ID | Work package | Requirement links | Dependencies | Acceptance outcome |
 |---|---|---|---|---|
-| AF-M2-001 | Establish build, test, formatting and static-analysis pipeline | OPS-002, OPS-003, PLT-001 | M1 approved | Reproducible local build; automated tests run; CI reports failures clearly |
-| AF-M2-002 | Implement versioned project and canonical domain contracts | PLT-001, PLT-004, TEL-004, TEL-011 | M1 data model approved | Project/session/vehicle/track/lap/channel/provenance contracts serialize, validate and migrate |
-| AF-M2-003 | Implement local project storage and recovery | TEL-007, TEL-011, LEG-001, OPS-003 | AF-M2-002; storage ADR | Create/open/close project; integrity checks; interrupted-write detection; local deletion/export |
+| AF-M2-001 | Establish reproducible build, test, formatting and static-analysis pipeline; commit Rust/npm lockfiles and complete dependency/license inventory | OPS-002, OPS-003, PLT-001, OPS-004–006 | M1 exit; inventory in `docs/m1-dependency-license-inventory.md` | Locked local build; dependency/license reports; automated tests and CI report failures clearly; no mandatory paid tooling |
+| AF-M2-002 | Finalize and implement versioned project and canonical domain contracts | PLT-001, PLT-004, TEL-004, TEL-011 | Owner approval of `docs/m1-data-model-specification.md` | Project/session/vehicle/track/lap/channel/provenance contracts serialize, validate and migrate; raw/normalized/derived data remain distinct |
+| AF-M2-003 | Implement SQLite-backed local project storage and recovery | TEL-007, TEL-011, LEG-001, OPS-003 | AF-M2-002; ADR-0002; SQLite feasibility evidence in [Issue #8](https://github.com/P1K5UP/ApexFoundry/issues/8) | Create/open/close project; bounded writer; integrity checks; disk-full/busy and corruption handling; migrations; interrupted-write recovery; local deletion/export/backup |
 | AF-M2-004 | Implement capability and data-quality framework | VEH-002, VEH-004, VEH-005, TEL-003, ANA-006, ANA-010 | AF-M2-002 | Missing, unsupported, unknown, invalid and validated values remain distinguishable |
 | AF-M2-005 | Build shared engineering-core module and deterministic test fixtures | PLT-001, PLT-004, PLT-005 | M1 core ADR | Same calculations and model contracts callable from desktop and browser without duplicated rules |
-| AF-M2-006 | Build desktop application shell and lifecycle | PLT-002, OPS-007, UX-001–003 | Desktop packaging ADR | Install, launch, update and shutdown on Windows 10/11; user data preserved |
+| AF-M2-006 | Productize Tauri desktop shell, packaging and WebView2 lifecycle | PLT-002, OPS-007, UX-001–003 | ADR-0002; Windows 11 verification route; WebView2 plan | Clean install, launch, update and shutdown; missing-runtime handling; user data preserved; Windows 10/11 claims supported by evidence |
 | AF-M2-007 | Build browser interface shell and project navigation | PLT-003, PLT-004, UX-001–003 | AF-M2-002, AF-M2-005 | Static browser UI opens/imports local project exports; same core contracts and theme rules |
-| AF-M2-008 | Implement secured local companion API and permissions | PLT-005, LEG-001–004, LEG-007 | Process/IPC ADR | Loopback-only service, authenticated local client, strict origin validation, no arbitrary file/command access |
+| AF-M2-008 | Harden and productize the local companion named-pipe IPC boundary | PLT-005, LEG-001–004, LEG-007 | ADR-0002; [Issue #9](https://github.com/P1K5UP/ApexFoundry/issues/9) must pass before production use | Current-logon ACL and remote rejection verified; host/server I/O and shutdown deadlines bounded; malformed/slow/flood clients rejected safely; no arbitrary shell/file access |
+
+## M2 sequencing notes
+
+- The current desktop scaffold is an engineering prototype, not the finished live race-engineer workstation. UX-001 is tracked in [Issue #7](https://github.com/P1K5UP/ApexFoundry/issues/7); establish workflows/design tokens early and implement the workstation progressively alongside M2/M3 features rather than blocking core foundations on visual polish.
+- Issue #9 is a blocking M2 foundation task: do not ship or rely on the current unbounded host-side named-pipe exchange for production workflows until its acceptance criteria pass.
+- SQLite is the selected initial persistence candidate, not an unconditional production approval. Carry the disk-full/corruption, memory, migration and backup/recovery safeguards from Issue #8 into AF-M2-003.
+- Windows 11 and packaged WebView2 verification are first-release gates. Windows 10 development success is not a Windows 11 compatibility claim.
+- Keep the first release zero-cost to build and operate; any proposed expense requires explicit project-owner approval before adoption.
 
 ## M3 — Vehicle intelligence
 
@@ -89,4 +97,4 @@ These are intentionally not part of the initial implementation commitment:
 
 ## Backlog governance
 
-The above IDs are proposed planning identifiers, not yet GitHub Issue numbers. After M1 approval, convert the next milestone's packages into individual issues, assign explicit acceptance tests, and sequence them through the repository's agreed workflow. Do not open every future-stage task at once; create detailed issues when their dependencies and scope are ready.
+The above IDs are planning identifiers, not GitHub Issue numbers. After M1 exit approval, create individual M2 issues in dependency order, link requirements and existing Issues #7–#9 where applicable, assign explicit acceptance tests, and sequence them through the repository's agreed workflow. Do not open every future-stage task at once; create detailed issues when their dependencies and scope are ready.
