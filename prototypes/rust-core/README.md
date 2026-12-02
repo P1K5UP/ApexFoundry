@@ -274,6 +274,28 @@ The harness refuses to overwrite an existing database. It terminates only its ow
 This is a controlled process-termination test, not a power-loss test. It does not prove behaviour under sudden hardware power failure, storage-device failure, disk-full conditions, filesystem corruption, or every possible termination point. Run it repeatedly with fresh filenames before accepting recovery behaviour.
 
 
+### Representative multi-channel concurrent benchmark
+
+The opt-in `sqlite-multichannel-benchmark` binary exercises the existing storage schema with a deterministic synthetic workload across 12 distinct field IDs. Its defaults are 25,000 time frames × 12 channels (300,000 scalar observations), committed in batches of 250 frames (3,000 rows per transaction). A persistent read-only connection queries recent time ranges while the writer commits.
+
+The harness reports:
+- Expected and committed observation counts.
+- Concurrent reader query count and rows observed.
+- Overall write throughput and p50/p95/p99 write-commit latency.
+- p50/p95/p99 read-query latency.
+- Database size after WAL checkpoint and SQLite integrity result.
+
+Run from `prototypes/rust-core` with a **new database filename**:
+
+```powershell
+cargo test --locked
+cargo run --release --locked --features sqlite-storage-spike --bin sqlite-multichannel-benchmark -- .\\apexfoundry-multichannel-test.sqlite
+```
+
+Optional positional arguments are database path, frame count and batch size in frames. For example, `... -- .\\benchmark-large.sqlite 50000 250` runs 50,000 frames. The database path must not already exist.
+
+The synthetic channels are workload shapes only, not claims about validated Assetto Corsa channel units or semantics. This direct synchronous-writer harness does **not** measure acquisition-queue/backpressure or process memory; those require a separate bounded-queue and resource-observation experiment. Record hardware, workload arguments and the full output for each owner run.
+
 ### Graceful close/reopen verification
 
 The opt-in `sqlite-graceful-reopen` binary creates a fresh synthetic database, writes and completes a 10,000-sample session, closes the SQLite connection, reopens the database, and verifies the completed state, sample count and `PRAGMA integrity_check`. It refuses to overwrite an existing database.
