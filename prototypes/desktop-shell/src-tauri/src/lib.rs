@@ -314,7 +314,8 @@ pub fn run() {
         .expect("error while building ApexFoundry");
     app.run(|app_handle, event| {
         if matches!(event, tauri::RunEvent::Exit) {
-            if let Ok(mut manager) = app_handle.state::<Arc<Mutex<CompanionManager>>>().lock() {
+            let state = app_handle.state::<Arc<Mutex<CompanionManager>>>();
+            if let Ok(mut manager) = state.lock() {
                 let _ = stop_manager(&mut manager);
             }
         }
