@@ -113,3 +113,6 @@ document.querySelector("#companion-refresh")?.addEventListener("click", () => vo
 document.querySelector("#companion-stop")?.addEventListener("click", () => void runAction("companion_shutdown"));
 applyTheme("system");
 void runAction("companion_status");
+window.setInterval(() => {
+  if (!actionButtons.some((button) => button.disabled)) void runAction("companion_status");
+}, 3000);
