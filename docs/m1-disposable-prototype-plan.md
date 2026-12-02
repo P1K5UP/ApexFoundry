@@ -232,3 +232,10 @@ The owner ran the updated companion smoke client with Assetto Corsa 2014 open in
 ### Next integration — live acquisition controls in Tauri desktop (owner verification pending)
 
 The Tauri host now exposes typed `capture_start`, `capture_status` and `capture_stop` commands over the existing companion pipe. It decodes the versioned 79-byte status response into source states, capture ID, physics/UDP counters, missed polling slots and latest raw physics values. The frontend now has a Live acquisition panel with separate physics/UDP health, start/stop controls and live counters/vehicle inputs. Status refresh is one second while the companion is ready. This is a functional integration scaffold; the owner must build and exercise it against AC2014 before this gate can pass. It still shows latest values only and stores no telemetry history.
+
+
+### P1 Tauri live acquisition UI — owner verification: pass; 10 Hz refresh committed (2026-12-02)
+
+The owner confirmed that the newest desktop build successfully connects to Assetto Corsa 2014 and displays the available live information correctly. This closes the owner-verification gap for the basic live acquisition UI integration on the tested Windows 10 environment. The display is a latest-value monitor, not a durable recorder; it does not validate unverified channel units/semantics or prove long-duration capture integrity.
+
+Following the owner's request, the frontend polling interval has been changed from 200 ms (5 Hz) to 100 ms (10 Hz), retaining the in-flight IPC guard and skipping refresh while capture actions are busy. Companion acquisition remains independently scheduled at its configured 100 Hz target; a 10 Hz display refresh does not throttle or define acquisition cadence. The 100 ms change is committed but still requires a local build/runtime smoke check. Storage, lifecycle edge cases, IPC security/resilience, packaging and Windows 11 remain open.
