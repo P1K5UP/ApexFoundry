@@ -274,6 +274,19 @@ The harness refuses to overwrite an existing database. It terminates only its ow
 This is a controlled process-termination test, not a power-loss test. It does not prove behaviour under sudden hardware power failure, storage-device failure, disk-full conditions, filesystem corruption, or every possible termination point. Run it repeatedly with fresh filenames before accepting recovery behaviour.
 
 
+### Graceful close/reopen verification
+
+The opt-in `sqlite-graceful-reopen` binary creates a fresh synthetic database, writes and completes a 10,000-sample session, closes the SQLite connection, reopens the database, and verifies the completed state, sample count and `PRAGMA integrity_check`. It refuses to overwrite an existing database.
+
+Run from `prototypes/rust-core` with a fresh filename:
+
+```powershell
+cargo test --locked
+cargo run --release --locked --features sqlite-storage-spike --bin sqlite-graceful-reopen -- .\\apexfoundry-graceful-reopen-test.sqlite
+```
+
+This checks orderly application-level close and reopen. It is separate from the forced-termination harness and does not simulate power loss.
+
 ### Owner-verified forced-termination recovery — Windows 10 (2026-12-02)
 
 The project owner ran `sqlite-crash-recovery` against a fresh synthetic database:
