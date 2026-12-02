@@ -1,7 +1,7 @@
 use serde::Serialize;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 use tauri::State;
@@ -22,11 +22,18 @@ struct CompanionStatus {
 }
 
 #[tauri::command]
-fn companion_start(manager: State<'_, Mutex<CompanionManager>>) -> Result<CompanionStatus, String> {
-    let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
+async fn companion_start(manager: State<'_, Arc<Mutex<CompanionManager>>>) -> Result<CompanionStatus, String> {
+    let manager = manager.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
+        start_manager(&mut manager)
+    }).await.map_err(|error| error.to_string())?
+}
+
+fn start_manager(manager: &mut CompanionManager) -> Result<CompanionStatus, String> {
     if let Some(child) = manager.child.as_mut() {
         if child.try_wait().map_err(|e| e.to_string())?.is_none() {
-            return current_status(&mut manager);
+            return current_status(manager);
         }
         manager.child = None;
         manager.pipe = None;
@@ -79,15 +86,21 @@ fn companion_start(manager: State<'_, Mutex<CompanionManager>>) -> Result<Compan
 }
 
 #[tauri::command]
-fn companion_status(manager: State<'_, Mutex<CompanionManager>>) -> Result<CompanionStatus, String> {
-    let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
-    current_status(&mut manager)
+async fn companion_status(manager: State<'_, Arc<Mutex<CompanionManager>>>) -> Result<CompanionStatus, String> {
+    let manager = manager.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
+        current_status(&mut manager)
+    }).await.map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
-fn companion_shutdown(manager: State<'_, Mutex<CompanionManager>>) -> Result<CompanionStatus, String> {
-    let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
-    stop_manager(&mut manager)
+async fn companion_shutdown(manager: State<'_, Arc<Mutex<CompanionManager>>>) -> Result<CompanionStatus, String> {
+    let manager = manager.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
+        stop_manager(&mut manager)
+    }).await.map_err(|error| error.to_string())?
 }
 
 fn stop_manager(manager: &mut CompanionManager) -> Result<CompanionStatus, String> {
@@ -295,13 +308,13 @@ fn request_shutdown(pipe: &mut std::fs::File) -> std::io::Result<()> {
 
 pub fn run() {
     let app = tauri::Builder::default()
-        .manage(Mutex::new(CompanionManager::default()))
+        .manage(Arc::new(Mutex::new(CompanionManager::default())))
         .invoke_handler(tauri::generate_handler![companion_start, companion_status, companion_shutdown])
         .build(tauri::generate_context!())
         .expect("error while building ApexFoundry");
     app.run(|app_handle, event| {
         if matches!(event, tauri::RunEvent::Exit) {
-            if let Ok(mut manager) = app_handle.state::<Mutex<CompanionManager>>().lock() {
+            if let Ok(mut manager) = app_handle.state::<Arc<Mutex<CompanionManager>>>().lock() {
                 let _ = stop_manager(&mut manager);
             }
         }
