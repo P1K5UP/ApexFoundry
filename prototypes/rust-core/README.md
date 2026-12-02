@@ -387,3 +387,21 @@ The owner ran the same synthetic 12-channel benchmark at ten times the default f
 **Interpretation:** all expected observations were committed and the database passed its integrity check. Throughput was approximately 4.1% lower than the two default-workload runs (697,095 and 702,120 rows/s), while p95 read latency remained below 0.5 ms and p95 commit latency was about 11.6 ms. The database grew to approximately 238 MiB for 3 million observations. This is a useful longer-duration workload datapoint, not a production guarantee.
 
 The repeated default run and this extended run still use a direct synchronous writer. Queue/backpressure and peak memory are explicitly unmeasured; a dedicated bounded acquisition-to-storage worker experiment remains required. The reader's observed-row count is cumulative across potentially overlapping queries, not a unique-row count.
+
+
+### Bounded acquisition-to-storage queue benchmark
+
+The opt-in `sqlite-queue-benchmark` binary exercises a producer feeding synthetic 12-channel telemetry batches into a bounded, eight-batch queue. A dedicated writer thread owns its SQLite connection and commits each batch transactionally. When the queue is full, the producer waits and retries; this deliberately applies backpressure rather than dropping observations.
+
+Run from `prototypes/rust-core` with a fresh database path:
+
+```powershell
+cargo test --locked --features sqlite-storage-spike
+cargo run --release --locked --features sqlite-storage-spike --bin sqlite-queue-benchmark -- .\\apexfoundry-queue-test.sqlite 25000 250
+```
+
+Arguments are database path, frame count and batch size in frames. Defaults are 250,000 frames and 250 frames per batch. Each frame generates 12 synthetic observations. The harness reports committed and read-back rows, queue capacity/high-water mark, full-queue retries, producer wait time, zero-drop blocking policy, write throughput, commit latency percentiles, database size and SQLite integrity.
+
+The queued-memory figure is an estimate of sample-buffer payload at the observed queue high-water mark. It excludes allocator overhead, channel bookkeeping, the batch currently being written, SQLite page cache/WAL buffers, thread stacks and the rest of the process. It is not process working-set or peak-RSS measurement. The synthetic producer runs as fast as it can generate batches; this is a queue saturation/stress test, not a model of the exact AC acquisition cadence. It does not measure live simulator capture or prove production losslessness.
+
+Use a new database filename for every run; the harness refuses to overwrite an existing file. Record full output and the machine/build context. A successful run must commit and read back every expected row and return `integrity_check: ok`.
