@@ -287,6 +287,17 @@ cargo run --release --locked --features sqlite-storage-spike --bin sqlite-gracef
 
 This checks orderly application-level close and reopen. It is separate from the forced-termination harness and does not simulate power loss.
 
+### Owner-verified graceful close/reopen — Windows 10 (2026-12-02)
+
+The project owner ran `sqlite-graceful-reopen` against a fresh synthetic database:
+
+- A 10,000-sample session was written and marked `complete`.
+- The session state before close was `complete`; all 10,000 samples were present.
+- After closing and reopening the database, the session remained `complete` and all 10,000 samples were still present.
+- `PRAGMA integrity_check` returned `ok`.
+
+**Result:** PASS for the tested graceful close/reopen path on the Windows 10 development machine. This verifies orderly connection close and subsequent database reopen for this workload; it does not establish power-loss durability or cover storage-device/filesystem failures.
+
 ### Owner-verified forced-termination recovery — Windows 10 (2026-12-02)
 
 The project owner ran `sqlite-crash-recovery` against a fresh synthetic database:
