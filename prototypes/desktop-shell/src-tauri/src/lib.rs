@@ -94,6 +94,138 @@ async fn companion_status(manager: State<'_, Arc<Mutex<CompanionManager>>>) -> R
     }).await.map_err(|error| error.to_string())?
 }
 
+
+#[derive(Serialize, Clone)]
+struct CaptureStatus {
+    running: bool,
+    capture_id: u64,
+    physics_state: String,
+    udp_state: String,
+    physics_samples: u64,
+    physics_missed_slots: u64,
+    udp_valid_packets: u64,
+    udp_other_packets: u64,
+    throttle: f32,
+    brake: f32,
+    gear_raw: i32,
+    rpm: i32,
+    speed_kmh: f32,
+    physics_elapsed_ns: u64,
+    udp_elapsed_ns: u64,
+}
+
+fn source_state(code: u8) -> &'static str {
+    match code {
+        0 => "not_started",
+        1 => "connecting",
+        2 => "active",
+        3 => "unavailable",
+        4 => "error",
+        _ => "unknown",
+    }
+}
+
+#[cfg(windows)]
+fn capture_status_locked(manager: &mut CompanionManager) -> Result<CaptureStatus, String> {
+    use apexfoundry_core_prototype::companion_protocol::{Frame, MessageType};
+    let child = manager.child.as_mut().ok_or_else(|| "Companion is not running.".to_string())?;
+    if let Some(exit) = child.try_wait().map_err(|e| e.to_string())? {
+        manager.child = None;
+        manager.pipe = None;
+        manager.version = None;
+        return Err(format!("Companion exited unexpectedly: {exit}"));
+    }
+    let pipe = manager.pipe.as_mut().ok_or_else(|| "Companion IPC is not connected.".to_string())?;
+    let request = Frame::new(MessageType::SessionStatusRequest, 105, vec![])
+        .map_err(|e| format!("Could not construct capture status request: {e:?}"))?;
+    let response = exchange(pipe, request, MessageType::SessionStatusResponse)
+        .map_err(|e| format!("Capture status IPC failed: {e}"))?;
+    let body = response.body;
+    if body.len() != 79 {
+        return Err(format!("Unexpected capture status payload size: {}", body.len()));
+    }
+    let u64_at = |offset: usize| u64::from_le_bytes(body[offset..offset + 8].try_into().unwrap());
+    let f32_at = |offset: usize| f32::from_le_bytes(body[offset..offset + 4].try_into().unwrap());
+    let i32_at = |offset: usize| i32::from_le_bytes(body[offset..offset + 4].try_into().unwrap());
+    Ok(CaptureStatus {
+        running: body[0] == 1,
+        capture_id: u64_at(3),
+        physics_state: source_state(body[1]).into(),
+        udp_state: source_state(body[2]).into(),
+        physics_samples: u64_at(11),
+        physics_missed_slots: u64_at(19),
+        udp_valid_packets: u64_at(27),
+        udp_other_packets: u64_at(35),
+        throttle: f32_at(43),
+        brake: f32_at(47),
+        gear_raw: i32_at(51),
+        rpm: i32_at(55),
+        speed_kmh: f32_at(59),
+        physics_elapsed_ns: u64_at(63),
+        udp_elapsed_ns: u64_at(71),
+    })
+}
+
+#[tauri::command]
+async fn capture_status(manager: State<'_, Arc<Mutex<CompanionManager>>>) -> Result<CaptureStatus, String> {
+    let manager = manager.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
+        #[cfg(windows)]
+        { capture_status_locked(&mut manager) }
+        #[cfg(not(windows))]
+        { let _ = &mut manager; Err("Capture status is currently Windows-only.".into()) }
+    }).await.map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn capture_start(manager: State<'_, Arc<Mutex<CompanionManager>>>) -> Result<CaptureStatus, String> {
+    let manager = manager.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
+        #[cfg(windows)]
+        {
+            use apexfoundry_core_prototype::companion_protocol::{Frame, MessageType};
+            if manager.child.is_none() { return Err("Start the companion before starting capture.".into()); }
+            let pipe = manager.pipe.as_mut().ok_or_else(|| "Companion IPC is not connected.".to_string())?;
+            let request = Frame::new(MessageType::StartCaptureRequest, 103, vec![])
+                .map_err(|e| format!("Could not construct capture start request: {e:?}"))?;
+            let response = exchange(pipe, request, MessageType::StartCaptureResponse)
+                .map_err(|e| format!("Capture start IPC failed: {e}"))?;
+            if response.body.len() != 9 || response.body[0] != 0 {
+                return Err("Companion rejected capture start (already active or invalid response).".into());
+            }
+            capture_status_locked(&mut manager)
+        }
+        #[cfg(not(windows))]
+        { let _ = &mut manager; Err("Capture start is currently Windows-only.".into()) }
+    }).await.map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn capture_stop(manager: State<'_, Arc<Mutex<CompanionManager>>>) -> Result<CaptureStatus, String> {
+    let manager = manager.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
+        #[cfg(windows)]
+        {
+            use apexfoundry_core_prototype::companion_protocol::{Frame, MessageType};
+            if manager.child.is_none() { return Err("Companion is not running.".into()); }
+            let pipe = manager.pipe.as_mut().ok_or_else(|| "Companion IPC is not connected.".to_string())?;
+            let request = Frame::new(MessageType::StopCaptureRequest, 104, vec![])
+                .map_err(|e| format!("Could not construct capture stop request: {e:?}"))?;
+            let response = exchange(pipe, request, MessageType::StopCaptureResponse)
+                .map_err(|e| format!("Capture stop IPC failed: {e}"))?;
+            if response.body.len() != 9 || response.body[0] != 0 {
+                return Err("Companion reports that capture was not active or returned an invalid response.".into());
+            }
+            capture_status_locked(&mut manager)
+        }
+        #[cfg(not(windows))]
+        { let _ = &mut manager; Err("Capture stop is currently Windows-only.".into()) }
+    }).await.map_err(|error| error.to_string())?
+}
+
 #[tauri::command]
 async fn companion_shutdown(manager: State<'_, Arc<Mutex<CompanionManager>>>) -> Result<CompanionStatus, String> {
     let manager = manager.inner().clone();
@@ -309,7 +441,7 @@ fn request_shutdown(pipe: &mut std::fs::File) -> std::io::Result<()> {
 pub fn run() {
     let app = tauri::Builder::default()
         .manage(Arc::new(Mutex::new(CompanionManager::default())))
-        .invoke_handler(tauri::generate_handler![companion_start, companion_status, companion_shutdown])
+        .invoke_handler(tauri::generate_handler![companion_start, companion_status, companion_shutdown, capture_start, capture_status, capture_stop])
         .build(tauri::generate_context!())
         .expect("error while building ApexFoundry");
     app.run(|app_handle, event| {
