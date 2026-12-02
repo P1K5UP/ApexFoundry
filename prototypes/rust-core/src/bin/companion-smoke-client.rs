@@ -113,30 +113,76 @@ mod windows_client {
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
             MessageType::SessionStatusResponse,
         )?;
-        if status.body != [0, 0] {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "unexpected idle session status"));
+        if status.body.len() != 63 || status.body[0] != 0 || status.body[1] != 0 || status.body[2] != 0 {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "unexpected idle capture status"));
         }
-        println!("Session status: simulator disconnected; capture inactive");
+        println!("Session status: capture inactive; sources not started");
 
-        for (request_type, response_type, request_id, label) in [
-            (MessageType::StartCaptureRequest, MessageType::StartCaptureResponse, 3, "start"),
-            (MessageType::StopCaptureRequest, MessageType::StopCaptureResponse, 4, "stop"),
-        ] {
-            let response = exchange(
-                &mut pipe,
-                Frame::new(request_type, request_id, vec![])
-                    .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
-                response_type,
-            )?;
-            if response.body != [1] {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "capture request did not return NotImplemented"));
-            }
-            println!("Capture {label}: NotImplemented (no recorder is present)");
+        let start_one = exchange(
+            &mut pipe,
+            Frame::new(MessageType::StartCaptureRequest, 3, vec![])
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            MessageType::StartCaptureResponse,
+        )?;
+        if start_one.body.len() != 9 || start_one.body[0] != 0 {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture start was not accepted"));
         }
+        let capture_id = u64::from_le_bytes(start_one.body[1..9].try_into().unwrap());
+        println!("Capture start: accepted; id {capture_id}");
+
+        let active = exchange(
+            &mut pipe,
+            Frame::new(MessageType::SessionStatusRequest, 4, vec![])
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            MessageType::SessionStatusResponse,
+        )?;
+        if active.body.len() != 63 || active.body[0] != 1 {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture status did not become active"));
+        }
+        let active_id = u64::from_le_bytes(active.body[3..11].try_into().unwrap());
+        if active_id != capture_id {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture ID changed unexpectedly"));
+        }
+        println!("Capture status: active; physics state {}; UDP state {}", active.body[1], active.body[2]);
+
+        let stop_one = exchange(
+            &mut pipe,
+            Frame::new(MessageType::StopCaptureRequest, 5, vec![])
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            MessageType::StopCaptureResponse,
+        )?;
+        if stop_one.body.len() != 9 || stop_one.body[0] != 0 {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture stop was not acknowledged"));
+        }
+        println!("Capture stop: acknowledged");
+
+        let start_two = exchange(
+            &mut pipe,
+            Frame::new(MessageType::StartCaptureRequest, 6, vec![])
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            MessageType::StartCaptureResponse,
+        )?;
+        if start_two.body.len() != 9 || start_two.body[0] != 0 {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture restart was not accepted"));
+        }
+        let second_id = u64::from_le_bytes(start_two.body[1..9].try_into().unwrap());
+        if second_id <= capture_id {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture ID did not advance after restart"));
+        }
+        let stop_two = exchange(
+            &mut pipe,
+            Frame::new(MessageType::StopCaptureRequest, 7, vec![])
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            MessageType::StopCaptureResponse,
+        )?;
+        if stop_two.body.len() != 9 || stop_two.body[0] != 0 {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture restart stop was not acknowledged"));
+        }
+        println!("Capture restart: accepted and stopped; id {second_id}");
 
         let shutdown = exchange(
             &mut pipe,
-            Frame::new(MessageType::ShutdownRequest, 5, vec![])
+            Frame::new(MessageType::ShutdownRequest, 8, vec![])
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
             MessageType::ShutdownResponse,
         )?;
