@@ -592,3 +592,10 @@ With Assetto Corsa 2014 in an active session, the owner ran the companion smoke 
 ## M1 Tauri live acquisition UI — implementation pending owner verification
 
 The desktop host now exposes typed capture start/status/stop commands and the frontend includes a Live acquisition panel showing independent physics/UDP source health, sample/packet counters, missed polling slots and latest raw speed/RPM/throttle/brake/gear values. The panel is backed by the companion's in-memory acquisition controller and refreshes status periodically. The owner must build and test this integration on Windows 10 with AC2014 active. It remains a prototype: latest-value display only, no telemetry history, no durable recording and no final race-engineer workstation UI. See [desktop shell verification instructions](../prototypes/desktop-shell/README.md).
+
+
+## M1 SQLite storage feasibility — initial Windows benchmark passed
+
+The owner generated and committed the Rust core dependency lockfile (`989abf8`). On the Windows 10 development machine, the native unit tests, optimized native build, and WebAssembly release build passed. The opt-in native SQLite benchmark then committed all 250,000 synthetic samples in 250 batches of 1,000, completed 250 indexed read queries between batches, reported 192,786 samples/second over 1.297 seconds, produced a 20,623,360-byte database after WAL checkpoint, and returned `integrity_check: ok`.
+
+This is an encouraging initial feasibility result, not an SQLite acceptance decision. The read queries are interleaved between write batches rather than sustained concurrently; workload is one synthetic channel. Sustained reader/writer concurrency, repeated and representative multi-channel workloads, memory and queue/backpressure measurements, forced termination/recovery, corruption and disk-full behaviour, dependency/license inventory, and agreed thresholds remain open. Track in [issue #8](https://github.com/P1K5UP/ApexFoundry/issues/8).
