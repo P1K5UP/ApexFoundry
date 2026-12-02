@@ -564,7 +564,16 @@ The disposable desktop host now has typed companion start/status/shutdown comman
 
 ## P1 Tauri companion supervision — initial owner verification
 
-The owner successfully launched the Tauri desktop host, confirmed the frontend rendered, started the companion through the UI and stopped it without an apparent error. This is an initial partial pass for interactive process launch/stop on the Windows 10 development machine. Restart, live status/health accuracy and host-exit cleanup still need confirmation before the lifecycle gate can close. Non-fatal Windows file-watcher EBUSY warnings appeared for locked generated build artifacts; Cargo nevertheless completed and launched the desktop executable. Cross-logon ACL denial, slow-client/flood resilience, remote-client rejection, crash-orphan behaviour, Windows 11 and packaged install remain open. See [the disposable prototype plan](m1-disposable-prototype-plan.md).
+The owner successfully launched the Tauri desktop host, confirmed the frontend rendered, started the companion through the UI and stopped it without an apparent error. This is an initial partial pass for interactive process launch/stop on the Windows 10 development machine. The owner subsequently confirmed stop/restart works and that normal desktop exit leaves no companion-service process. The basic Windows 10 normal-operation lifecycle gate now passes; abrupt host-crash cleanup remains unverified. Non-fatal Windows file-watcher EBUSY warnings appeared for locked generated build artifacts; Cargo nevertheless completed and launched the desktop executable. Cross-logon ACL denial, slow-client/flood resilience, remote-client rejection, crash-orphan behaviour, Windows 11 and packaged install remain open. See [the disposable prototype plan](m1-disposable-prototype-plan.md).
 
 
 The owner also closed the desktop normally while the companion was running and confirmed `Get-Process companion-service -ErrorAction SilentlyContinue` returned no process. Normal host-exit companion cleanup therefore passes on the tested Windows 10 machine. Abrupt host-crash cleanup remains unverified.
+
+
+## P1 Tauri companion lifecycle — basic Windows 10 pass
+
+The owner confirmed companion start, stop, restart, and normal desktop-exit cleanup. After closing the desktop while the companion was active, `Get-Process companion-service -ErrorAction SilentlyContinue` returned no process. This closes the basic supervised lifecycle check on the tested Windows 10 machine. Abrupt host-crash cleanup and the separately documented IPC security/resilience tests remain open.
+
+## Next M1 prototype gate — live acquisition in companion
+
+Next, integrate the proven read-only AC2014 shared-memory and UDP readers into the long-running companion. Implement start/stop/status over the existing typed IPC, bounded acquisition workers/queues, monotonic receive/read timestamps, explicit source-health/error reporting and clean stop/restart. The first gate is in-memory only; durable telemetry storage, crash recovery and production recording semantics are separate subsequent gates. No simulator writes, cloud services or automatic capture resumption.
