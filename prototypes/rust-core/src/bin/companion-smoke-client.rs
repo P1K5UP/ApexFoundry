@@ -130,6 +130,7 @@ mod windows_client {
         let capture_id = u64::from_le_bytes(start_one.body[1..9].try_into().unwrap());
         println!("Capture start: accepted; id {capture_id}");
 
+        std::thread::sleep(std::time::Duration::from_secs(2));
         let active = exchange(
             &mut pipe,
             Frame::new(MessageType::SessionStatusRequest, 4, vec![])
@@ -143,7 +144,9 @@ mod windows_client {
         if active_id != capture_id {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "capture ID changed unexpectedly"));
         }
-        println!("Capture status: active; physics state {}; UDP state {}", active.body[1], active.body[2]);
+        let physics_samples = u64::from_le_bytes(active.body[11..19].try_into().unwrap());
+        let udp_packets = u64::from_le_bytes(active.body[27..35].try_into().unwrap());
+        println!("Capture status: active; physics state {}; UDP state {}; physics samples {}; valid UDP packets {}", active.body[1], active.body[2], physics_samples, udp_packets);
 
         let stop_one = exchange(
             &mut pipe,
