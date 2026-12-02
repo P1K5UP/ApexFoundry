@@ -113,7 +113,7 @@ mod windows_client {
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
             MessageType::SessionStatusResponse,
         )?;
-        if status.body.len() != 63 || status.body[0] != 0 || status.body[1] != 0 || status.body[2] != 0 {
+        if status.body.len() != 79 || status.body[0] != 0 || status.body[1] != 0 || status.body[2] != 0 {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "unexpected idle capture status"));
         }
         println!("Session status: capture inactive; sources not started");
@@ -136,7 +136,7 @@ mod windows_client {
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
             MessageType::SessionStatusResponse,
         )?;
-        if active.body.len() != 63 || active.body[0] != 1 {
+        if active.body.len() != 79 || active.body[0] != 1 {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "capture status did not become active"));
         }
         let active_id = u64::from_le_bytes(active.body[3..11].try_into().unwrap());
