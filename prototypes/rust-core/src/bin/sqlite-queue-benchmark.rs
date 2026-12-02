@@ -112,9 +112,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map(|value| value.parse())
         .transpose()?
         .unwrap_or(DEFAULT_BATCH_FRAMES);
+    let writer_delay_ms: u64 = args
+        .get(4)
+        .map(|value| value.parse())
+        .transpose()?
+        .unwrap_or(0);
 
     if frames == 0 || batch_frames == 0 {
         return Err("frame_count and batch_frames must be greater than zero".into());
+    }
+    if writer_delay_ms > 60_000 {
+        return Err("writer_delay_ms must not exceed 60000".into());
     }
     if database.exists() {
         return Err(format!(
@@ -151,6 +159,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 stats.depth = stats.depth.saturating_sub(1);
             }
 
+            // Optional deterministic delay simulates a slower storage writer.
+            if writer_delay_ms > 0 {
+                thread::sleep(Duration::from_millis(writer_delay_ms));
+            }
             let started = Instant::now();
             let receipt = write_batch(&mut connection, &writer_session, &batch)
                 .map_err(|error| error.to_string())?;
@@ -209,11 +221,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "batch size: {batch_frames} frames ({} rows)",
         batch_frames * CHANNELS as usize
     );
-    println!("queue capacity: {QUEUE_CAPACITY_BATCHES} batches");
+    println!("queue capacity: {QUEUE_CAPACITY_BATCHES} waiting batches");
     println!(
-        "queue high-water mark: {} batches",
+        "outstanding high-water mark: {} batches (queued plus possibly one in-flight writer batch)",
         stats.high_water_batches
     );
+    println!("artificial writer delay per batch: {writer_delay_ms} ms");
     println!("queue full retries: {}", stats.full_retries);
     println!(
         "producer backpressure wait: {:.3} ms",
@@ -221,7 +234,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     println!("dropped batches/samples: 0 (blocking backpressure; no drop policy)");
     println!(
-        "estimated queued sample-buffer payload at high-water: {estimated_queue_payload_bytes} bytes"
+        "estimated outstanding sample-buffer payload at high-water: {estimated_queue_payload_bytes} bytes"
     );
     println!("elapsed seconds: {:.3}", elapsed.as_secs_f64());
     println!(
