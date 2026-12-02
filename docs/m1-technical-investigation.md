@@ -898,7 +898,7 @@ This is the current M1 gate register. Earlier chronological checkpoints remain i
 
 ### Evidence and scope controls
 
-- Owner has confirmed the newest desktop build connects to AC2014 and displays the available live information correctly. The 100 ms display polling change is committed but still needs a local build/runtime smoke check; it does not change the companion's acquisition rate.
+- Owner has confirmed the newest desktop build connects to AC2014 and displays the available live information correctly. The owner has verified the 100 ms display polling change in the running desktop build; it does not change the companion's acquisition rate.
 - Native Rust 100 Hz acquisition evidence is a short test on one Windows 10 installation, not a guarantee of lossless long-duration capture, UDP delivery, reconnect behaviour, or all supported systems.
 - The 50 Hz unified PowerShell probe did not meet its requested cadence. Do not treat it as production code or as an AC telemetry capability limit.
 - No further on-track capture is currently required. Software lifecycle and fault-injection tests should use deterministic/synthetic inputs wherever possible.
