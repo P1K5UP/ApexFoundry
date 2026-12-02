@@ -121,6 +121,7 @@ const captureButtons = [captureStartButton, captureStopButton];
 const captureStateEl = document.querySelector<HTMLElement>("#capture-state")!;
 const captureDetailEl = document.querySelector<HTMLElement>("#capture-detail")!;
 let companionReady = false;
+let captureRefreshInFlight = false;
 
 function renderCapture(status: CaptureStatus): void {
   captureStateEl.textContent = status.running ? `CAPTURING · SESSION ${status.capture_id}` : "INACTIVE";
@@ -144,12 +145,15 @@ function renderCapture(status: CaptureStatus): void {
   captureStopButton.disabled = !companionReady || !status.running;
 }
 async function refreshCapture(): Promise<void> {
-  if (!companionReady || captureButtons.some((button) => button.dataset.busy)) return;
+  if (!companionReady || captureRefreshInFlight || captureButtons.some((button) => button.dataset.busy)) return;
+  captureRefreshInFlight = true;
   try {
     const status = await invoke<CaptureStatus>("capture_status");
     renderCapture(status);
   } catch (error) {
     captureDetailEl.textContent = `Capture status unavailable: ${String(error)}`;
+  } finally {
+    captureRefreshInFlight = false;
   }
 }
 async function runCaptureAction(action: "capture_start" | "capture_stop"): Promise<void> {
@@ -208,6 +212,7 @@ void runAction("companion_status");
 window.setInterval(() => {
   if (!actionButtons.some((button) => button.disabled)) void runAction("companion_status");
 }, 3000);
+// Refresh the live display at 5 Hz. The in-flight guard prevents overlapping IPC requests.
 window.setInterval(() => {
   if (companionReady && !captureButtons.some((button) => button.dataset.busy)) void refreshCapture();
-}, 1000);
+}, 200);
