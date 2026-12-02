@@ -1,6 +1,6 @@
 # ADR-0002: Rust Shared Core, Tauri Desktop and Local Companion
 
-- **Status:** Accepted by project owner on 2026-12-02, subject to zero-cost constraint and completion of storage/IPC/packaging acceptance gates
+- **Status:** Architecture direction accepted by project owner on 2026-12-02; M1 verification and implementation-readiness gates remain open
 - **Date:** 2026-12-02
 - **Decision owner:** ApexFoundry project owner
 - **Related decisions:** [ADR-0001](ADR-0001-shared-core-local-first.md)
@@ -46,9 +46,9 @@ The owner approved this architecture only under this constraint. â€œFree to useâ
 - The live display polls at 100 ms (10 Hz); companion acquisition cadence is independent.
 - The 50 Hz unified PowerShell diagnostic did not sustain its target and is explicitly not used as production acquisition evidence.
 
-## Open acceptance gates before this ADR can become Accepted
+## Remaining verification gates before M1 closure and product implementation
 
-- SQLite prototype: batched writes, indexed queries during capture, database growth, schema migration, interrupted write, abrupt process termination, corruption/truncation handling, integrity check and recovery.
+- **SQLite feasibility:** prototype passed atomic batch, concurrent-reader, multi-channel, bounded-queue/backpressure, orderly reopen and controlled process-termination recovery tests on Windows 10. SQLite is recommended as the initial persistence candidate subject to production safeguards. Disk-full/busy, arbitrary corruption/truncation, process RSS, power-loss/hardware failure, production migrations and backup/export recovery remain implementation/release tests; see Issue #8.
 - IPC: verify unauthorized logon identity denial where testable, remote-client rejection, slow-client timeout, oversized/malformed frame handling, flood/backpressure behaviour, service crash and restart without orphan processes.
 - Capture: deterministic replay under UI stalls/restarts, bounded queue behaviour, explicit overflow/gap accounting, UDP source validation and reconnect/timeout state transitions.
 - Packaging: clean install/launch/close/restart, WebView2 missing-runtime handling and companion packaging.
@@ -82,4 +82,4 @@ The owner approved this architecture only under this constraint. â€œFree to useâ
 
 On 2026-12-02, the project owner approved this technology direction **provided that it introduces no mandatory cost**. The cost constraint above is part of the decision, not an optional preference.
 
-Architecture direction is therefore accepted. This does not waive the remaining engineering gates: SQLite storage/recovery, IPC security/resilience, packaging/runtime handling, dependency/license inventory and compatibility verification must still pass or be explicitly scoped with documented mitigations before M1 closes. No paid service, subscription, license or infrastructure may be introduced without separate explicit owner approval.
+Architecture direction is accepted. This does not mean the disposable prototypes are production-ready or that M1 is closed. Remaining M1 gates are: a reconciled canonical data contract and traceable implementation backlog; IPC security/resilience disposition; dependency/license inventory; verification thresholds and a Windows 11 verification route; packaging/WebView2 feasibility; and owner review of residual risks. Production-level disk-full/corruption, power-loss, memory, migration and backup/recovery tests remain required before the storage implementation is released. Any M1 deferral must be explicitly approved and tracked with a responsible milestone and acceptance criteria. No paid service, subscription, license or infrastructure may be introduced without separate explicit owner approval.
