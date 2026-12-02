@@ -218,3 +218,22 @@ cargo run --release --locked --bin companion-smoke-client
 ```
 
 The valid client should still complete the full health/session/capture/shutdown exchange. This checks basic malformed-frame connection isolation and service-loop recovery. It is not a slow-client/denial-of-service test or an ACL security test.
+
+## Native SQLite storage feasibility spike (M1)
+
+The native-only module `src/storage_spike.rs` and binary `sqlite-storage-spike` are disposable experiments, not production storage APIs. SQLite is bundled locally through the Rust binding; no database server, hosted service, subscription or paid licence is required. The dependency is intentionally excluded from the WebAssembly target.
+
+From `prototypes/rust-core` on Windows PowerShell:
+
+```powershell
+cargo test
+cargo run --release --bin sqlite-storage-spike -- .\apexfoundry-storage-test.sqlite 250000 1000
+```
+
+The first dependency resolution will update `Cargo.lock`; review and commit that generated lockfile after the dependency/license inventory. The initial test command intentionally omits `--locked` until the lockfile has been generated from the exact dependency graph. Subsequent verified runs should use `--locked`.
+
+The benchmark creates a uniquely identified synthetic session, commits samples in bounded batches (default 1,000), and opens a separate read-only connection for indexed time-range queries between writes. It reports committed row count, throughput, query count, database size after WAL checkpoint and `PRAGMA integrity_check`. The default workload is 250,000 synthetic speed observations at 125 Hz-equivalent timestamps. It does not read simulator data.
+
+Schema v1 stores session state, batch commit boundaries/counts, raw IEEE-754 value bits, optional normalized values, unit codes and quality flags. A batch ledger row and all its samples are committed in one SQLite transaction. Raw float bits are retained separately so special IEEE-754 representations are not silently coerced by SQLite numeric storage. The schema is a feasibility fixture only; it is not yet the approved canonical physical schema.
+
+Initial checks cover migration, atomic batch insertion, ordered timestamps, raw-bit/quality preservation, explicit incomplete-session state and SQLite integrity. Still required before an SQLite recommendation: generated lockfile and dependency/license inventory; Windows benchmark output; repeated-run and larger stress workload; simultaneous long-lived reader/writer test; forced process termination during an uncommitted transaction; reopen/recovery and incomplete-session reconciliation; truncation/corruption failure-mode assessment; disk-full/busy handling; agreed workload thresholds. Do not interpret the current prototype as passing those outstanding gates.
