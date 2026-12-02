@@ -59,7 +59,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if latest > 0 {
                 let from = latest.saturating_sub(100 * FRAME_PERIOD_NS);
                 let started = Instant::now();
-                let rows = read_time_range(&reader, &reader_session, from, latest, (100 * CHANNELS as usize))
+                let rows = read_time_range(&reader, &reader_session, from, latest, 100 * CHANNELS as usize)
                     .map_err(|e| e.to_string())?;
                 reader_latencies.lock().map_err(|e| e.to_string())?
                     .push(started.elapsed().as_micros() as u64);
