@@ -28,6 +28,11 @@ name = "sqlite-graceful-reopen"
 path = "src/bin/sqlite-graceful-reopen.rs"
 required-features = ["sqlite-storage-spike"]
 
+[[bin]]
+name = "sqlite-multichannel-benchmark"
+path = "src/bin/sqlite-multichannel-benchmark.rs"
+required-features = ["sqlite-storage-spike"]
+
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # SQLite itself is public domain; rusqlite and its bundled build dependencies
 # must be recorded in the M1 dependency/license inventory before acceptance.
