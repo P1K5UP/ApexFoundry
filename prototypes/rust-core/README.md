@@ -421,3 +421,40 @@ cargo run --release --locked --features sqlite-storage-spike --bin sqlite-queue-
 The optional delay is bounded to 0–60,000 ms; omitted or zero means no artificial delay. The benchmark reports the delay, full-queue retries, producer wait, committed/read-back rows and integrity. The outstanding high-water count includes batches waiting in the bounded channel plus a batch already received by the writer; therefore it can be one greater than the channel's eight waiting-batch capacity. Its memory estimate uses this outstanding count and remains only an estimate of sample-buffer payload, not process working-set memory.
 
 Acceptance for this stress case: all expected rows are committed and read back, zero batches/samples are dropped, queue occupancy remains bounded by the eight waiting slots plus at most one in-flight writer batch, producer backpressure is observed when the writer is deliberately slowed, and `PRAGMA integrity_check` returns `ok`. This validates the prototype's blocking backpressure behaviour for the tested workload; it is not a power-loss, disk-full, corruption, or production performance guarantee.
+
+
+## Owner-verified bounded-queue and slow-writer results (Windows 10, 2026-12-02)
+
+The dedicated writer/queue harness was exercised with synthetic 12-channel data. These are prototype measurements on one Windows 10 development machine, not production guarantees.
+
+### Sustained 12-million-observation run
+
+- 1,000,000 frames × 12 channels = 12,000,000 expected observations; all 12,000,000 committed and read back.
+- Eight waiting-batch queue capacity; outstanding high-water mark 9 (queued plus a batch potentially in flight).
+- 33,589 queue-full retries; 20,257.546 ms producer backpressure; zero dropped batches/samples.
+- 28.095 seconds; 427,117 observations/s.
+- Commit latency p50/p95/p99: 4.267 / 13.702 / 15.180 ms.
+- Database after checkpoint: 1,026,256,896 bytes; integrity check: `ok`.
+
+The high-water statistic includes the writer's in-flight batch and is not the channel's waiting-slot occupancy. The estimated queue payload is not process working-set memory.
+
+### Controlled slow-writer run
+
+Command:
+
+```powershell
+cargo run --release --locked --features sqlite-storage-spike --bin sqlite-queue-benchmark -- .\\apexfoundry-queue-slow-writer.sqlite 25000 250 10
+```
+
+- 25,000 frames × 12 channels = 300,000 expected observations; all 300,000 committed and read back.
+- Artificial writer delay: 10 ms per batch; eight waiting-batch capacity; outstanding high-water mark 8.
+- 2,524 queue-full retries; 1,333.358 ms producer backpressure; zero dropped batches/samples.
+- 1.636 seconds; 183,319 observations/s.
+- Commit latency p50/p95/p99: 3.770 / 12.178 / 13.377 ms.
+- Database after checkpoint: 23,879,680 bytes; integrity check: `ok`.
+
+**Assessment:** bounded blocking backpressure behaved as intended under the tested synthetic workloads: the producer slowed when the writer could not keep up, every expected observation was committed/read back, and no drops were reported. The 12-million-observation run is a sustained synthetic stress test; the slow-writer run deliberately introduces a 10 ms delay before each batch. Neither measures process RSS or proves behaviour under power loss, disk exhaustion, arbitrary database corruption, or hardware failure.
+
+### M1 storage feasibility recommendation
+
+**Recommendation: SQLite is suitable as the initial local persistence candidate, subject to production safeguards.** Evidence includes atomic batched transactions, concurrent read-only queries, repeatable 12-channel workloads, a bounded dedicated-writer queue with blocking backpressure, orderly reopen, and controlled process-termination recovery with incomplete-session reconciliation. Keep raw observations, normalized values, units, quality, provenance and timebases distinct. Before product release, implement and test disk-full/busy handling, corrupt/truncated database failure behaviour, process-level memory limits, single-writer ownership/startup reconciliation, migrations and backup/export recovery. This recommendation does not approve the disposable prototype as production code.
