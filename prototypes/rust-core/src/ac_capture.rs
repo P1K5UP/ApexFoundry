@@ -127,7 +127,7 @@ impl CaptureController {
         let udp = {
             let stop = Arc::clone(&stop);
             let metrics = Arc::clone(&metrics);
-            thread::spawn(move || run_udp(stop, metrics))
+            thread::spawn(move || run_udp(stop, metrics, capture_start))
         };
 
         self.session = Some(CaptureSession { id, stop, metrics, workers: vec![physics, udp] });
@@ -235,7 +235,7 @@ fn run_physics(_stop: Arc<AtomicBool>, metrics: Arc<Metrics>, _capture_start: In
 }
 
 #[cfg(windows)]
-fn run_udp(stop: Arc<AtomicBool>, metrics: Arc<Metrics>) {
+fn run_udp(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Instant) {
     use std::io;
     use std::net::UdpSocket;
 
@@ -287,12 +287,11 @@ fn run_udp(stop: Arc<AtomicBool>, metrics: Arc<Metrics>) {
     }
     metrics.udp_state.store(SOURCE_ACTIVE, Ordering::Relaxed);
 
-    let udp_start = Instant::now();
     let mut buffer = [0u8; 2048];
     while !stop.load(Ordering::Relaxed) {
         match socket.recv_from(&mut buffer) {
             Ok((size, _)) => {
-                metrics.latest_udp_elapsed_ns.store(udp_start.elapsed().as_nanos().min(u64::MAX as u128) as u64, Ordering::Relaxed);
+                metrics.latest_udp_elapsed_ns.store(capture_start.elapsed().as_nanos().min(u64::MAX as u128) as u64, Ordering::Relaxed);
                 if size == 328 && buffer[0] == b'a' {
                     metrics.udp_valid_packets.fetch_add(1, Ordering::Relaxed);
                 } else {
