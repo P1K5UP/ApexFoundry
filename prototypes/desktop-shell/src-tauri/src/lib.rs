@@ -4,7 +4,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
-use tauri::State;
+use tauri::{Manager, State};
 
 #[derive(Default)]
 struct CompanionManager {
