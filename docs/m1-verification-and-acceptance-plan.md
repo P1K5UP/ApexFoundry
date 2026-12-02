@@ -23,7 +23,9 @@ The M1 investigation has demonstrated on the developer's reported Windows 10 / A
 - cross-source speed, throttle, brake, RPM representation and gear comparisons broadly agree, with asynchronous outliers;
 - lap and sector progression is observable;
 - UDP sustained capture showed no malformed packets and no receive gap above 250 ms during the reviewed 180-second capture;
-- a fixed 10 Hz shared-memory polling scheduler completed a 60-second run without missed schedule slots.
+- a fixed 10 Hz shared-memory polling scheduler completed a 60-second run without missed schedule slots;
+- a separate native Rust acquisition spike completed a 30-second Windows 10 run at a 100 Hz physics polling target with 3,001 samples and zero missed slots, while receiving UDP packets; this is a short single-machine test, not a long-duration losslessness guarantee;
+- the owner verified that the latest Tauri live-acquisition UI connects to AC2014 and displays the available live information; a subsequent 100 ms (10 Hz) UI polling change is committed and awaits a local smoke check. UI refresh cadence is independent of companion acquisition cadence.
 
 The unified PowerShell probe did not sustain its requested 50 Hz target: mean interval 27.75 ms, 2,514 missed slots in 180 seconds. This is a probe-loop limitation and a production architecture warning, not a simulator capability verdict. The production collector must be independently designed and benchmarked. No further driving capture is required solely to repeat these results.
 
@@ -43,10 +45,10 @@ Known conservative channel policy is recorded in the [AC2014 telemetry channel m
 | MoTeC LD import | TEL-001, TEL-003–005 | Real ACTI/Telemetrick files, metadata/channel/timebase validation, differential comparison | Candidate only; no validated sample |
 | Canonical data/provenance | TEL-004, TEL-011, VEH-005, ANA-006, ANA-010 | Schema tests, property tests, source-to-derived lineage assertions | Logical draft exists; physical schema and tests pending |
 | Lap and telemetry analysis | CIR-004, ANA-001–015 | Deterministic synthetic sessions and known-delta fixtures | Requirements defined; implementation not started |
-| Capture performance | TEL-008, TEL-010–012, CMP-002, OPS-007 | Replay load, live measurement, queue/disk stress, CPU/memory and simulator frame-time observation | Probe cadence warning recorded; production benchmark pending |
+| Capture performance | TEL-008, TEL-010–012, CMP-002, OPS-007 | Deterministic replay load, live measurement, queue/disk stress, CPU/memory and simulator frame-time observation | Native 100 Hz acquisition spike passed for 30 seconds on one Windows 10 machine; production sustained-load, queue stress, disk stress and thresholds pending. The 50 Hz unified PowerShell probe is diagnostic-only and missed its target |
 | Storage integrity/recovery | TEL-007, TEL-011–012, LEG-001, OPS-003 | Abrupt termination, disk-full, corrupt/truncated block, checksum and recovery tests | Design and implementation pending |
 | Windows compatibility | OPS-007 | Clean install, runtime, update, startup, shutdown and capture tests on Windows 10 and 11 | Windows 10 developer environment only; Windows 11 evidence pending |
-| Local API security | LEG-001–007, PLT-005 | Origin/authentication tests, loopback binding, path traversal, hostile import, privilege and network checks | Architecture design pending |
+| Local companion IPC security | LEG-001–007, PLT-005 | Named-pipe ACL denial, remote-client rejection, malformed/slow/oversized/flood clients, bounded timeouts, process crash/restart | Same-logon happy path and zero-length malformed-client recovery passed; negative ACL, practical remote rejection, slow-client/flood resilience and crash recovery pending |
 | Privacy and licensing | LEG-001–007, OPS-004–006 | Dependency inventory/SBOM, license review, data-flow review, legal review | Planning exists; formal release review pending |
 | UI usability/accessibility | UX-001–003, CMP-003, CMP-008–010 | Keyboard/contrast/reduced-motion tests, driver distraction review, responsive layouts | Design/implementation pending |
 
