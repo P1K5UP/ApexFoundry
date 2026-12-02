@@ -6,11 +6,11 @@
 
 ## 1. Purpose and process boundary
 
-The desktop application is the user-facing live Assetto Corsa race-engineer workstation. The companion is a separate, UI-independent Rust process responsible for simulator-interface access and, in later prototype stages, capture coordination and durable recording.
+The desktop application is the user-facing live Assetto Corsa race-engineer workstation. The companion is a separate, UI-independent Rust process responsible for simulator-interface access and in-memory capture coordination. Durable recording remains a later prototype stage.
 
 The desktop host supervises the companion process. The companion must not depend on the WebView remaining responsive. A frontend render stall, navigation change or window closure must not silently corrupt or block acquisition. Process supervision and capture lifecycle are native responsibilities.
 
-P1 initially proves process startup, authenticated local IPC, health/version exchange, bounded framing, orderly shutdown and recovery from companion termination. It does not yet implement production telemetry recording or SQLite storage.
+The P1 transport prototype proves process startup, same-logon IPC happy path, health/version exchange, bounded framing and orderly shutdown. The current follow-on prototype adds read-only in-memory AC2014 acquisition. Neither stage implements durable telemetry recording or SQLite storage.
 
 ## 2. Named-pipe identity and access control
 
