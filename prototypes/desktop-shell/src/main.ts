@@ -8,6 +8,23 @@ type CompanionStatus = {
   process_id: number | null;
   detail: string;
 };
+type CaptureStatus = {
+  running: boolean;
+  capture_id: number;
+  physics_state: string;
+  udp_state: string;
+  physics_samples: number;
+  physics_missed_slots: number;
+  udp_valid_packets: number;
+  udp_other_packets: number;
+  throttle: number;
+  brake: number;
+  gear_raw: number;
+  rpm: number;
+  speed_kmh: number;
+  physics_elapsed_ns: number;
+  udp_elapsed_ns: number;
+};
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("Application root not found");
@@ -40,6 +57,22 @@ app.innerHTML = `
         <section class="companion-panel">
           <div class="companion-copy"><div class="companion-state" id="companion-state">STOPPED</div><p id="companion-detail">The local companion is not running. Starting it performs a health/version handshake only; simulator capture remains disabled.</p><small id="companion-meta">No process attached</small></div>
           <div class="companion-actions"><button class="action-button primary" id="companion-start">Start companion</button><button class="action-button" id="companion-refresh">Check health</button><button class="action-button danger" id="companion-stop">Stop companion</button></div>
+        </section>
+        <div class="section-heading"><h2>Live acquisition</h2><span class="muted">READ-ONLY · IN-MEMORY PROTOTYPE</span></div>
+        <section class="capture-panel">
+          <div class="capture-header"><div><div class="capture-state" id="capture-state">INACTIVE</div><p id="capture-detail">Start the companion, then begin a capture in an active Assetto Corsa 2014 session.</p></div><div class="capture-actions"><button class="action-button primary" id="capture-start" disabled>Start capture</button><button class="action-button danger" id="capture-stop" disabled>Stop capture</button></div></div>
+          <div class="source-grid">
+            <div class="source-card"><div class="card-top">PHYSICS SHARED MEMORY</div><div class="source-state" id="physics-state">NOT STARTED</div><small>Local\acpmf_physics</small><div class="source-foot" id="physics-foot">No samples received</div></div>
+            <div class="source-card"><div class="card-top">UDP REMOTE TELEMETRY</div><div class="source-state" id="udp-state">NOT STARTED</div><small>127.0.0.1:9996 · RTCarInfo</small><div class="source-foot" id="udp-foot">No packets received</div></div>
+          </div>
+          <div class="capture-metrics">
+            <div><small>PHYSICS SAMPLES</small><strong id="metric-physics">0</strong></div>
+            <div><small>VALID UDP PACKETS</small><strong id="metric-udp">0</strong></div>
+            <div><small>SPEED</small><strong id="metric-speed">— km/h</strong></div>
+            <div><small>ENGINE RPM</small><strong id="metric-rpm">—</strong></div>
+          </div>
+          <div class="capture-inputs"><span>Throttle <strong id="metric-throttle">—</strong></span><span>Brake <strong id="metric-brake">—</strong></span><span>Raw gear <strong id="metric-gear">—</strong></span><span>Missed poll slots <strong id="metric-missed">0</strong></span></div>
+          <div class="capture-note">Live values are raw prototype telemetry. No telemetry history is saved; units and channel semantics are not yet validated beyond documented fields.</div>
         </section>
         <div class="section-heading"><h2>Prototype boundaries</h2><span class="muted">CURRENT CAPABILITIES</span></div>
         <div class="status-grid">
@@ -82,6 +115,57 @@ const sidebarState = document.querySelector<HTMLElement>("#sidebar-state")!;
 const sidebarDetail = document.querySelector<HTMLElement>("#sidebar-detail")!;
 const sidebarDot = document.querySelector<HTMLElement>("#sidebar-dot")!;
 const actionButtons = [...document.querySelectorAll<HTMLButtonElement>(".companion-actions button")];
+const captureStartButton = document.querySelector<HTMLButtonElement>("#capture-start")!;
+const captureStopButton = document.querySelector<HTMLButtonElement>("#capture-stop")!;
+const captureButtons = [captureStartButton, captureStopButton];
+const captureStateEl = document.querySelector<HTMLElement>("#capture-state")!;
+const captureDetailEl = document.querySelector<HTMLElement>("#capture-detail")!;
+let companionReady = false;
+
+function renderCapture(status: CaptureStatus): void {
+  captureStateEl.textContent = status.running ? `CAPTURING · SESSION ${status.capture_id}` : "INACTIVE";
+  captureDetailEl.textContent = status.running
+    ? "Acquisition workers are supervised in memory. This is not a durable recording."
+    : "No active capture. Start the companion, then begin a capture in an active Assetto Corsa 2014 session.";
+  const set = (id: string, value: string) => { document.querySelector<HTMLElement>(id)!.textContent = value; };
+  set("#physics-state", status.physics_state.replaceAll("_", " ").toUpperCase());
+  set("#udp-state", status.udp_state.replaceAll("_", " ").toUpperCase());
+  set("#physics-foot", `${status.physics_samples.toLocaleString()} samples · ${status.physics_missed_slots.toLocaleString()} missed slots`);
+  set("#udp-foot", `${status.udp_valid_packets.toLocaleString()} valid · ${status.udp_other_packets.toLocaleString()} other`);
+  set("#metric-physics", status.physics_samples.toLocaleString());
+  set("#metric-udp", status.udp_valid_packets.toLocaleString());
+  set("#metric-speed", `${status.speed_kmh.toFixed(1)} km/h`);
+  set("#metric-rpm", status.rpm.toLocaleString());
+  set("#metric-throttle", `${(status.throttle * 100).toFixed(1)}%`);
+  set("#metric-brake", `${(status.brake * 100).toFixed(1)}%`);
+  set("#metric-gear", String(status.gear_raw));
+  set("#metric-missed", status.physics_missed_slots.toLocaleString());
+  captureStartButton.disabled = !companionReady || status.running;
+  captureStopButton.disabled = !companionReady || !status.running;
+}
+async function refreshCapture(): Promise<void> {
+  if (!companionReady || captureButtons.some((button) => button.disabled && !button.dataset.busy)) return;
+  try {
+    const status = await invoke<CaptureStatus>("capture_status");
+    renderCapture(status);
+  } catch (error) {
+    captureDetailEl.textContent = `Capture status unavailable: ${String(error)}`;
+  }
+}
+async function runCaptureAction(action: "capture_start" | "capture_stop"): Promise<void> {
+  captureButtons.forEach((button) => { button.disabled = true; button.dataset.busy = "true"; });
+  try {
+    const status = await invoke<CaptureStatus>(action);
+    renderCapture(status);
+  } catch (error) {
+    captureDetailEl.textContent = String(error);
+  } finally {
+    captureButtons.forEach((button) => { delete button.dataset.busy; });
+    await refreshCapture();
+  }
+}
+captureStartButton.addEventListener("click", () => void runCaptureAction("capture_start"));
+captureStopButton.addEventListener("click", () => void runCaptureAction("capture_stop"));
 
 function renderCompanion(status: CompanionStatus): void {
   const label = status.state.toUpperCase();
@@ -93,6 +177,14 @@ function renderCompanion(status: CompanionStatus): void {
   sidebarState.textContent = status.state === "ready" ? "Companion ready" : `Companion ${status.state}`;
   sidebarDetail.textContent = status.detail;
   sidebarDot.classList.toggle("offline", status.state !== "ready");
+  companionReady = status.state === "ready";
+  captureStartButton.disabled = !companionReady;
+  captureStopButton.disabled = !companionReady;
+  if (!companionReady) {
+    renderCapture({running:false,capture_id:0,physics_state:"not_started",udp_state:"not_started",physics_samples:0,physics_missed_slots:0,udp_valid_packets:0,udp_other_packets:0,throttle:0,brake:0,gear_raw:0,rpm:0,speed_kmh:0,physics_elapsed_ns:0,udp_elapsed_ns:0});
+  } else {
+    void refreshCapture();
+  }
 }
 async function runAction(action: "companion_start" | "companion_status" | "companion_shutdown"): Promise<void> {
   actionButtons.forEach((button) => { button.disabled = true; });
@@ -116,3 +208,6 @@ void runAction("companion_status");
 window.setInterval(() => {
   if (!actionButtons.some((button) => button.disabled)) void runAction("companion_status");
 }, 3000);
+window.setInterval(() => {
+  if (companionReady && !captureButtons.some((button) => button.dataset.busy)) void refreshCapture();
+}, 1000);
