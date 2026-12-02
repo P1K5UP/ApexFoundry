@@ -212,7 +212,8 @@ void runAction("companion_status");
 window.setInterval(() => {
   if (!actionButtons.some((button) => button.disabled)) void runAction("companion_status");
 }, 3000);
-// Refresh the live display at 5 Hz. The in-flight guard prevents overlapping IPC requests.
+// Refresh the live display at 10 Hz. The in-flight guard prevents overlapping IPC requests.
+// Acquisition remains independently scheduled by the companion at its configured target rate.
 window.setInterval(() => {
   if (companionReady && !captureButtons.some((button) => button.dataset.busy)) void refreshCapture();
-}, 200);
+}, 100);
