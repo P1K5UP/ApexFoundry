@@ -44,8 +44,7 @@ fn enqueue_with_backpressure(
         match sender.try_send(batch) {
             Ok(()) => {
                 current.depth += 1;
-                current.high_water_batches =
-                    current.high_water_batches.max(current.depth);
+                current.high_water_batches = current.high_water_batches.max(current.depth);
                 if let Some(started) = blocked_since {
                     current.backpressure_wait_ns += started.elapsed().as_nanos();
                 }
@@ -187,7 +186,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let verification = open_database(&database)?;
     let actual_rows = count_samples(&verification, &session_id)?;
     let database_bytes = std::fs::metadata(&database)?.len();
-    let stats = queue_stats.lock().map_err(|_| "queue stats mutex poisoned")?;
+    let stats = queue_stats
+        .lock()
+        .map_err(|_| "queue stats mutex poisoned")?;
     let expected_rows = frames * CHANNELS as u64;
     let batch_capacity_bytes =
         batch_frames * CHANNELS as usize * std::mem::size_of::<StoredSample>();
@@ -204,9 +205,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("expected rows: {expected_rows}");
     println!("rows committed by writer: {committed_rows}");
     println!("rows read back: {actual_rows}");
-    println!("batch size: {batch_frames} frames ({} rows)", batch_frames * CHANNELS as usize);
+    println!(
+        "batch size: {batch_frames} frames ({} rows)",
+        batch_frames * CHANNELS as usize
+    );
     println!("queue capacity: {QUEUE_CAPACITY_BATCHES} batches");
-    println!("queue high-water mark: {} batches", stats.high_water_batches);
+    println!(
+        "queue high-water mark: {} batches",
+        stats.high_water_batches
+    );
     println!("queue full retries: {}", stats.full_retries);
     println!(
         "producer backpressure wait: {:.3} ms",
