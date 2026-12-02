@@ -130,7 +130,8 @@ mod windows_client {
         let capture_id = u64::from_le_bytes(start_one.body[1..9].try_into().unwrap());
         println!("Capture start: accepted; id {capture_id}");
 
-        std::thread::sleep(std::time::Duration::from_secs(2));
+        // Allow the companion's bounded UDP handshake retry window to complete.
+        std::thread::sleep(std::time::Duration::from_secs(9));
         let active = exchange(
             &mut pipe,
             Frame::new(MessageType::SessionStatusRequest, 4, vec![])
