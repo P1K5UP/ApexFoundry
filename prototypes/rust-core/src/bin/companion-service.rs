@@ -4,7 +4,12 @@ fn main() {
 }
 
 #[cfg(windows)]
+#[path = "../ac_capture.rs"]
+mod ac_capture;
+
+#[cfg(windows)]
 mod windows_service {
+    use super::ac_capture::CaptureController;
     use apexfoundry_core_prototype::companion_protocol::{
         Frame, MessageType, ProtocolError, FRAME_PREFIX_BYTES, MAX_FRAME_PAYLOAD,
         MIN_FRAME_PAYLOAD, PROTOCOL_VERSION,
@@ -334,7 +339,7 @@ mod windows_service {
         Ok(())
     }
 
-    fn response_for(request: Frame) -> io::Result<(Frame, bool)> {
+    fn response_for(request: Frame, capture: &mut CaptureController) -> io::Result<(Frame, bool)> {
         if !request.body.is_empty() {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "request body must be empty in P1"));
         }
@@ -348,11 +353,43 @@ mod windows_service {
                 (MessageType::HealthResponse, body, false)
             }
             MessageType::SessionStatusRequest => {
-                (MessageType::SessionStatusResponse, vec![0, 0], false)
+                let snapshot = capture.snapshot();
+                let mut body = Vec::with_capacity(63);
+                body.push(u8::from(snapshot.running));
+                body.push(snapshot.physics_state);
+                body.push(snapshot.udp_state);
+                body.extend_from_slice(&snapshot.capture_id.to_le_bytes());
+                body.extend_from_slice(&snapshot.physics_samples.to_le_bytes());
+                body.extend_from_slice(&snapshot.physics_missed_slots.to_le_bytes());
+                body.extend_from_slice(&snapshot.udp_valid_packets.to_le_bytes());
+                body.extend_from_slice(&snapshot.udp_other_packets.to_le_bytes());
+                body.extend_from_slice(&snapshot.latest_throttle.to_le_bytes());
+                body.extend_from_slice(&snapshot.latest_brake.to_le_bytes());
+                body.extend_from_slice(&snapshot.latest_gear_raw.to_le_bytes());
+                body.extend_from_slice(&snapshot.latest_rpm.to_le_bytes());
+                body.extend_from_slice(&snapshot.latest_speed_kmh.to_le_bytes());
+                (MessageType::SessionStatusResponse, body, false)
             }
-            MessageType::StartCaptureRequest => (MessageType::StartCaptureResponse, vec![1], false),
-            MessageType::StopCaptureRequest => (MessageType::StopCaptureResponse, vec![1], false),
-            MessageType::ShutdownRequest => (MessageType::ShutdownResponse, vec![], true),
+            MessageType::StartCaptureRequest => {
+                let (result, capture_id) = match capture.start() {
+                    Ok(id) => (0u8, id),
+                    Err(_) => (1u8, capture.snapshot().capture_id),
+                };
+                let mut body = vec![result];
+                body.extend_from_slice(&capture_id.to_le_bytes());
+                (MessageType::StartCaptureResponse, body, false)
+            }
+            MessageType::StopCaptureRequest => {
+                let previous_id = capture.snapshot().capture_id;
+                let stopped = capture.stop();
+                let mut body = vec![u8::from(!stopped)];
+                body.extend_from_slice(&previous_id.to_le_bytes());
+                (MessageType::StopCaptureResponse, body, false)
+            }
+            MessageType::ShutdownRequest => {
+                let _ = capture.stop();
+                (MessageType::ShutdownResponse, vec![], true)
+            },
             _ => {
                 return Err(io::Error::new(io::ErrorKind::InvalidData, "message type is not a host request"));
             }
@@ -362,7 +399,7 @@ mod windows_service {
         Ok((response, shutdown))
     }
 
-    fn serve_connection(pipe: *mut c_void) -> bool {
+    fn serve_connection(pipe: *mut c_void, capture: &mut CaptureController) -> bool {
         loop {
             let request = match read_frame(pipe) {
                 Ok(value) => value,
@@ -371,7 +408,7 @@ mod windows_service {
                     return false;
                 }
             };
-            let (response, shutdown) = match response_for(request) {
+            let (response, shutdown) = match response_for(request, capture) {
                 Ok(value) => value,
                 Err(error) => {
                     eprintln!("Client request rejected: {error}");
@@ -394,7 +431,8 @@ mod windows_service {
         println!("Pipe: {PIPE_NAME}");
         println!("Access: current logon SID only; remote clients rejected");
         println!("Protocol v{PROTOCOL_VERSION}; max payload {MAX_FRAME_PAYLOAD} bytes");
-        println!("No simulator access or telemetry recording is active in this P1 transport test.");
+        println!("Read-only AC2014 acquisition is available on explicit capture start; no telemetry is persisted.");
+        let mut capture = CaptureController::default();
 
         loop {
             let pipe = create_secure_pipe()?;
@@ -403,7 +441,7 @@ mod windows_service {
                 return Err(last_error());
             }
 
-            let shutdown = serve_connection(pipe.0);
+            let shutdown = serve_connection(pipe.0, &mut capture);
             unsafe { DisconnectNamedPipe(pipe.0) };
             if shutdown {
                 return Ok(());
