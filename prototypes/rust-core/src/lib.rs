@@ -10,6 +10,10 @@
 
 pub mod companion_protocol;
 
+// Storage is native-only; the browser/WASM core has no SQLite or filesystem dependency.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod storage_spike;
+
 /// Prototype contract version. This is not yet a product schema version.
 pub const CORE_CONTRACT_VERSION: u32 = 1;
 
