@@ -920,7 +920,7 @@ Disk-full/busy handling, arbitrary corruption/truncation, process RSS, power-los
 3. Approve the logical data model and its raw/normalized/derived, unit, timebase, provenance, quality and capability invariants; keep physical schema/migrations as M2 implementation design.
 4. Record provisional, evidence-derived acquisition/storage workload thresholds and the limits of the current single-machine tests.
 5. Define packaging/WebView2 handling and a Windows 11 verification route without introducing mandatory cost.
-6. Reconcile requirement-to-design-to-test traceability and convert the proposed backlog into a dependency-ordered M2 start plan.
+6. M2 backlog baseline is now reconciled in [docs/m1-implementation-backlog.md](m1-implementation-backlog.md); create individual GitHub issues in dependency order after M1 approval.
 7. Conduct the M1 exit review and obtain explicit owner approval.
 
 ADR-0002 records an accepted architecture direction, not closure of these remaining M1 gates.
