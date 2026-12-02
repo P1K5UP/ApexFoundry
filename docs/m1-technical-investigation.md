@@ -884,54 +884,43 @@ Created [ADR-0001 — Shared Engineering Core and Local-First Architecture](deci
 
 ## Consolidated M1 closure register — 2026-12-02
 
-This is the current M1 gate register. Earlier chronological checkpoints remain in this document as an audit trail; this section is authoritative where earlier status text is stale.
+This register supersedes earlier chronological checkpoints where their status is stale.
 
-| Workstream | Current state | Remaining M1 action |
+| Workstream | Evidence / decision | M1 disposition and remaining action |
 |---|---|---|
-| M1.1 Original AC interfaces | Shared memory and UDP demonstrated on the developer's AC2014 build. Native Rust acquisition spike passed a 30-second test at a 100 Hz physics polling target (3,001 samples, zero missed slots); UDP packets were also received. Owner confirms the latest Tauri build connects and displays live values correctly. | Preserve lifecycle/reconnect, source validation, and sustained-load limitations as explicit acceptance tests. No further driving capture is planned. |
-| M1.2 Vehicle/setup data | Read-only unpacked INI/text-LUT subset and separate setup-definition/saved-setup paths are defined. Packed ACD is excluded from initial scope. | Representative lawful fixtures and parser tests belong to M3, not a reason to reopen M1 feasibility. |
-| M1.3 Offline telemetry | Generic CSV is the first import target; logger-specific profiles require real samples. MoTeC LD is deferred pending a lawful representative file. | Keep format support claims conservative; parser implementation is later work. |
-| M1.4 Desktop/local companion | Tauri 2 host, Rust companion, named-pipe IPC, supervised process lifecycle and active-session capture have passed partial Windows 10 tests. The live UI integration is owner-verified. Display refresh is now 100 ms (10 Hz); companion acquisition remains independently scheduled. | Complete IPC negative/security and resilience tests, crash/restart behaviour, and Windows 11 evidence or an explicit test plan. |
-| M1.5 Shared core/storage/browser | Shared-core/local-first direction accepted in ADR-0001. Rust/WASM deterministic parity prototype passed. | Finalize technology ADR-0002, physical data model, SQLite feasibility/integrity evidence, and browser contract boundaries. |
-| M1.6 Verification/performance | 10 Hz diagnostic scheduler and native 100 Hz acquisition spike passed in their respective limited tests. The 50 Hz unified PowerShell probe missed its target and is not production evidence. | Define measurable deterministic-replay, storage, IPC, capture integrity and recovery thresholds. Do not equate UI refresh with acquisition cadence or simulator internal update rate. |
-| M1.7 Security/privacy/licensing | Local-first, read-only acquisition and data-minimisation boundaries documented. Named-pipe happy path and malformed zero-length client recovery passed. | Complete threat/permission review, malformed/slow-client resilience, dependency/license inventory, and privacy/data-retention contracts. Formal legal review remains a pre-release gate. |
+| M1.1 Original AC interfaces | Original AC2014 shared memory and UDP both demonstrated. Rust native acquisition completed a 30-second Windows 10 run at the 100 Hz physics polling target (3,001 samples, zero missed slots) while receiving UDP packets. Desktop live values and 100 ms display refresh owner-verified. | Feasibility complete. Preserve reconnect, lifecycle, source-validation, sustained-load and loss-accounting tests as implementation gates. No more driving requested. |
+| M1.2 Vehicle/setup data | Read-only unpacked INI/text-LUT subset and separate setup-definition/saved-setup paths defined. Packed ACD excluded from first-release scope. | Feasibility and support boundary complete. Lawful representative fixtures and parser tests belong to M3. |
+| M1.3 Offline telemetry | Generic CSV is first import candidate with explicit profiles; MoTeC LD deferred until a real lawful AC-generated sample is available. | Feasibility and scope boundary complete. Do not claim importer support until M5 fixtures/tests pass. |
+| M1.4 Desktop/local companion | Tauri 2 host, Rust companion, named-pipe protocol, process lifecycle and active AC capture passed partial Windows 10 tests. | Architecture direction accepted in ADR-0002. IPC negative/security/resilience tests remain tracked in [Issue #9](https://github.com/P1K5UP/ApexFoundry/issues/9); Windows 11 and packaging/WebView2 verification routes remain to be defined. |
+| M1.5 Shared core/storage/browser | Rust native/WASM parity passed; static/offline browser boundary selected. SQLite prototype passed atomic batches, concurrent readers, repeated 12-channel workloads, 3-million and 12-million observation workloads, bounded queue/backpressure, controlled slow-writer, graceful reopen and forced process-termination recovery. | ADR-0002 architecture direction accepted subject to zero mandatory cost. SQLite recommended as initial persistence candidate with production safeguards. Logical data contract still requires owner approval; prototype schema is not production schema. |
+| M1.6 Verification/performance | Owner-run Windows 10 test suite: 27 library tests and 3 companion-service tests pass; `cargo fmt --check` passes. Native acquisition and synthetic storage evidence are recorded. The 50 Hz unified PowerShell probe missed its target and is diagnostic-only. | Set provisional capture/storage workload thresholds from the observed evidence and expected channel load; distinguish measured prototype results from release guarantees. Define Windows 11 verification path. |
+| M1.7 Security/privacy/licensing | Local-first, read-only acquisition and data-minimisation boundaries documented. Named-pipe framing tests and malformed zero-length-client recovery pass. | Dependency/transitive-license inventory and IPC security/resilience disposition remain open. Formal legal review remains a pre-public-release gate. |
 
-### Evidence and scope controls
+### Storage feasibility conclusion
 
-- Owner has confirmed the newest desktop build connects to AC2014 and displays the available live information correctly. The owner has verified the 100 ms display polling change in the running desktop build; it does not change the companion's acquisition rate.
-- Native Rust 100 Hz acquisition evidence is a short test on one Windows 10 installation, not a guarantee of lossless long-duration capture, UDP delivery, reconnect behaviour, or all supported systems.
-- The 50 Hz unified PowerShell probe did not meet its requested cadence. Do not treat it as production code or as an AC telemetry capability limit.
-- No further on-track capture is currently required. Software lifecycle and fault-injection tests should use deterministic/synthetic inputs wherever possible.
+The SQLite feasibility experiment is complete at the prototype level. See [prototype results](../prototypes/rust-core/README.md) and [Issue #8](https://github.com/P1K5UP/ApexFoundry/issues/8). Recommendation: **SQLite is suitable as the initial local persistence candidate, subject to production safeguards.** The evidence is from synthetic Windows 10 workloads on one machine; it is not a production performance or power-loss durability guarantee.
+
+Disk-full/busy handling, arbitrary corruption/truncation, process RSS, power-loss/hardware-failure behaviour, production migrations, backup/export recovery and single-writer startup ownership remain implementation/release tests. They must be carried forward explicitly, not represented as passed M1 tests.
+
+### M1 evidence and scope controls
+
+- Owner confirms the newest desktop build connects to AC2014 and displays live values; its 100 ms display polling is independent of the companion's acquisition cadence.
+- Native Rust 100 Hz acquisition evidence is a short test on one Windows 10 installation. It does not prove lossless long-duration capture, UDP delivery guarantees, reconnect behaviour or cross-version compatibility.
+- The 12-million-observation storage run, repeated 3-million-observation runs and controlled slow-writer run are synthetic workloads. Queue payload estimates are not process RSS.
+- No further on-track capture is required. Remaining work should use source review, synthetic/replayed tests, dependency metadata and documented risk decisions.
 - Steering calibration, longitudinal acceleration, wheel slip/load, tyre pressure/temperature/wear semantics, TC/ABS semantics and fuel units remain raw-only or restricted unless independently validated.
 - Packed archive decoding and MoTeC LD import are not baseline dependencies.
-- Windows 11 compatibility has not yet been demonstrated on a Windows 11 test machine; retain it as a target and define an external/CI verification path rather than asking the owner to supply a Windows 11 machine.
-- The disposable desktop scaffold is not the final product UI. The dedicated race-engineer workstation redesign is tracked in [Issue #7](https://github.com/P1K5UP/ApexFoundry/issues/7) and is not an M1 closure blocker.
-- M1 remains open until ADR-0002, storage/data-model decisions, IPC resilience/security, verification thresholds, dependency/license inventory, traceable backlog and owner architecture approval are complete.
+- Windows 11 compatibility has not been demonstrated on a Windows 11 machine. Do not claim it; define a credible verification route.
+- The desktop UI scaffold is not final product design. The live race-engineer workstation redesign is tracked in [Issue #7](https://github.com/P1K5UP/ApexFoundry/issues/7) and is not an M1 blocker.
 
-## Technology decision reassessment — 2026-12-01
+### Remaining M1 closure actions
 
-Added [M1 Technology Decision Assessment](m1-technology-decision-assessment.md). The initial C#-first preference is no longer the leading recommendation because the current Microsoft .NET 10 support matrix limits Windows 10 to LTSC/Enterprise editions. The proposed stack is Tauri 2, a separate Rust companion, shared TypeScript engineering core, SQLite-first local storage and Windows named-pipe IPC. The first-release browser app is static/offline and imports user-selected exports; live capture remains in the desktop app to avoid a browser-to-localhost security boundary.
+1. Resolve [Issue #9](https://github.com/P1K5UP/ApexFoundry/issues/9): perform available IPC negative/resilience tests or explicitly carry each unverified property into a named release gate with mitigation and owner acceptance.
+2. Complete direct/transitive dependency and license inventory for Rust, rusqlite/bundled SQLite, Tauri, frontend packages, WebView2 and build tooling.
+3. Approve the logical data model and its raw/normalized/derived, unit, timebase, provenance, quality and capability invariants; keep physical schema/migrations as M2 implementation design.
+4. Record provisional, evidence-derived acquisition/storage workload thresholds and the limits of the current single-machine tests.
+5. Define packaging/WebView2 handling and a Windows 11 verification route without introducing mandatory cost.
+6. Reconcile requirement-to-design-to-test traceability and convert the proposed backlog into a dependency-ordered M2 start plan.
+7. Conduct the M1 exit review and obtain explicit owner approval.
 
-This remains a recommendation pending a disposable prototype and project-owner approval. Windows 11 should be the primary supported platform. Windows 10 22H2 compatibility may be retained with a clear end-of-support caveat; no application can restore OS security updates. The detailed evidence and prototype gates are in the assessment document.
-
-
-## Disposable technology prototype plan
-
-Added [M1 Disposable Technology Prototype Plan](m1-disposable-prototype-plan.md). The plan tests the proposed Tauri 2 + Rust companion + TypeScript core + named-pipe + SQLite-first stack without implementing product features or requiring another on-track capture. It includes a user-scoped explicit named-pipe ACL, malformed IPC tests, Tauri default-deny capabilities/CSP, independent capture under UI stalls, storage crash recovery, browser/desktop core parity and separate Windows 10 22H2 / Windows 11 evidence.
-
-The prototype remains a gate before accepting ADR-0002 or starting M2 implementation.
-
-
-## M1 vehicle and telemetry format feasibility — closure update
-
-The format-feasibility workstream is complete. Its final first-release boundary is recorded in [AC2014 Vehicle, Setup and Offline Telemetry Format Feasibility](ac2014-vehicle-and-telemetry-format-feasibility.md), and tracking issue [#5](https://github.com/P1K5UP/ApexFoundry/issues/5) is closed.
-
-The M1 decision is to:
-- parse a controlled subset of readable, unpacked vehicle INI and text-LUT data, read-only;
-- parse car setup definitions separately from saved setup snapshots, read-only;
-- target generic CSV first for offline telemetry, with explicit profiles and mapping/unit/timebase validation;
-- detect but not decode packed `data.acd` in the first release;
-- defer MoTeC `.ld` until a real AC-generated sample is available and validated;
-- retain shared memory and UDP as complementary live sources.
-
-This closes feasibility and scope definition only. Representative lawful vehicle, setup and CSV fixtures remain required before their M3/M5 parsers/import profiles can be declared implemented or supported. No additional on-track capture is required.
+ADR-0002 records an accepted architecture direction, not closure of these remaining M1 gates.
