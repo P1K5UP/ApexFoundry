@@ -256,6 +256,24 @@ The project owner ran the default synthetic workload on the Windows 10 developme
 The Rust core `Cargo.lock` was generated and committed as `989abf8` (`build(storage): lock SQLite prototype dependencies`). The temporary benchmark database is local test output and must not be committed.
 
 
+### Forced-termination and recovery test
+
+The opt-in `sqlite-crash-recovery` binary uses a separate synthetic database and a child process to test an actual process termination while a batch transaction is open. The parent creates and commits a 100-sample baseline batch. The child stages another 1,000-sample batch, signals that it has reached the pre-commit point, and waits. The parent then forcibly terminates the child, reopens the database, checks integrity and verifies that the committed baseline remains while the uncommitted child batch is absent.
+
+The recovery step explicitly calls `reconcile_interrupted_sessions`, which marks sessions left in the `recording` state as `incomplete` and writes a startup-reconciliation event. This function is a prototype recovery policy; it must only be called during single-writer application startup after confirming no legitimate writer is still active.
+
+Run from `prototypes/rust-core` with a **new database filename that does not already exist**:
+
+```powershell
+cargo test --locked
+cargo run --release --locked --features sqlite-storage-spike --bin sqlite-crash-recovery -- .\\apexfoundry-crash-recovery-test.sqlite
+```
+
+The harness refuses to overwrite an existing database. It terminates only its own synthetic child process; it does not touch the desktop app, Assetto Corsa, or the earlier benchmark databases. Expected checks: child terminated at the staged-transaction checkpoint; exactly 100 previously committed samples remain; the uncommitted batch is absent; the session transitions from `recording` to `incomplete`; one reconciliation event is recorded; and `PRAGMA integrity_check` returns `ok`.
+
+This is a controlled process-termination test, not a power-loss test. It does not prove behaviour under sudden hardware power failure, storage-device failure, disk-full conditions, filesystem corruption, or every possible termination point. Run it repeatedly with fresh filenames before accepting recovery behaviour.
+
+
 ### Sustained reader/writer benchmark update
 
 The benchmark executable now keeps one read-only SQLite connection open in a dedicated reader thread while the main thread commits batches. The reader polls the latest committed timestamp and queries a bounded recent time range. It reports the number of reader queries and rows observed, and fails the run if the reader did not observe data. This replaces the earlier interleaved-reader-only measurement for subsequent runs. The 2026-12-02 initial result above remains explicitly labelled as the earlier baseline and must not be presented as a sustained concurrency result.
