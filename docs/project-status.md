@@ -587,3 +587,8 @@ The companion service now has an in-memory read-only capture controller. Explici
 ## M1 companion live AC acquisition — initial Windows 10 smoke test passed
 
 With Assetto Corsa 2014 in an active session, the owner ran the companion smoke client. Both sources reported active (`physics=2`, `UDP=2`); the status snapshot showed 201 physics samples and 310 valid UDP packets. Capture stop, restart with a new capture ID, second stop, and orderly service shutdown all succeeded. This is an initial short-duration in-memory acquisition pass, not a sustained-load, zero-loss, or all-channel validation. No telemetry payloads were persisted and no simulator memory was written. Next: wire capture controls and source-health/counter display into the Tauri desktop host, then design a bounded durable recording pipeline as a separate gate. Windows 11, packaged installation, abrupt host crash recovery and IPC security denial tests remain open.
+
+
+## M1 Tauri live acquisition UI — implementation pending owner verification
+
+The desktop host now exposes typed capture start/status/stop commands and the frontend includes a Live acquisition panel showing independent physics/UDP source health, sample/packet counters, missed polling slots and latest raw speed/RPM/throttle/brake/gear values. The panel is backed by the companion's in-memory acquisition controller and refreshes status periodically. The owner must build and test this integration on Windows 10 with AC2014 active. It remains a prototype: latest-value display only, no telemetry history, no durable recording and no final race-engineer workstation UI. See [desktop shell verification instructions](../prototypes/desktop-shell/README.md).
