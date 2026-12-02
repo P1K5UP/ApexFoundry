@@ -10,5 +10,8 @@ description = "Disposable M1 Rust core experiment for ApexFoundry"
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
+# SQLite itself is public domain; rusqlite and its bundled build dependencies
+# must be recorded in the M1 dependency/license inventory before acceptance.
+rusqlite = { version = "=0.32.1", features = ["bundled"] }
 
 [dev-dependencies]
