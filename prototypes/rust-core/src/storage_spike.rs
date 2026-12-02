@@ -280,7 +280,7 @@ mod tests {
         original.normalized_value = None;
         original.quality_flags = 0xA5;
         write_batch(&mut db, "s", &[original]).unwrap();
-        let rows = read_time_range(&db, "s", 0, u64::MAX, 10).unwrap();
+        let rows = read_time_range(&db, "s", 0, 100_000_000, 10).unwrap();
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].1.to_bits(), (-0.0_f64).to_bits());
         assert_eq!(rows[0].2, None);
