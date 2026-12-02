@@ -87,6 +87,10 @@ fn companion_status(manager: State<'_, Mutex<CompanionManager>>) -> Result<Compa
 #[tauri::command]
 fn companion_shutdown(manager: State<'_, Mutex<CompanionManager>>) -> Result<CompanionStatus, String> {
     let mut manager = manager.lock().map_err(|_| "Companion manager lock poisoned".to_string())?;
+    stop_manager(&mut manager)
+}
+
+fn stop_manager(manager: &mut CompanionManager) -> Result<CompanionStatus, String> {
     let Some(mut child) = manager.child.take() else {
         manager.pipe = None;
         manager.version = None;
@@ -227,6 +231,8 @@ fn connect_pipe(timeout: Duration) -> std::io::Result<std::fs::File> {
             }
             let error = std::io::Error::last_os_error();
             if error.raw_os_error() != Some(231) { return Err(error); } // ERROR_PIPE_BUSY
+        } else {
+            thread::sleep(Duration::from_millis(50));
         }
     }
 }
@@ -288,9 +294,16 @@ fn request_shutdown(pipe: &mut std::fs::File) -> std::io::Result<()> {
 }
 
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .manage(Mutex::new(CompanionManager::default()))
         .invoke_handler(tauri::generate_handler![companion_start, companion_status, companion_shutdown])
-        .run(tauri::generate_context!())
-        .expect("error while running ApexFoundry");
+        .build(tauri::generate_context!())
+        .expect("error while building ApexFoundry");
+    app.run(|app_handle, event| {
+        if matches!(event, tauri::RunEvent::Exit) {
+            if let Ok(mut manager) = app_handle.state::<Mutex<CompanionManager>>().lock() {
+                let _ = stop_manager(&mut manager);
+            }
+        }
+    });
 }
