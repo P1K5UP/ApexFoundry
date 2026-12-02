@@ -155,7 +155,12 @@ The shared Rust prototype now includes `src/companion_protocol.rs`, a transport-
 - Strict rejection of undersized, oversized, truncated, trailing, unknown-type, unsupported-version and zero-request-ID frames.
 - No JSON parser or third-party dependency is introduced.
 
-The first Windows-only transport spike is now in `src/bin/companion-service.rs`. It obtains the current logon SID from the process token, builds an explicit protected DACL for that SID, creates the named pipe with `PIPE_REJECT_REMOTE_CLIENTS` and a first-instance flag, and handles bounded frames. `src/bin/companion-smoke-client.rs` exercises health, idle session status, truthful NotImplemented capture responses and orderly shutdown. `src/bin/companion-malformed-client.rs` sends an invalid zero-length frame prefix to exercise connection rejection. This remains a prototype: negative ACL tests, another-logon-session denial, slow-client resilience, process supervision and Tauri integration are not yet verified.
+The Windows-only transport implementation is in `src/bin/companion-service.rs`. It obtains the current logon SID from the process token, builds an explicit protected DACL for that SID, creates the named pipe with `PIPE_REJECT_REMOTE_CLIENTS` and a first-instance flag, and handles bounded frames. `src/bin/companion-malformed-client.rs` exercises basic malformed-connection rejection.
+
+The companion now integrates the read-only acquisition controller in `src/ac_capture.rs`. Explicit StartCapture requests launch independent workers for the AC2014 physics shared-memory mapping and local UDP remote-telemetry stream. Session status reports each source's state, sample/packet counters, scheduler misses, latest raw physics fields and monotonic source timestamps measured from one capture start. Stop and shutdown stop and join the workers. This prototype does not persist telemetry payloads and does not write to simulator memory.
+
+The updated `companion-smoke-client` verifies health, idle status, capture start, active status, stop, restart with a new capture ID, second stop and orderly shutdown. When AC2014 is not running, source states should report unavailable after their connection attempts; this does not prevent the client from verifying lifecycle semantics. With AC2014 active, the source states should progress to active and counters should increase. The smoke client checks the lifecycle and response framing, not the accuracy of all telemetry channels.
+
 
 Run the expanded Rust test suite from `prototypes/rust-core`:
 
