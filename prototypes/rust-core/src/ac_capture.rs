@@ -198,11 +198,17 @@ fn run_physics(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Inst
         }
     }
 
-    let mapping = match Mapping::open() {
-        Ok(value) => value,
-        Err(_) => {
-            metrics.physics_state.store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
+    let mapping = loop {
+        if stop.load(Ordering::Relaxed) {
             return;
+        }
+        match Mapping::open() {
+            Ok(value) => break value,
+            Err(_) => {
+                metrics.physics_state.store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
+                thread::sleep(Duration::from_millis(500));
+                metrics.physics_state.store(SOURCE_CONNECTING, Ordering::Relaxed);
+            }
         }
     };
     metrics.physics_state.store(SOURCE_ACTIVE, Ordering::Relaxed);
