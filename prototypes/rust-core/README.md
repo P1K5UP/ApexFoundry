@@ -221,13 +221,13 @@ The valid client should still complete the full health/session/capture/shutdown 
 
 ## Native SQLite storage feasibility spike (M1)
 
-The native-only module `src/storage_spike.rs` and binary `sqlite-storage-spike` are disposable experiments, not production storage APIs. SQLite is bundled locally through the Rust binding; no database server, hosted service, subscription or paid licence is required. The dependency is intentionally excluded from the WebAssembly target.
+The native-only module `src/storage_spike.rs` and binary `sqlite-storage-spike` are disposable experiments, not production storage APIs. SQLite is bundled locally through the Rust binding; no database server, hosted service, subscription or paid licence is required. The dependency is intentionally excluded from the WebAssembly target. The benchmark executable is also opt-in through the `sqlite-storage-spike` Cargo feature, so ordinary native and WebAssembly builds do not try to compile this native-only tool.
 
 From `prototypes/rust-core` on Windows PowerShell:
 
 ```powershell
 cargo test
-cargo run --release --bin sqlite-storage-spike -- .\apexfoundry-storage-test.sqlite 250000 1000
+cargo run --release --features sqlite-storage-spike --bin sqlite-storage-spike -- .\apexfoundry-storage-test.sqlite 250000 1000
 ```
 
 The first dependency resolution will update `Cargo.lock`; review and commit that generated lockfile after the dependency/license inventory. The initial test command intentionally omits `--locked` until the lockfile has been generated from the exact dependency graph. Subsequent verified runs should use `--locked`.
