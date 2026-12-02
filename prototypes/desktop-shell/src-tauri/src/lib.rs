@@ -317,7 +317,7 @@ pub fn run() {
             let state = app_handle.state::<Arc<Mutex<CompanionManager>>>();
             if let Ok(mut manager) = state.lock() {
                 let _ = stop_manager(&mut manager);
-            }
+            };
         }
     });
 }
