@@ -577,3 +577,8 @@ The owner confirmed companion start, stop, restart, and normal desktop-exit clea
 ## Next M1 prototype gate — live acquisition in companion
 
 Next, integrate the proven read-only AC2014 shared-memory and UDP readers into the long-running companion. Implement start/stop/status over the existing typed IPC, bounded acquisition workers/queues, monotonic receive/read timestamps, explicit source-health/error reporting and clean stop/restart. The first gate is in-memory only; durable telemetry storage, crash recovery and production recording semantics are separate subsequent gates. No simulator writes, cloud services or automatic capture resumption.
+
+
+## M1 companion live acquisition — implementation pending Windows verification
+
+The companion service now has an in-memory read-only capture controller. Explicit IPC start launches independent workers for the AC2014 physics shared-memory mapping and local UDP remote telemetry; status reports source states, aggregate counters, latest raw physics values and timestamps relative to a shared monotonic capture start; stop and shutdown join the workers. The updated smoke client exercises start/status/stop/restart. No telemetry is persisted and no simulator memory is written. Native Windows compilation and owner-run active-session tests are pending. UI capture controls and durable storage are not yet implemented. Track in [issue #6](https://github.com/P1K5UP/ApexFoundry/issues/6).
