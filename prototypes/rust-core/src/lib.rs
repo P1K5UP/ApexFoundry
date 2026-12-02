@@ -86,7 +86,9 @@ impl Sample {
             | quality::REJECTED_FROM_CALCULATION;
 
         self.raw_value.is_finite()
-            && self.normalized_value.map_or(false, |value| value.is_finite())
+            && self
+                .normalized_value
+                .map_or(false, |value| value.is_finite())
             && self.unit != Unit::Unknown
             && (self.quality_flags & BLOCKING) == 0
     }

@@ -5,7 +5,9 @@ use apexfoundry_core_prototype::apexfoundry_core_run_benchmark;
 
 fn main() {
     println!("ApexFoundry native/WASM parity workload — native Rust");
-    println!("release profile; workload and allocations are inside the shared Rust benchmark function");
+    println!(
+        "release profile; workload and allocations are inside the shared Rust benchmark function"
+    );
     for count in [1_000u32, 10_000, 100_000] {
         let iterations = (2_000_000u32 / count).max(20);
         for run in 1..=5 {

@@ -72,7 +72,10 @@ mod windows_client {
         pipe.read_exact(&mut prefix)?;
         let payload_length = u32::from_le_bytes(prefix) as usize;
         if !(MIN_FRAME_PAYLOAD..=MAX_FRAME_PAYLOAD).contains(&payload_length) {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid response frame length"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid response frame length",
+            ));
         }
         let mut response = Vec::with_capacity(FRAME_PREFIX_BYTES + payload_length);
         response.extend_from_slice(&prefix);
@@ -81,7 +84,10 @@ mod windows_client {
         let frame = Frame::decode(&response)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, format!("{error:?}")))?;
         if frame.message_type != expected || frame.request_id != request.request_id {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "response type or request ID mismatch"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "response type or request ID mismatch",
+            ));
         }
         Ok(frame)
     }
@@ -92,40 +98,63 @@ mod windows_client {
 
         let health = exchange(
             &mut pipe,
-            Frame::new(MessageType::HealthRequest, 1, vec![])
-                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            Frame::new(MessageType::HealthRequest, 1, vec![]).map_err(|error| {
+                io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}"))
+            })?,
             MessageType::HealthResponse,
         )?;
         if health.body.len() < 3 || health.body[0] != 1 {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "companion did not report ready"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "companion did not report ready",
+            ));
         }
         let version_length = u16::from_le_bytes([health.body[1], health.body[2]]) as usize;
         if health.body.len() != 3 + version_length {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid health response body"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid health response body",
+            ));
         }
-        let version = std::str::from_utf8(&health.body[3..])
-            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "invalid companion version text"))?;
-        println!("Health: READY; protocol {}; companion {}", health.version, version);
+        let version = std::str::from_utf8(&health.body[3..]).map_err(|_| {
+            io::Error::new(io::ErrorKind::InvalidData, "invalid companion version text")
+        })?;
+        println!(
+            "Health: READY; protocol {}; companion {}",
+            health.version, version
+        );
 
         let status = exchange(
             &mut pipe,
-            Frame::new(MessageType::SessionStatusRequest, 2, vec![])
-                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            Frame::new(MessageType::SessionStatusRequest, 2, vec![]).map_err(|error| {
+                io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}"))
+            })?,
             MessageType::SessionStatusResponse,
         )?;
-        if status.body.len() != 79 || status.body[0] != 0 || status.body[1] != 0 || status.body[2] != 0 {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "unexpected idle capture status"));
+        if status.body.len() != 79
+            || status.body[0] != 0
+            || status.body[1] != 0
+            || status.body[2] != 0
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "unexpected idle capture status",
+            ));
         }
         println!("Session status: capture inactive; sources not started");
 
         let start_one = exchange(
             &mut pipe,
-            Frame::new(MessageType::StartCaptureRequest, 3, vec![])
-                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            Frame::new(MessageType::StartCaptureRequest, 3, vec![]).map_err(|error| {
+                io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}"))
+            })?,
             MessageType::StartCaptureResponse,
         )?;
         if start_one.body.len() != 9 || start_one.body[0] != 0 {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture start was not accepted"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "capture start was not accepted",
+            ));
         }
         let capture_id = u64::from_le_bytes(start_one.body[1..9].try_into().unwrap());
         println!("Capture start: accepted; id {capture_id}");
@@ -134,16 +163,23 @@ mod windows_client {
         std::thread::sleep(std::time::Duration::from_secs(9));
         let active = exchange(
             &mut pipe,
-            Frame::new(MessageType::SessionStatusRequest, 4, vec![])
-                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            Frame::new(MessageType::SessionStatusRequest, 4, vec![]).map_err(|error| {
+                io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}"))
+            })?,
             MessageType::SessionStatusResponse,
         )?;
         if active.body.len() != 79 || active.body[0] != 1 {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture status did not become active"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "capture status did not become active",
+            ));
         }
         let active_id = u64::from_le_bytes(active.body[3..11].try_into().unwrap());
         if active_id != capture_id {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture ID changed unexpectedly"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "capture ID changed unexpectedly",
+            ));
         }
         let physics_samples = u64::from_le_bytes(active.body[11..19].try_into().unwrap());
         let udp_packets = u64::from_le_bytes(active.body[27..35].try_into().unwrap());
@@ -151,47 +187,66 @@ mod windows_client {
 
         let stop_one = exchange(
             &mut pipe,
-            Frame::new(MessageType::StopCaptureRequest, 5, vec![])
-                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            Frame::new(MessageType::StopCaptureRequest, 5, vec![]).map_err(|error| {
+                io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}"))
+            })?,
             MessageType::StopCaptureResponse,
         )?;
         if stop_one.body.len() != 9 || stop_one.body[0] != 0 {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture stop was not acknowledged"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "capture stop was not acknowledged",
+            ));
         }
         println!("Capture stop: acknowledged");
 
         let start_two = exchange(
             &mut pipe,
-            Frame::new(MessageType::StartCaptureRequest, 6, vec![])
-                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            Frame::new(MessageType::StartCaptureRequest, 6, vec![]).map_err(|error| {
+                io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}"))
+            })?,
             MessageType::StartCaptureResponse,
         )?;
         if start_two.body.len() != 9 || start_two.body[0] != 0 {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture restart was not accepted"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "capture restart was not accepted",
+            ));
         }
         let second_id = u64::from_le_bytes(start_two.body[1..9].try_into().unwrap());
         if second_id <= capture_id {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture ID did not advance after restart"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "capture ID did not advance after restart",
+            ));
         }
         let stop_two = exchange(
             &mut pipe,
-            Frame::new(MessageType::StopCaptureRequest, 7, vec![])
-                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            Frame::new(MessageType::StopCaptureRequest, 7, vec![]).map_err(|error| {
+                io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}"))
+            })?,
             MessageType::StopCaptureResponse,
         )?;
         if stop_two.body.len() != 9 || stop_two.body[0] != 0 {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "capture restart stop was not acknowledged"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "capture restart stop was not acknowledged",
+            ));
         }
         println!("Capture restart: accepted and stopped; id {second_id}");
 
         let shutdown = exchange(
             &mut pipe,
-            Frame::new(MessageType::ShutdownRequest, 8, vec![])
-                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}")))?,
+            Frame::new(MessageType::ShutdownRequest, 8, vec![]).map_err(|error| {
+                io::Error::new(io::ErrorKind::InvalidInput, format!("{error:?}"))
+            })?,
             MessageType::ShutdownResponse,
         )?;
         if !shutdown.body.is_empty() {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "shutdown acknowledgement body must be empty"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "shutdown acknowledgement body must be empty",
+            ));
         }
         println!("Shutdown: acknowledged");
         Ok(())

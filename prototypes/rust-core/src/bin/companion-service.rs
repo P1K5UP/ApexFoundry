@@ -154,13 +154,22 @@ mod windows_service {
 
         let mut required = 0u32;
         let first = unsafe {
-            GetTokenInformation(token.0, TOKEN_GROUPS_CLASS, ptr::null_mut(), 0, &mut required)
+            GetTokenInformation(
+                token.0,
+                TOKEN_GROUPS_CLASS,
+                ptr::null_mut(),
+                0,
+                &mut required,
+            )
         };
         if first != 0 || last_error().raw_os_error() != Some(ERROR_INSUFFICIENT_BUFFER) {
             return Err(last_error());
         }
         if required < size_of::<TokenGroups>() as u32 || required > 1024 * 1024 {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "unexpected token group buffer size"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "unexpected token group buffer size",
+            ));
         }
 
         // u64 storage provides alignment suitable for TOKEN_GROUPS and SID_AND_ATTRIBUTES.
@@ -181,20 +190,27 @@ mod windows_service {
         }
 
         let groups = unsafe { &*(storage.as_ptr().cast::<TokenGroups>()) };
-        let group_offset = size_of::<u32>().next_multiple_of(std::mem::align_of::<SidAndAttributes>());
+        let group_offset =
+            size_of::<u32>().next_multiple_of(std::mem::align_of::<SidAndAttributes>());
         let group_bytes = (groups.group_count as usize)
             .checked_mul(size_of::<SidAndAttributes>())
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "token group count overflow"))?;
-        let required_group_bytes = group_offset
-            .checked_add(group_bytes)
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "token group buffer size overflow"))?;
+            .ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "token group count overflow")
+            })?;
+        let required_group_bytes = group_offset.checked_add(group_bytes).ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                "token group buffer size overflow",
+            )
+        })?;
         if required_group_bytes > returned as usize || required_group_bytes > required as usize {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "token group buffer was truncated"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "token group buffer was truncated",
+            ));
         }
         let base = storage.as_ptr().cast::<u8>();
-        let first_group = unsafe {
-            base.add(group_offset).cast::<SidAndAttributes>()
-        };
+        let first_group = unsafe { base.add(group_offset).cast::<SidAndAttributes>() };
 
         let mut logon_sid = ptr::null_mut();
         for index in 0..groups.group_count as usize {
@@ -205,7 +221,10 @@ mod windows_service {
             }
         }
         if logon_sid.is_null() {
-            return Err(io::Error::new(io::ErrorKind::PermissionDenied, "current logon SID was not present in token groups"));
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "current logon SID was not present in token groups",
+            ));
         }
 
         let mut sid_text = ptr::null_mut();
@@ -220,7 +239,9 @@ mod windows_service {
             }
         }
         let units = unsafe { std::slice::from_raw_parts(sid_text.0.cast::<u16>(), length) };
-        String::from_utf16(units).map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "logon SID was not valid UTF-16"))
+        String::from_utf16(units).map_err(|_| {
+            io::Error::new(io::ErrorKind::InvalidData, "logon SID was not valid UTF-16")
+        })
     }
 
     fn create_secure_pipe() -> io::Result<OwnedHandle> {
@@ -263,15 +284,29 @@ mod windows_service {
         Ok(OwnedHandle(pipe))
     }
 
-    fn read_exact_before(pipe: *mut c_void, output: &mut [u8], deadline: Instant) -> io::Result<()> {
+    fn read_exact_before(
+        pipe: *mut c_void,
+        output: &mut [u8],
+        deadline: Instant,
+    ) -> io::Result<()> {
         let mut offset = 0usize;
         while offset < output.len() {
             if Instant::now() >= deadline {
-                return Err(io::Error::new(io::ErrorKind::TimedOut, "named-pipe frame read timed out"));
+                return Err(io::Error::new(
+                    io::ErrorKind::TimedOut,
+                    "named-pipe frame read timed out",
+                ));
             }
             let mut available = 0u32;
             if unsafe {
-                PeekNamedPipe(pipe, ptr::null_mut(), 0, ptr::null_mut(), &mut available, ptr::null_mut())
+                PeekNamedPipe(
+                    pipe,
+                    ptr::null_mut(),
+                    0,
+                    ptr::null_mut(),
+                    &mut available,
+                    ptr::null_mut(),
+                )
             } == 0
             {
                 return Err(last_error());
@@ -283,13 +318,22 @@ mod windows_service {
             let count = available.min((output.len() - offset) as u32);
             let mut received = 0u32;
             if unsafe {
-                ReadFile(pipe, output[offset..].as_mut_ptr(), count, &mut received, ptr::null_mut())
+                ReadFile(
+                    pipe,
+                    output[offset..].as_mut_ptr(),
+                    count,
+                    &mut received,
+                    ptr::null_mut(),
+                )
             } == 0
             {
                 return Err(last_error());
             }
             if received == 0 {
-                return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "client closed the pipe"));
+                return Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    "client closed the pipe",
+                ));
             }
             offset += received as usize;
         }
@@ -309,7 +353,8 @@ mod windows_service {
         bytes.resize(FRAME_PREFIX_BYTES + payload_length, 0);
         read_exact_before(pipe, &mut bytes[FRAME_PREFIX_BYTES..], deadline)
             .map_err(|error| error.to_string())?;
-        Frame::decode(&bytes).map_err(|error: ProtocolError| format!("invalid protocol frame: {error:?}"))
+        Frame::decode(&bytes)
+            .map_err(|error: ProtocolError| format!("invalid protocol frame: {error:?}"))
     }
 
     fn write_frame(pipe: *mut c_void, frame: &Frame) -> io::Result<()> {
@@ -332,7 +377,10 @@ mod windows_service {
                 return Err(last_error());
             }
             if written == 0 {
-                return Err(io::Error::new(io::ErrorKind::WriteZero, "named-pipe write returned zero"));
+                return Err(io::Error::new(
+                    io::ErrorKind::WriteZero,
+                    "named-pipe write returned zero",
+                ));
             }
             offset += written as usize;
         }
@@ -341,7 +389,10 @@ mod windows_service {
 
     fn response_for(request: Frame, capture: &mut CaptureController) -> io::Result<(Frame, bool)> {
         if !request.body.is_empty() {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "request body must be empty in P1"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "request body must be empty in P1",
+            ));
         }
         let (message_type, body, shutdown) = match request.message_type {
             MessageType::HealthRequest => {
@@ -391,9 +442,12 @@ mod windows_service {
             MessageType::ShutdownRequest => {
                 let _ = capture.stop();
                 (MessageType::ShutdownResponse, vec![], true)
-            },
+            }
             _ => {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "message type is not a host request"));
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "message type is not a host request",
+                ));
             }
         };
         let response = Frame::new(message_type, request.request_id, body)

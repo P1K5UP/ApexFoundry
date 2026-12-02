@@ -104,7 +104,10 @@ pub struct CaptureController {
 
 impl Default for CaptureController {
     fn default() -> Self {
-        Self { next_id: 1, session: None }
+        Self {
+            next_id: 1,
+            session: None,
+        }
     }
 }
 
@@ -130,7 +133,12 @@ impl CaptureController {
             thread::spawn(move || run_udp(stop, metrics, capture_start))
         };
 
-        self.session = Some(CaptureSession { id, stop, metrics, workers: vec![physics, udp] });
+        self.session = Some(CaptureSession {
+            id,
+            stop,
+            metrics,
+            workers: vec![physics, udp],
+        });
         Ok(id)
     }
 
@@ -142,7 +150,9 @@ impl CaptureController {
     }
 
     pub fn stop(&mut self) -> bool {
-        let Some(session) = self.session.take() else { return false; };
+        let Some(session) = self.session.take() else {
+            return false;
+        };
         session.stop.store(true, Ordering::Relaxed);
         for worker in session.workers {
             let _ = worker.join();
@@ -167,24 +177,41 @@ fn run_physics(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Inst
     #[link(name = "kernel32")]
     extern "system" {
         fn OpenFileMappingW(access: u32, inherit: i32, name: *const u16) -> *mut c_void;
-        fn MapViewOfFile(mapping: *mut c_void, access: u32, offset_high: u32, offset_low: u32, bytes: usize) -> *mut c_void;
+        fn MapViewOfFile(
+            mapping: *mut c_void,
+            access: u32,
+            offset_high: u32,
+            offset_low: u32,
+            bytes: usize,
+        ) -> *mut c_void;
         fn UnmapViewOfFile(address: *const c_void) -> i32;
         fn CloseHandle(handle: *mut c_void) -> i32;
     }
 
-    struct Mapping { handle: *mut c_void, view: *const u8 }
+    struct Mapping {
+        handle: *mut c_void,
+        view: *const u8,
+    }
     impl Mapping {
         fn open() -> io::Result<Self> {
-            let name: Vec<u16> = r"Local\acpmf_physics".encode_utf16().chain(Some(0)).collect();
+            let name: Vec<u16> = r"Local\acpmf_physics"
+                .encode_utf16()
+                .chain(Some(0))
+                .collect();
             let handle = unsafe { OpenFileMappingW(FILE_MAP_READ, 0, name.as_ptr()) };
-            if handle.is_null() { return Err(io::Error::last_os_error()); }
+            if handle.is_null() {
+                return Err(io::Error::last_os_error());
+            }
             let view = unsafe { MapViewOfFile(handle, FILE_MAP_READ, 0, 0, PHYSICS_BYTES) };
             if view.is_null() {
                 let error = io::Error::last_os_error();
                 unsafe { CloseHandle(handle) };
                 return Err(error);
             }
-            Ok(Self { handle, view: view.cast() })
+            Ok(Self {
+                handle,
+                view: view.cast(),
+            })
         }
         fn first_fields(&self) -> [u8; 32] {
             let mut bytes = [0u8; 32];
@@ -194,7 +221,10 @@ fn run_physics(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Inst
     }
     impl Drop for Mapping {
         fn drop(&mut self) {
-            unsafe { UnmapViewOfFile(self.view.cast()); CloseHandle(self.handle); }
+            unsafe {
+                UnmapViewOfFile(self.view.cast());
+                CloseHandle(self.handle);
+            }
         }
     }
 
@@ -205,31 +235,58 @@ fn run_physics(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Inst
         match Mapping::open() {
             Ok(value) => break value,
             Err(_) => {
-                metrics.physics_state.store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
+                metrics
+                    .physics_state
+                    .store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
                 thread::sleep(Duration::from_millis(500));
-                metrics.physics_state.store(SOURCE_CONNECTING, Ordering::Relaxed);
+                metrics
+                    .physics_state
+                    .store(SOURCE_CONNECTING, Ordering::Relaxed);
             }
         }
     };
-    metrics.physics_state.store(SOURCE_ACTIVE, Ordering::Relaxed);
+    metrics
+        .physics_state
+        .store(SOURCE_ACTIVE, Ordering::Relaxed);
     let mut deadline = Instant::now();
     while !stop.load(Ordering::Relaxed) {
         let bytes = mapping.first_fields();
         metrics.physics_samples.fetch_add(1, Ordering::Relaxed);
-        metrics.latest_physics_elapsed_ns.store(capture_start.elapsed().as_nanos().min(u64::MAX as u128) as u64, Ordering::Relaxed);
-        metrics.latest_throttle.store(u32::from_le_bytes(bytes[4..8].try_into().unwrap()), Ordering::Relaxed);
-        metrics.latest_brake.store(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), Ordering::Relaxed);
-        metrics.latest_gear_raw.store(i32::from_le_bytes(bytes[16..20].try_into().unwrap()) as u32, Ordering::Relaxed);
-        metrics.latest_rpm.store(i32::from_le_bytes(bytes[20..24].try_into().unwrap()) as u32, Ordering::Relaxed);
-        metrics.latest_speed_kmh.store(u32::from_le_bytes(bytes[28..32].try_into().unwrap()), Ordering::Relaxed);
+        metrics.latest_physics_elapsed_ns.store(
+            capture_start.elapsed().as_nanos().min(u64::MAX as u128) as u64,
+            Ordering::Relaxed,
+        );
+        metrics.latest_throttle.store(
+            u32::from_le_bytes(bytes[4..8].try_into().unwrap()),
+            Ordering::Relaxed,
+        );
+        metrics.latest_brake.store(
+            u32::from_le_bytes(bytes[8..12].try_into().unwrap()),
+            Ordering::Relaxed,
+        );
+        metrics.latest_gear_raw.store(
+            i32::from_le_bytes(bytes[16..20].try_into().unwrap()) as u32,
+            Ordering::Relaxed,
+        );
+        metrics.latest_rpm.store(
+            i32::from_le_bytes(bytes[20..24].try_into().unwrap()) as u32,
+            Ordering::Relaxed,
+        );
+        metrics.latest_speed_kmh.store(
+            u32::from_le_bytes(bytes[28..32].try_into().unwrap()),
+            Ordering::Relaxed,
+        );
 
         deadline += POLL_INTERVAL;
         let now = Instant::now();
         if now < deadline {
             thread::sleep(deadline - now);
         } else {
-            let missed = (now.duration_since(deadline).as_nanos() / POLL_INTERVAL.as_nanos() + 1).min(u64::MAX as u128) as u64;
-            metrics.physics_missed_slots.fetch_add(missed, Ordering::Relaxed);
+            let missed = (now.duration_since(deadline).as_nanos() / POLL_INTERVAL.as_nanos() + 1)
+                .min(u64::MAX as u128) as u64;
+            metrics
+                .physics_missed_slots
+                .fetch_add(missed, Ordering::Relaxed);
             deadline += POLL_INTERVAL * missed.min(u32::MAX as u64) as u32;
         }
     }
@@ -237,7 +294,9 @@ fn run_physics(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Inst
 
 #[cfg(not(windows))]
 fn run_physics(_stop: Arc<AtomicBool>, metrics: Arc<Metrics>, _capture_start: Instant) {
-    metrics.physics_state.store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
+    metrics
+        .physics_state
+        .store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
 }
 
 #[cfg(windows)]
@@ -247,9 +306,15 @@ fn run_udp(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Instant)
 
     let socket = match UdpSocket::bind("127.0.0.1:0") {
         Ok(value) => value,
-        Err(_) => { metrics.udp_state.store(SOURCE_ERROR, Ordering::Relaxed); return; }
+        Err(_) => {
+            metrics.udp_state.store(SOURCE_ERROR, Ordering::Relaxed);
+            return;
+        }
     };
-    if socket.set_read_timeout(Some(Duration::from_millis(100))).is_err() {
+    if socket
+        .set_read_timeout(Some(Duration::from_millis(100)))
+        .is_err()
+    {
         metrics.udp_state.store(SOURCE_ERROR, Ordering::Relaxed);
         return;
     }
@@ -271,15 +336,28 @@ fn run_udp(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Instant)
             next_send = Instant::now() + Duration::from_millis(500);
         }
         match socket.recv_from(&mut response) {
-            Ok((size, _)) if size > 0 => { connected = true; break; }
+            Ok((size, _)) if size > 0 => {
+                connected = true;
+                break;
+            }
             Ok(_) => {}
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock || error.kind() == io::ErrorKind::TimedOut || error.kind() == io::ErrorKind::ConnectionReset => {}
-            Err(_) => { metrics.udp_state.store(SOURCE_ERROR, Ordering::Relaxed); return; }
+            Err(error)
+                if error.kind() == io::ErrorKind::WouldBlock
+                    || error.kind() == io::ErrorKind::TimedOut
+                    || error.kind() == io::ErrorKind::ConnectionReset => {}
+            Err(_) => {
+                metrics.udp_state.store(SOURCE_ERROR, Ordering::Relaxed);
+                return;
+            }
         }
     }
-    if stop.load(Ordering::Relaxed) { return; }
+    if stop.load(Ordering::Relaxed) {
+        return;
+    }
     if !connected {
-        metrics.udp_state.store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
+        metrics
+            .udp_state
+            .store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
         return;
     }
 
@@ -297,14 +375,20 @@ fn run_udp(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Instant)
     while !stop.load(Ordering::Relaxed) {
         match socket.recv_from(&mut buffer) {
             Ok((size, _)) => {
-                metrics.latest_udp_elapsed_ns.store(capture_start.elapsed().as_nanos().min(u64::MAX as u128) as u64, Ordering::Relaxed);
+                metrics.latest_udp_elapsed_ns.store(
+                    capture_start.elapsed().as_nanos().min(u64::MAX as u128) as u64,
+                    Ordering::Relaxed,
+                );
                 if size == 328 && buffer[0] == b'a' {
                     metrics.udp_valid_packets.fetch_add(1, Ordering::Relaxed);
                 } else {
                     metrics.udp_other_packets.fetch_add(1, Ordering::Relaxed);
                 }
             }
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock || error.kind() == io::ErrorKind::TimedOut || error.kind() == io::ErrorKind::ConnectionReset => {}
+            Err(error)
+                if error.kind() == io::ErrorKind::WouldBlock
+                    || error.kind() == io::ErrorKind::TimedOut
+                    || error.kind() == io::ErrorKind::ConnectionReset => {}
             Err(_) => {
                 metrics.udp_state.store(SOURCE_ERROR, Ordering::Relaxed);
                 break;
@@ -321,7 +405,9 @@ fn run_udp(stop: Arc<AtomicBool>, metrics: Arc<Metrics>, capture_start: Instant)
 
 #[cfg(not(windows))]
 fn run_udp(_stop: Arc<AtomicBool>, metrics: Arc<Metrics>) {
-    metrics.udp_state.store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
+    metrics
+        .udp_state
+        .store(SOURCE_UNAVAILABLE, Ordering::Relaxed);
 }
 
 #[cfg(test)]

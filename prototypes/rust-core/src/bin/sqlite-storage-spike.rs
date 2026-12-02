@@ -11,8 +11,15 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
-    let database = args.get(1).map(PathBuf::from).unwrap_or_else(|| PathBuf::from("apexfoundry-storage-spike.sqlite"));
-    let sample_count: u64 = args.get(2).map(|s| s.parse()).transpose()?.unwrap_or(250_000);
+    let database = args
+        .get(1)
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("apexfoundry-storage-spike.sqlite"));
+    let sample_count: u64 = args
+        .get(2)
+        .map(|s| s.parse())
+        .transpose()?
+        .unwrap_or(250_000);
     let batch_size: usize = args.get(3).map(|s| s.parse()).transpose()?.unwrap_or(1_000);
     if sample_count == 0 || batch_size == 0 {
         return Err("sample_count and batch_size must be greater than zero".into());
@@ -110,12 +117,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("simultaneous reader queries: {reader_queries}");
     println!("reader rows observed: {reader_rows_seen}");
     println!("elapsed seconds: {:.3}", elapsed.as_secs_f64());
-    println!("write throughput samples/s: {:.0}", count as f64 / elapsed.as_secs_f64());
+    println!(
+        "write throughput samples/s: {:.0}",
+        count as f64 / elapsed.as_secs_f64()
+    );
     println!("database bytes after WAL checkpoint: {bytes}");
     println!("integrity_check: {}", integrity.join("; "));
 
-    if integrity.as_slice() != ["ok"] || count != sample_count || reader_queries == 0 || reader_rows_seen == 0 {
-        return Err("storage verification failed (row count, reader activity or integrity check)".into());
+    if integrity.as_slice() != ["ok"]
+        || count != sample_count
+        || reader_queries == 0
+        || reader_rows_seen == 0
+    {
+        return Err(
+            "storage verification failed (row count, reader activity or integrity check)".into(),
+        );
     }
     Ok(())
 }

@@ -63,15 +63,26 @@ pub enum ProtocolError {
 }
 
 impl Frame {
-    pub fn new(message_type: MessageType, request_id: u32, body: Vec<u8>) -> Result<Self, ProtocolError> {
+    pub fn new(
+        message_type: MessageType,
+        request_id: u32,
+        body: Vec<u8>,
+    ) -> Result<Self, ProtocolError> {
         if request_id == 0 {
             return Err(ProtocolError::ZeroRequestId);
         }
-        let payload_len = MIN_FRAME_PAYLOAD.checked_add(body.len()).ok_or(ProtocolError::InvalidLength)?;
+        let payload_len = MIN_FRAME_PAYLOAD
+            .checked_add(body.len())
+            .ok_or(ProtocolError::InvalidLength)?;
         if payload_len > MAX_FRAME_PAYLOAD {
             return Err(ProtocolError::FrameTooLarge);
         }
-        Ok(Self { version: PROTOCOL_VERSION, message_type, request_id, body })
+        Ok(Self {
+            version: PROTOCOL_VERSION,
+            message_type,
+            request_id,
+            body,
+        })
     }
 
     /// Encodes one complete frame. The 4-byte prefix counts all bytes after it.
@@ -82,7 +93,9 @@ impl Frame {
         if self.request_id == 0 {
             return Err(ProtocolError::ZeroRequestId);
         }
-        let payload_len = MIN_FRAME_PAYLOAD.checked_add(self.body.len()).ok_or(ProtocolError::InvalidLength)?;
+        let payload_len = MIN_FRAME_PAYLOAD
+            .checked_add(self.body.len())
+            .ok_or(ProtocolError::InvalidLength)?;
         if payload_len < MIN_FRAME_PAYLOAD {
             return Err(ProtocolError::InvalidLength);
         }
@@ -105,7 +118,11 @@ impl Frame {
         if bytes.len() < FRAME_PREFIX_BYTES + MIN_FRAME_PAYLOAD {
             return Err(ProtocolError::TooShort);
         }
-        let declared = u32::from_le_bytes(bytes[0..4].try_into().map_err(|_| ProtocolError::InvalidLength)?) as usize;
+        let declared = u32::from_le_bytes(
+            bytes[0..4]
+                .try_into()
+                .map_err(|_| ProtocolError::InvalidLength)?,
+        ) as usize;
         if declared < MIN_FRAME_PAYLOAD {
             return Err(ProtocolError::InvalidLength);
         }
@@ -116,18 +133,35 @@ impl Frame {
             return Err(ProtocolError::TrailingOrMissingBytes);
         }
 
-        let version = u16::from_le_bytes(bytes[4..6].try_into().map_err(|_| ProtocolError::InvalidLength)?);
+        let version = u16::from_le_bytes(
+            bytes[4..6]
+                .try_into()
+                .map_err(|_| ProtocolError::InvalidLength)?,
+        );
         if version != PROTOCOL_VERSION {
             return Err(ProtocolError::UnsupportedVersion(version));
         }
-        let raw_type = u16::from_le_bytes(bytes[6..8].try_into().map_err(|_| ProtocolError::InvalidLength)?);
+        let raw_type = u16::from_le_bytes(
+            bytes[6..8]
+                .try_into()
+                .map_err(|_| ProtocolError::InvalidLength)?,
+        );
         let message_type = MessageType::try_from(raw_type)?;
-        let request_id = u32::from_le_bytes(bytes[8..12].try_into().map_err(|_| ProtocolError::InvalidLength)?);
+        let request_id = u32::from_le_bytes(
+            bytes[8..12]
+                .try_into()
+                .map_err(|_| ProtocolError::InvalidLength)?,
+        );
         if request_id == 0 {
             return Err(ProtocolError::ZeroRequestId);
         }
 
-        Ok(Self { version, message_type, request_id, body: bytes[12..].to_vec() })
+        Ok(Self {
+            version,
+            message_type,
+            request_id,
+            body: bytes[12..].to_vec(),
+        })
     }
 }
 
@@ -139,7 +173,10 @@ mod tests {
     fn round_trips_empty_health_request() {
         let frame = Frame::new(MessageType::HealthRequest, 7, vec![]).unwrap();
         let encoded = frame.encode().unwrap();
-        assert_eq!(u32::from_le_bytes(encoded[0..4].try_into().unwrap()) as usize, 8);
+        assert_eq!(
+            u32::from_le_bytes(encoded[0..4].try_into().unwrap()) as usize,
+            8
+        );
         assert_eq!(Frame::decode(&encoded).unwrap(), frame);
     }
 
@@ -152,12 +189,18 @@ mod tests {
 
     #[test]
     fn rejects_zero_request_id() {
-        assert_eq!(Frame::new(MessageType::HealthRequest, 0, vec![]), Err(ProtocolError::ZeroRequestId));
+        assert_eq!(
+            Frame::new(MessageType::HealthRequest, 0, vec![]),
+            Err(ProtocolError::ZeroRequestId)
+        );
     }
 
     #[test]
     fn rejects_oversized_body() {
-        assert_eq!(Frame::new(MessageType::HealthRequest, 1, vec![0; MAX_FRAME_PAYLOAD]), Err(ProtocolError::FrameTooLarge));
+        assert_eq!(
+            Frame::new(MessageType::HealthRequest, 1, vec![0; MAX_FRAME_PAYLOAD]),
+            Err(ProtocolError::FrameTooLarge)
+        );
     }
 
     #[test]
@@ -184,7 +227,10 @@ mod tests {
         let frame = Frame::new(MessageType::HealthRequest, 1, vec![]).unwrap();
         let mut encoded = frame.encode().unwrap();
         encoded.push(0);
-        assert_eq!(Frame::decode(&encoded), Err(ProtocolError::TrailingOrMissingBytes));
+        assert_eq!(
+            Frame::decode(&encoded),
+            Err(ProtocolError::TrailingOrMissingBytes)
+        );
         encoded.pop();
         encoded.pop();
         assert_eq!(Frame::decode(&encoded), Err(ProtocolError::TooShort));
@@ -192,21 +238,36 @@ mod tests {
 
     #[test]
     fn rejects_unknown_message_type() {
-        let mut bytes = Frame::new(MessageType::HealthRequest, 1, vec![]).unwrap().encode().unwrap();
+        let mut bytes = Frame::new(MessageType::HealthRequest, 1, vec![])
+            .unwrap()
+            .encode()
+            .unwrap();
         bytes[6..8].copy_from_slice(&999u16.to_le_bytes());
-        assert_eq!(Frame::decode(&bytes), Err(ProtocolError::UnknownMessageType(999)));
+        assert_eq!(
+            Frame::decode(&bytes),
+            Err(ProtocolError::UnknownMessageType(999))
+        );
     }
 
     #[test]
     fn rejects_unsupported_protocol_version() {
-        let mut bytes = Frame::new(MessageType::HealthRequest, 1, vec![]).unwrap().encode().unwrap();
+        let mut bytes = Frame::new(MessageType::HealthRequest, 1, vec![])
+            .unwrap()
+            .encode()
+            .unwrap();
         bytes[4..6].copy_from_slice(&2u16.to_le_bytes());
-        assert_eq!(Frame::decode(&bytes), Err(ProtocolError::UnsupportedVersion(2)));
+        assert_eq!(
+            Frame::decode(&bytes),
+            Err(ProtocolError::UnsupportedVersion(2))
+        );
     }
 
     #[test]
     fn rejects_zero_id_in_received_frame() {
-        let mut bytes = Frame::new(MessageType::HealthRequest, 1, vec![]).unwrap().encode().unwrap();
+        let mut bytes = Frame::new(MessageType::HealthRequest, 1, vec![])
+            .unwrap()
+            .encode()
+            .unwrap();
         bytes[8..12].copy_from_slice(&0u32.to_le_bytes());
         assert_eq!(Frame::decode(&bytes), Err(ProtocolError::ZeroRequestId));
     }

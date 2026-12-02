@@ -37,7 +37,11 @@ fn child_mode(path: PathBuf, session_id: &str) -> Result<(), Box<dyn std::error:
 }
 
 fn session_state(db: &Connection, session_id: &str) -> rusqlite::Result<String> {
-    db.query_row("SELECT state FROM sessions WHERE session_id=?1", [session_id], |row| row.get(0))
+    db.query_row(
+        "SELECT state FROM sessions WHERE session_id=?1",
+        [session_id],
+        |row| row.get(0),
+    )
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -48,10 +52,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return child_mode(path, session);
     }
 
-    let database = args.get(1).map(PathBuf::from)
+    let database = args
+        .get(1)
+        .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("apexfoundry-crash-recovery.sqlite"));
     if database.exists() {
-        return Err(format!("refusing to overwrite existing database: {}", database.display()).into());
+        return Err(format!(
+            "refusing to overwrite existing database: {}",
+            database.display()
+        )
+        .into());
     }
 
     let session_id = "crash-recovery-synthetic-session";
@@ -70,14 +80,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .stderr(Stdio::inherit())
         .spawn()?;
 
-    let stdout = child.stdout.take().ok_or("failed to capture crash child output")?;
+    let stdout = child
+        .stdout
+        .take()
+        .ok_or("failed to capture crash child output")?;
     let mut reader = BufReader::new(stdout);
     let mut marker = String::new();
     reader.read_line(&mut marker)?;
     if marker.trim() != "TRANSACTION_STAGED" {
         let _ = child.kill();
         let _ = child.wait();
-        return Err(format!("child did not reach staged-transaction checkpoint; output: {marker:?}").into());
+        return Err(format!(
+            "child did not reach staged-transaction checkpoint; output: {marker:?}"
+        )
+        .into());
     }
 
     child.kill()?;
@@ -102,8 +118,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("database: {}", database.display());
     println!("child terminated: {}", !child_status.success());
     println!("child reached uncommitted transaction: yes");
-    println!("committed baseline samples preserved: {}", samples_after_crash);
-    println!("uncommitted child batch absent: {}", samples_after_crash == 100);
+    println!(
+        "committed baseline samples preserved: {}",
+        samples_after_crash
+    );
+    println!(
+        "uncommitted child batch absent: {}",
+        samples_after_crash == 100
+    );
     println!("session state before reconciliation: {state_before_reconciliation}");
     println!("sessions reconciled: {}", reconciled.len());
     println!("session state after reconciliation: {state_after_reconciliation}");

@@ -116,7 +116,10 @@ pub fn create_session(
     Ok(())
 }
 
-pub fn mark_session_incomplete(connection: &Connection, session_id: &str) -> rusqlite::Result<bool> {
+pub fn mark_session_incomplete(
+    connection: &Connection,
+    session_id: &str,
+) -> rusqlite::Result<bool> {
     let changed = connection.execute(
         "UPDATE sessions SET state='incomplete' WHERE session_id=?1 AND state='recording'",
         [session_id],
@@ -126,7 +129,9 @@ pub fn mark_session_incomplete(connection: &Connection, session_id: &str) -> rus
 
 /// Mark sessions left in the recording state by an interrupted process as incomplete.
 /// Call once during single-writer startup, after opening the database.
-pub fn reconcile_interrupted_sessions(connection: &mut Connection) -> rusqlite::Result<Vec<String>> {
+pub fn reconcile_interrupted_sessions(
+    connection: &mut Connection,
+) -> rusqlite::Result<Vec<String>> {
     let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let session_ids = {
         let mut statement = tx.prepare(
@@ -174,34 +179,52 @@ where
     }
     let first = samples.first().unwrap().monotonic_ns;
     let last = samples.last().unwrap().monotonic_ns;
-    if samples.windows(2).any(|pair| pair[0].monotonic_ns > pair[1].monotonic_ns) {
-        return Err(rusqlite::Error::InvalidParameterName("batch timestamps not ordered".into()));
+    if samples
+        .windows(2)
+        .any(|pair| pair[0].monotonic_ns > pair[1].monotonic_ns)
+    {
+        return Err(rusqlite::Error::InvalidParameterName(
+            "batch timestamps not ordered".into(),
+        ));
     }
-    let first_sql = i64::try_from(first)
-        .map_err(|_| rusqlite::Error::InvalidParameterName("timestamp exceeds SQLite INTEGER range".into()))?;
-    let last_sql = i64::try_from(last)
-        .map_err(|_| rusqlite::Error::InvalidParameterName("timestamp exceeds SQLite INTEGER range".into()))?;
-    let sample_count_sql = i64::try_from(samples.len())
-        .map_err(|_| rusqlite::Error::InvalidParameterName("sample count exceeds SQLite INTEGER range".into()))?;
+    let first_sql = i64::try_from(first).map_err(|_| {
+        rusqlite::Error::InvalidParameterName("timestamp exceeds SQLite INTEGER range".into())
+    })?;
+    let last_sql = i64::try_from(last).map_err(|_| {
+        rusqlite::Error::InvalidParameterName("timestamp exceeds SQLite INTEGER range".into())
+    })?;
+    let sample_count_sql = i64::try_from(samples.len()).map_err(|_| {
+        rusqlite::Error::InvalidParameterName("sample count exceeds SQLite INTEGER range".into())
+    })?;
     for sample in samples {
-        i64::try_from(sample.monotonic_ns)
-            .map_err(|_| rusqlite::Error::InvalidParameterName("timestamp exceeds SQLite INTEGER range".into()))?;
+        i64::try_from(sample.monotonic_ns).map_err(|_| {
+            rusqlite::Error::InvalidParameterName("timestamp exceeds SQLite INTEGER range".into())
+        })?;
         if let Some(sequence) = sample.source_sequence {
-            i64::try_from(sequence)
-                .map_err(|_| rusqlite::Error::InvalidParameterName("source sequence exceeds SQLite INTEGER range".into()))?;
+            i64::try_from(sequence).map_err(|_| {
+                rusqlite::Error::InvalidParameterName(
+                    "source sequence exceeds SQLite INTEGER range".into(),
+                )
+            })?;
         }
     }
 
     let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let state: Option<String> = tx.query_row(
-        "SELECT state FROM sessions WHERE session_id=?1",
-        [session_id],
-        |row| row.get(0),
-    ).optional()?;
+    let state: Option<String> = tx
+        .query_row(
+            "SELECT state FROM sessions WHERE session_id=?1",
+            [session_id],
+            |row| row.get(0),
+        )
+        .optional()?;
     match state.as_deref() {
         None => return Err(rusqlite::Error::QueryReturnedNoRows),
         Some("recording") => {}
-        Some(_) => return Err(rusqlite::Error::InvalidParameterName("session is not recording".into())),
+        Some(_) => {
+            return Err(rusqlite::Error::InvalidParameterName(
+                "session is not recording".into(),
+            ))
+        }
     }
     let previous_last: Option<i64> = tx.query_row(
         "SELECT MAX(last_monotonic_ns) FROM sample_batches WHERE session_id=?1",
@@ -209,7 +232,9 @@ where
         |row| row.get(0),
     )?;
     if previous_last.is_some_and(|previous| first_sql < previous) {
-        return Err(rusqlite::Error::InvalidParameterName("batch timestamps precede previous batch".into()));
+        return Err(rusqlite::Error::InvalidParameterName(
+            "batch timestamps precede previous batch".into(),
+        ));
     }
     tx.execute(
         "INSERT INTO sample_batches(session_id, first_monotonic_ns, last_monotonic_ns, sample_count)
@@ -229,7 +254,9 @@ where
                 i64::try_from(sample.monotonic_ns).expect("timestamp range validated above"),
                 sample.source_id,
                 sample.source_field_id,
-                sample.source_sequence.map(|v| i64::try_from(v).expect("sequence range validated above")),
+                sample
+                    .source_sequence
+                    .map(|v| i64::try_from(v).expect("sequence range validated above")),
                 sample.raw_value.to_bits() as i64,
                 sample.normalized_value,
                 sample.unit_code,
@@ -265,30 +292,37 @@ pub fn read_time_range(
     limit: usize,
 ) -> rusqlite::Result<Vec<(u64, f64, Option<f64>, u32)>> {
     if from_ns > to_ns {
-        return Err(rusqlite::Error::InvalidParameterName("time range start exceeds end".into()));
+        return Err(rusqlite::Error::InvalidParameterName(
+            "time range start exceeds end".into(),
+        ));
     }
-    let from_sql = i64::try_from(from_ns)
-        .map_err(|_| rusqlite::Error::InvalidParameterName("range timestamp exceeds SQLite INTEGER range".into()))?;
-    let to_sql = i64::try_from(to_ns)
-        .map_err(|_| rusqlite::Error::InvalidParameterName("range timestamp exceeds SQLite INTEGER range".into()))?;
-    let limit_sql = i64::try_from(limit)
-        .map_err(|_| rusqlite::Error::InvalidParameterName("query limit exceeds SQLite INTEGER range".into()))?;
+    let from_sql = i64::try_from(from_ns).map_err(|_| {
+        rusqlite::Error::InvalidParameterName("range timestamp exceeds SQLite INTEGER range".into())
+    })?;
+    let to_sql = i64::try_from(to_ns).map_err(|_| {
+        rusqlite::Error::InvalidParameterName("range timestamp exceeds SQLite INTEGER range".into())
+    })?;
+    let limit_sql = i64::try_from(limit).map_err(|_| {
+        rusqlite::Error::InvalidParameterName("query limit exceeds SQLite INTEGER range".into())
+    })?;
     let mut statement = connection.prepare(
         "SELECT s.monotonic_ns, s.raw_value_bits, s.normalized_value, s.quality_flags
          FROM samples s JOIN sample_batches b ON b.batch_id=s.batch_id
          WHERE b.session_id=?1 AND s.monotonic_ns>=?2 AND s.monotonic_ns<=?3
          ORDER BY s.monotonic_ns, s.sample_id LIMIT ?4",
     )?;
-    let rows = statement.query_map(
-        params![session_id, from_sql, to_sql, limit_sql],
-        |row| {
-            let time: i64 = row.get(0)?;
-            let raw_bits: i64 = row.get(1)?;
-            let normalized: Option<f64> = row.get(2)?;
-            let flags: u32 = row.get(3)?;
-            Ok((time as u64, f64::from_bits(raw_bits as u64), normalized, flags))
-        },
-    )?;
+    let rows = statement.query_map(params![session_id, from_sql, to_sql, limit_sql], |row| {
+        let time: i64 = row.get(0)?;
+        let raw_bits: i64 = row.get(1)?;
+        let normalized: Option<f64> = row.get(2)?;
+        let flags: u32 = row.get(3)?;
+        Ok((
+            time as u64,
+            f64::from_bits(raw_bits as u64),
+            normalized,
+            flags,
+        ))
+    })?;
     rows.collect()
 }
 

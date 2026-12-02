@@ -15,7 +15,9 @@ const DEFAULT_FRAMES: u64 = 25_000;
 const DEFAULT_BATCH_FRAMES: usize = 250;
 
 fn percentile(values: &mut [u64], percentile: f64) -> u64 {
-    if values.is_empty() { return 0; }
+    if values.is_empty() {
+        return 0;
+    }
     values.sort_unstable();
     let index = (((values.len() - 1) as f64) * percentile).ceil() as usize;
     values[index.min(values.len() - 1)]
@@ -23,15 +25,29 @@ fn percentile(values: &mut [u64], percentile: f64) -> u64 {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
-    let database = args.get(1).map(PathBuf::from)
+    let database = args
+        .get(1)
+        .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("apexfoundry-multichannel.sqlite"));
-    let frames: u64 = args.get(2).map(|s| s.parse()).transpose()?.unwrap_or(DEFAULT_FRAMES);
-    let batch_frames: usize = args.get(3).map(|s| s.parse()).transpose()?.unwrap_or(DEFAULT_BATCH_FRAMES);
+    let frames: u64 = args
+        .get(2)
+        .map(|s| s.parse())
+        .transpose()?
+        .unwrap_or(DEFAULT_FRAMES);
+    let batch_frames: usize = args
+        .get(3)
+        .map(|s| s.parse())
+        .transpose()?
+        .unwrap_or(DEFAULT_BATCH_FRAMES);
     if frames == 0 || batch_frames == 0 {
         return Err("frame_count and batch_frames must be greater than zero".into());
     }
     if database.exists() {
-        return Err(format!("refusing to overwrite existing database: {}", database.display()).into());
+        return Err(format!(
+            "refusing to overwrite existing database: {}",
+            database.display()
+        )
+        .into());
     }
 
     let mut writer = open_database(&database)?;
@@ -59,14 +75,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if latest > 0 {
                 let from = latest.saturating_sub(100 * FRAME_PERIOD_NS);
                 let started = Instant::now();
-                let rows = read_time_range(&reader, &reader_session, from, latest, 100 * CHANNELS as usize)
-                    .map_err(|e| e.to_string())?;
-                reader_latencies.lock().map_err(|e| e.to_string())?
+                let rows = read_time_range(
+                    &reader,
+                    &reader_session,
+                    from,
+                    latest,
+                    100 * CHANNELS as usize,
+                )
+                .map_err(|e| e.to_string())?;
+                reader_latencies
+                    .lock()
+                    .map_err(|e| e.to_string())?
                     .push(started.elapsed().as_micros() as u64);
                 query_count += 1;
                 rows_seen += rows.len() as u64;
             }
-            if reader_done.load(Ordering::Acquire) { break; }
+            if reader_done.load(Ordering::Acquire) {
+                break;
+            }
             thread::sleep(Duration::from_millis(1));
         }
         Ok((query_count, rows_seen))
@@ -117,7 +143,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let elapsed = started.elapsed();
     writer_done.store(true, Ordering::Release);
-    let (reader_queries, reader_rows_seen) = reader_thread.join()
+    let (reader_queries, reader_rows_seen) = reader_thread
+        .join()
         .map_err(|_| "reader thread panicked")?
         .map_err(|e| format!("reader failed: {e}"))?;
 
@@ -143,19 +170,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("channels per frame: {CHANNELS}");
     println!("expected rows: {expected_rows}");
     println!("rows committed: {committed_rows}");
-    println!("batch size: {batch_frames} frames ({} rows)", batch_frames * CHANNELS as usize);
+    println!(
+        "batch size: {batch_frames} frames ({} rows)",
+        batch_frames * CHANNELS as usize
+    );
     println!("simultaneous reader queries: {reader_queries}");
     println!("reader rows observed: {reader_rows_seen}");
     println!("elapsed seconds: {:.3}", elapsed.as_secs_f64());
-    println!("write throughput rows/s: {:.0}", committed_rows as f64 / elapsed.as_secs_f64());
+    println!(
+        "write throughput rows/s: {:.0}",
+        committed_rows as f64 / elapsed.as_secs_f64()
+    );
     println!("write commit latency us p50/p95/p99: {commit_p50}/{commit_p95}/{commit_p99}");
     println!("read query latency us p50/p95/p99: {reader_p50}/{reader_p95}/{reader_p99}");
     println!("database bytes after WAL checkpoint: {database_bytes}");
     println!("integrity_check: {}", integrity.join("; "));
-    println!("queue/backpressure: not measured (direct synchronous batch writer; no acquisition queue)");
+    println!(
+        "queue/backpressure: not measured (direct synchronous batch writer; no acquisition queue)"
+    );
     println!("memory: not measured by this harness");
 
-    if integrity.as_slice() != ["ok"] || committed_rows != expected_rows || reader_queries == 0 || reader_rows_seen == 0 {
+    if integrity.as_slice() != ["ok"]
+        || committed_rows != expected_rows
+        || reader_queries == 0
+        || reader_rows_seen == 0
+    {
         return Err("multi-channel storage verification failed".into());
     }
     Ok(())
