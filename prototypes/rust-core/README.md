@@ -237,3 +237,20 @@ The benchmark creates a uniquely identified synthetic session, commits samples i
 Schema v1 stores session state, batch commit boundaries/counts, raw IEEE-754 value bits, optional normalized values, unit codes and quality flags. A batch ledger row and all its samples are committed in one SQLite transaction. Raw float bits are retained separately so special IEEE-754 representations are not silently coerced by SQLite numeric storage. The schema is a feasibility fixture only; it is not yet the approved canonical physical schema.
 
 Initial checks cover migration, atomic batch insertion, ordered timestamps, raw-bit/quality preservation, explicit incomplete-session state and SQLite integrity. Still required before an SQLite recommendation: generated lockfile and dependency/license inventory; Windows benchmark output; repeated-run and larger stress workload; simultaneous long-lived reader/writer test; forced process termination during an uncommitted transaction; reopen/recovery and incomplete-session reconciliation; truncation/corruption failure-mode assessment; disk-full/busy handling; agreed workload thresholds. Do not interpret the current prototype as passing those outstanding gates.
+
+
+### Initial Windows 10 SQLite benchmark — 2026-12-02
+
+The project owner ran the default synthetic workload on the Windows 10 development machine using the release build and the opt-in `sqlite-storage-spike` feature:
+
+- Requested and committed: 250,000 samples.
+- Batch size: 1,000 (250 committed batches).
+- Indexed read queries: 250, using a separate read-only connection between write batches.
+- Elapsed time: 1.297 seconds.
+- Reported write throughput: 192,786 samples/second.
+- Database size after WAL checkpoint: 20,623,360 bytes (approximately 19.7 MiB).
+- `PRAGMA integrity_check`: `ok`.
+
+**Interpretation:** initial feasibility result is encouraging. It confirms the prototype wrote the requested rows and the resulting database passed SQLite's integrity check for this run. It is not a sustained concurrent reader/writer test: reads occur between write batches, and the workload contains one synthetic channel. It does not measure peak memory, queue/backpressure, forced termination, crash recovery, corruption handling, disk-full behaviour or production latency. Repeated runs and representative multi-channel workloads are still required before setting an architecture recommendation.
+
+The Rust core `Cargo.lock` was generated and committed as `989abf8` (`build(storage): lock SQLite prototype dependencies`). The temporary benchmark database is local test output and must not be committed.
