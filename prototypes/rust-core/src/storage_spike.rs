@@ -177,20 +177,44 @@ where
     if samples.windows(2).any(|pair| pair[0].monotonic_ns > pair[1].monotonic_ns) {
         return Err(rusqlite::Error::InvalidParameterName("batch timestamps not ordered".into()));
     }
+    let first_sql = i64::try_from(first)
+        .map_err(|_| rusqlite::Error::InvalidParameterName("timestamp exceeds SQLite INTEGER range".into()))?;
+    let last_sql = i64::try_from(last)
+        .map_err(|_| rusqlite::Error::InvalidParameterName("timestamp exceeds SQLite INTEGER range".into()))?;
+    let sample_count_sql = i64::try_from(samples.len())
+        .map_err(|_| rusqlite::Error::InvalidParameterName("sample count exceeds SQLite INTEGER range".into()))?;
+    for sample in samples {
+        i64::try_from(sample.monotonic_ns)
+            .map_err(|_| rusqlite::Error::InvalidParameterName("timestamp exceeds SQLite INTEGER range".into()))?;
+        if let Some(sequence) = sample.source_sequence {
+            i64::try_from(sequence)
+                .map_err(|_| rusqlite::Error::InvalidParameterName("source sequence exceeds SQLite INTEGER range".into()))?;
+        }
+    }
 
     let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let exists: Option<String> = tx.query_row(
-        "SELECT session_id FROM sessions WHERE session_id=?1",
+    let state: Option<String> = tx.query_row(
+        "SELECT state FROM sessions WHERE session_id=?1",
         [session_id],
         |row| row.get(0),
     ).optional()?;
-    if exists.is_none() {
-        return Err(rusqlite::Error::QueryReturnedNoRows);
+    match state.as_deref() {
+        None => return Err(rusqlite::Error::QueryReturnedNoRows),
+        Some("recording") => {}
+        Some(_) => return Err(rusqlite::Error::InvalidParameterName("session is not recording".into())),
+    }
+    let previous_last: Option<i64> = tx.query_row(
+        "SELECT MAX(last_monotonic_ns) FROM sample_batches WHERE session_id=?1",
+        [session_id],
+        |row| row.get(0),
+    )?;
+    if previous_last.is_some_and(|previous| first_sql < previous) {
+        return Err(rusqlite::Error::InvalidParameterName("batch timestamps precede previous batch".into()));
     }
     tx.execute(
         "INSERT INTO sample_batches(session_id, first_monotonic_ns, last_monotonic_ns, sample_count)
          VALUES (?1, ?2, ?3, ?4)",
-        params![session_id, first as i64, last as i64, samples.len() as i64],
+        params![session_id, first_sql, last_sql, sample_count_sql],
     )?;
     let batch_id = tx.last_insert_rowid();
     {
@@ -202,10 +226,10 @@ where
         for sample in samples {
             statement.execute(params![
                 batch_id,
-                sample.monotonic_ns as i64,
+                i64::try_from(sample.monotonic_ns).expect("timestamp range validated above"),
                 sample.source_id,
                 sample.source_field_id,
-                sample.source_sequence.map(|v| v as i64),
+                sample.source_sequence.map(|v| i64::try_from(v).expect("sequence range validated above")),
                 sample.raw_value.to_bits() as i64,
                 sample.normalized_value,
                 sample.unit_code,
@@ -240,6 +264,15 @@ pub fn read_time_range(
     to_ns: u64,
     limit: usize,
 ) -> rusqlite::Result<Vec<(u64, f64, Option<f64>, u32)>> {
+    if from_ns > to_ns {
+        return Err(rusqlite::Error::InvalidParameterName("time range start exceeds end".into()));
+    }
+    let from_sql = i64::try_from(from_ns)
+        .map_err(|_| rusqlite::Error::InvalidParameterName("range timestamp exceeds SQLite INTEGER range".into()))?;
+    let to_sql = i64::try_from(to_ns)
+        .map_err(|_| rusqlite::Error::InvalidParameterName("range timestamp exceeds SQLite INTEGER range".into()))?;
+    let limit_sql = i64::try_from(limit)
+        .map_err(|_| rusqlite::Error::InvalidParameterName("query limit exceeds SQLite INTEGER range".into()))?;
     let mut statement = connection.prepare(
         "SELECT s.monotonic_ns, s.raw_value_bits, s.normalized_value, s.quality_flags
          FROM samples s JOIN sample_batches b ON b.batch_id=s.batch_id
@@ -247,7 +280,7 @@ pub fn read_time_range(
          ORDER BY s.monotonic_ns, s.sample_id LIMIT ?4",
     )?;
     let rows = statement.query_map(
-        params![session_id, from_ns as i64, to_ns as i64, limit as i64],
+        params![session_id, from_sql, to_sql, limit_sql],
         |row| {
             let time: i64 = row.get(0)?;
             let raw_bits: i64 = row.get(1)?;
@@ -326,6 +359,51 @@ mod tests {
         assert_eq!(rows[0].1.to_bits(), (-0.0_f64).to_bits());
         assert_eq!(rows[0].2, None);
         assert_eq!(rows[0].3, 0xA5);
+    }
+
+    #[test]
+    fn rejects_values_outside_sqlite_signed_integer_range() {
+        let mut db = open_database(":memory:").unwrap();
+        create_session(&db, "s", "now").unwrap();
+        let mut too_large_timestamp = sample(1);
+        too_large_timestamp.monotonic_ns = u64::MAX;
+        assert!(write_batch(&mut db, "s", &[too_large_timestamp]).is_err());
+        let mut too_large_sequence = sample(1);
+        too_large_sequence.source_sequence = Some(u64::MAX);
+        assert!(write_batch(&mut db, "s", &[too_large_sequence]).is_err());
+        assert_eq!(count_samples(&db, "s").unwrap(), 0);
+        assert!(read_time_range(&db, "s", u64::MAX, u64::MAX, 10).is_err());
+    }
+
+    #[test]
+    fn enforces_timestamp_order_across_batches() {
+        let mut db = open_database(":memory:").unwrap();
+        create_session(&db, "s", "now").unwrap();
+        write_batch(&mut db, "s", &[sample(10), sample(11)]).unwrap();
+        assert!(write_batch(&mut db, "s", &[sample(9)]).is_err());
+        assert_eq!(count_samples(&db, "s").unwrap(), 2);
+        write_batch(&mut db, "s", &[sample(11), sample(12)]).unwrap();
+        assert_eq!(count_samples(&db, "s").unwrap(), 4);
+    }
+
+    #[test]
+    fn rejects_writes_after_session_is_closed() {
+        let mut db = open_database(":memory:").unwrap();
+        create_session(&db, "complete", "now").unwrap();
+        create_session(&db, "incomplete", "now").unwrap();
+        assert!(mark_completed(&db, "complete").unwrap());
+        assert!(mark_session_incomplete(&db, "incomplete").unwrap());
+        assert!(write_batch(&mut db, "complete", &[sample(1)]).is_err());
+        assert!(write_batch(&mut db, "incomplete", &[sample(1)]).is_err());
+        assert_eq!(count_samples(&db, "complete").unwrap(), 0);
+        assert_eq!(count_samples(&db, "incomplete").unwrap(), 0);
+    }
+
+    #[test]
+    fn rejects_reversed_query_ranges() {
+        let db = open_database(":memory:").unwrap();
+        create_session(&db, "s", "now").unwrap();
+        assert!(read_time_range(&db, "s", 10, 9, 10).is_err());
     }
 
     #[test]
