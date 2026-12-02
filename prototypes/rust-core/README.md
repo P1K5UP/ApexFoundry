@@ -195,7 +195,7 @@ Terminal 2 — exercise the complete capture lifecycle:
 cargo run --release --locked --bin companion-smoke-client
 ```
 
-The smoke client checks health and idle status, starts capture, waits two seconds for the source workers, checks active status and counters, stops, starts again with a new capture ID, stops again, and requests orderly service shutdown. With AC2014 active, expected source state is `2` for both physics and UDP, with increasing physics samples and valid UDP packets. Source-state values are: `0` not started, `1` connecting, `2` active, `3` unavailable, `4` error. If a source does not reach state 2, report the exact output; do not infer that the whole capture is healthy from the other source.
+The smoke client checks health and idle status, starts capture, waits nine seconds for the UDP handshake retry window, checks active status and counters, stops, starts again with a new capture ID, stops again, and requests orderly service shutdown. With AC2014 active, expected source state is `2` for both physics and UDP, with increasing physics samples and valid UDP packets. Source-state values are: `0` not started, `1` connecting, `2` active, `3` unavailable, `4` error. If a source does not reach state 2, report the exact output; do not infer that the whole capture is healthy from the other source.
 
 An optional inactive-session check can be performed with AC2014 closed. Capture lifecycle should still start and stop cleanly, while source health reports unavailable or remains connecting during the short smoke window.
 
