@@ -55,7 +55,7 @@ app.innerHTML = `
         <div class="welcome-panel"><div class="welcome-copy"><div class="eyebrow orange">APEXFOUNDRY / AC2014</div><h2>Precision. Performance. Progress.</h2><p>A unified workspace for vehicle analysis, telemetry and race engineering.</p></div><div class="welcome-mark" aria-hidden="true">AF<span>.</span></div></div>
         <div class="section-heading"><h2>Local companion process</h2><span class="muted">P1 INTEGRATION TEST</span></div>
         <section class="companion-panel">
-          <div class="companion-copy"><div class="companion-state" id="companion-state">STOPPED</div><p id="companion-detail">The local companion is not running. Starting it performs a health/version handshake only; simulator capture remains disabled.</p><small id="companion-meta">No process attached</small></div>
+          <div class="companion-copy"><div class="companion-state" id="companion-state">STOPPED</div><p id="companion-detail">The local companion is not running. Start it before requesting a read-only AC2014 capture.</p><small id="companion-meta">No process attached</small></div>
           <div class="companion-actions"><button class="action-button primary" id="companion-start">Start companion</button><button class="action-button" id="companion-refresh">Check health</button><button class="action-button danger" id="companion-stop">Stop companion</button></div>
         </section>
         <div class="section-heading"><h2>Live acquisition</h2><span class="muted">READ-ONLY · IN-MEMORY PROTOTYPE</span></div>
@@ -76,9 +76,9 @@ app.innerHTML = `
         </section>
         <div class="section-heading"><h2>Prototype boundaries</h2><span class="muted">CURRENT CAPABILITIES</span></div>
         <div class="status-grid">
-          <article class="status-card"><div class="card-top"><span>SIMULATOR LINK</span><span class="card-icon">◉</span></div><div class="metric">Not connected</div><p>AC2014 acquisition is not wired into this host.</p><div class="card-foot"><span class="status-dot offline"></span> No session capture</div></article>
+          <article class="status-card"><div class="card-top"><span>SIMULATOR LINK</span><span class="card-icon">◉</span></div><div class="metric">AC2014</div><p>Read-only shared-memory and UDP acquisition.</p><div class="card-foot"><span class="status-dot"></span> Capture controls available</div></article>
           <article class="status-card"><div class="card-top"><span>COMPANION IPC</span><span class="card-icon">⌁</span></div><div class="metric" id="ipc-metric">Stopped</div><p>Named-pipe health handshake</p><div class="card-foot" id="ipc-foot">Awaiting start</div></article>
-          <article class="status-card"><div class="card-top"><span>TELEMETRY</span><span class="card-icon">⌁</span></div><div class="metric">Disabled</div><p>No recorder is implemented.</p><div class="card-foot">No recording in progress</div></article>
+          <article class="status-card"><div class="card-top"><span>TELEMETRY</span><span class="card-icon">⌁</span></div><div class="metric">In memory</div><p>Live counters and latest raw values only.</p><div class="card-foot">Durable recording not implemented</div></article>
           <article class="status-card"><div class="card-top"><span>ENGINEERING CORE</span><span class="card-icon">◇</span></div><div class="metric">Prototype</div><p>Shared Rust core</p><div class="card-foot"><span class="status-dot"></span> Core prototype verified</div></article>
         </div>
         <footer class="footer"><span>APEXFOUNDRY · INDEPENDENT PROJECT</span><span>LOCAL-FIRST · PRIVATE BY DEFAULT</span></footer>
