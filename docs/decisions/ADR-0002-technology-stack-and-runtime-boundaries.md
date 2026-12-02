@@ -1,6 +1,6 @@
 # ADR-0002: Rust Shared Core, Tauri Desktop and Local Companion
 
-- **Status:** Proposed — pending project-owner approval and completion of storage/IPC acceptance tests
+- **Status:** Accepted by project owner on 2026-12-02, subject to zero-cost constraint and completion of storage/IPC/packaging acceptance gates
 - **Date:** 2026-12-02
 - **Decision owner:** ApexFoundry project owner
 - **Related decisions:** [ADR-0001](ADR-0001-shared-core-local-first.md)
@@ -11,6 +11,19 @@
 ADR-0001 accepted a shared, interface-independent engineering core with desktop and browser interfaces, local acquisition and local-first privacy. M1 prototypes now provide evidence for a Rust-first implementation: the core builds natively and to WebAssembly with deterministic parity; the Rust acquisition spike reads original AC shared memory and UDP; a Tauri 2 shell supervises a separate Rust companion through Windows named-pipe IPC; and the owner has confirmed the live desktop integration works on the Windows 10 development machine.
 
 The remaining architecture risks are storage integrity/performance, IPC negative and resilience testing, packaging/runtime handling, and Windows 11 verification. This ADR therefore records a proposed architecture, not a claim that every production acceptance gate has passed.
+
+## Cost constraint — mandatory
+
+ApexFoundry's approved architecture must remain usable and buildable without mandatory paid services, subscriptions, licenses or hosted infrastructure.
+
+- Rust, Cargo, WebAssembly tooling, Tauri 2, TypeScript tooling and SQLite are selected on the basis that the project can use them without paying software license fees.
+- The initial product remains local-first. No paid database, cloud hosting, telemetry ingestion service, analytics service or account backend is required.
+- Prefer GitHub's available free repository/Pages capabilities and other genuinely free tooling where hosting is needed; do not make a paid tier a runtime dependency.
+- Keep dependencies replaceable and review license terms, usage limits and any newly introduced costs before adoption.
+- Windows and development hardware are assumed to be already available to the developer; this decision does not authorize purchasing hardware, Windows licenses, code-signing certificates or paid developer accounts.
+- If a future feature or release requirement cannot be delivered without spending money, stop and present a no-cost alternative and the exact cost for explicit owner approval. Do not incur or commit to a cost automatically.
+
+The owner approved this architecture only under this constraint. “Free to use” and “free to develop/operate” remain separate requirements; both must be considered in release planning.
 
 ## Proposed decision
 
@@ -67,4 +80,6 @@ The remaining architecture risks are storage integrity/performance, IPC negative
 
 ## Approval
 
-This ADR is proposed for project-owner review. It must not be marked Accepted until the remaining storage, IPC, packaging and dependency gates are either passed or explicitly scoped with documented mitigations and owner approval.
+On 2026-12-02, the project owner approved this technology direction **provided that it introduces no mandatory cost**. The cost constraint above is part of the decision, not an optional preference.
+
+Architecture direction is therefore accepted. This does not waive the remaining engineering gates: SQLite storage/recovery, IPC security/resilience, packaging/runtime handling, dependency/license inventory and compatibility verification must still pass or be explicitly scoped with documented mitigations before M1 closes. No paid service, subscription, license or infrastructure may be introduced without separate explicit owner approval.
