@@ -274,6 +274,19 @@ The harness refuses to overwrite an existing database. It terminates only its ow
 This is a controlled process-termination test, not a power-loss test. It does not prove behaviour under sudden hardware power failure, storage-device failure, disk-full conditions, filesystem corruption, or every possible termination point. Run it repeatedly with fresh filenames before accepting recovery behaviour.
 
 
+### Owner-verified forced-termination recovery — Windows 10 (2026-12-02)
+
+The project owner ran `sqlite-crash-recovery` against a fresh synthetic database:
+
+- Child process was forcibly terminated after the harness confirmed the 1,000-row batch was staged inside an open transaction and before commit.
+- The previously committed 100-sample baseline remained present.
+- The uncommitted child batch was absent after reopening.
+- Session state was `recording` before startup reconciliation and `incomplete` afterwards.
+- Exactly one `startup_reconciliation` integrity event was recorded.
+- `PRAGMA integrity_check` returned `ok`.
+
+**Result:** PASS for this controlled process-termination scenario on the tested Windows 10 machine. This demonstrates rollback of the uncommitted SQLite transaction and the prototype's explicit interrupted-session reconciliation path. It is not a power-loss, storage-device-failure, corruption, disk-full or filesystem durability guarantee. Repeat runs with fresh database paths and separate graceful-close/reopen tests remain outstanding.
+
 ### Sustained reader/writer benchmark update
 
 The benchmark executable now keeps one read-only SQLite connection open in a dedicated reader thread while the main thread commits batches. The reader polls the latest committed timestamp and queries a bounded recent time range. It reports the number of reader queries and rows observed, and fails the run if the reader did not observe data. This replaces the earlier interleaved-reader-only measurement for subsequent runs. The 2026-12-02 initial result above remains explicitly labelled as the earlier baseline and must not be presented as a sustained concurrency result.
